@@ -677,6 +677,27 @@ _HARNESS_TMPL = r'''
     reset({ modules: { account: { enabled: true, auto: true } } }); S.room = roomObj(); S.dg.adv = '1001'; S.dg.adId = '';
     F.maybeAutoAI('account', { adv: 1001 }, '#diagResult'); r.account = run();
     S.room = null; S.dg.adv = null; S.dg.adId = null; S.dg.record = null; S.settings = null;
+    // R17 热修：另一模块遗留的上一条 ok 记录不能让本次新出盘跳过自动解读。
+    var autoDiv = { modules: { liuyao: { enabled: true, auto: true }, qimen: { enabled: true, auto: true } } };
+    reset(autoDiv);
+    S.ly.record = mk({ id: 'ly-old-ok', kind: 'liuyao', ai_status: 'ok', ai: { status: 'ok', narrative: legacyNarr() } });
+    S.qm.record = mk({ id: 'qm-new', kind: 'qimen', ai_status: 'off', ai: { status: 'off' } });
+    F.maybeAutoAI('qimen', { module: 'qimen', artifact_id: 'qm-new' }, '#qmResult');
+    r.crossModuleQimen = run();
+    reset(autoDiv);
+    S.qm.record = mk({ id: 'qm-old-ok', kind: 'qimen', ai_status: 'ok', ai: { status: 'ok', narrative: legacyNarr() } });
+    S.ly.record = mk({ id: 'ly-new', kind: 'liuyao', ai_status: 'off', ai: { status: 'off' } });
+    F.maybeAutoAI('liuyao', { module: 'liuyao', artifact_id: 'ly-new' }, '#lyResult');
+    r.crossModuleLiuyao = run();
+    reset(autoDiv);
+    S.qm.record = mk({ id: 'qm-ok', kind: 'qimen', ai_status: 'ok', ai: { status: 'ok', narrative: legacyNarr() } });
+    F.maybeAutoAI('qimen', { module: 'qimen', artifact_id: 'qm-ok' }, '#qmResult');
+    r.currentOk = run();
+    reset(autoDiv);
+    S.qm.record = mk({ id: 'qm-old-ok', kind: 'qimen', ai_status: 'ok', ai: { status: 'ok', narrative: legacyNarr() } });
+    F.maybeAutoAI('qimen', { module: 'qimen', artifact_id: 'qm-new' }, '#qmResult');
+    r.staleSameModuleId = run();
+    S.settings = null; S.ly.record = null; S.qm.record = null; S.dg.record = null;
     return r;
   })();
 
@@ -1518,6 +1539,19 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertEqual(m["alreadyOk"], [])
         self.assertEqual(m["rejectedRec"], [{"module": "plan", "payload": {"adv": 1}, "cid": "#diagResult"}])
         self.assertEqual(m["account"], [{"module": "account", "payload": {"adv": 1001}, "cid": "#diagResult"}])
+        self.assertEqual(
+            m["crossModuleQimen"],
+            [{"module": "qimen", "payload": {"module": "qimen", "artifact_id": "qm-new"}, "cid": "#qmResult"}],
+        )
+        self.assertEqual(
+            m["crossModuleLiuyao"],
+            [{"module": "liuyao", "payload": {"module": "liuyao", "artifact_id": "ly-new"}, "cid": "#lyResult"}],
+        )
+        self.assertEqual(m["currentOk"], [])
+        self.assertEqual(
+            m["staleSameModuleId"],
+            [{"module": "qimen", "payload": {"module": "qimen", "artifact_id": "qm-new"}, "cid": "#qmResult"}],
+        )
 
     # ---------- 3. 追问行为 ----------
     def test_followup_bind_enter_and_success(self):

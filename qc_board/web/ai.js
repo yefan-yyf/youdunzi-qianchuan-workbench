@@ -1795,8 +1795,13 @@
     var m = S.settings.modules[module];
     if (!(m && (m.enabled === true || m.enabled === 1))) return;
     if (!(m.auto === true || m.auto === 1)) return;
-    var rec = S.ly.record || S.qm.record || S.dg.record;
-    if (rec && aiStatusOf(rec) === 'ok') return;
+    // R17 热修：只认本次模块对应的记录，不能用另一个模块遗留的 ok 记录跳过自动解读。
+    // 若调用方带了新记录 id，还要确认不是同模块上一次的旧记录。
+    var rec = module === 'liuyao'
+      ? (S.ly && S.ly.record)
+      : (module === 'qimen' ? (S.qm && S.qm.record) : (S.dg && S.dg.record));
+    var wantId = payload && payload.artifact_id != null ? String(payload.artifact_id) : '';
+    if (rec && (!wantId || String(rec.id || '') === wantId) && aiStatusOf(rec) === 'ok') return;
     interpret(module, payload, containerId);
   }
 
