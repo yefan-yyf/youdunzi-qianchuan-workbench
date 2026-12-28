@@ -1379,6 +1379,108 @@
     return '<div class="card p-lg">' + renderLiuyaoGuaHTML(rec) + '</div>';
   }
 
+  // R19：铜钱逐爻模型。只读取记录里真实保存的 coins（0=字/正面，1=背/背面），不重摇、不补造；
+  // 旧记录或手工录入没有 coins 时该行（或全部）明确降级为「未保存」。
+  var LY_COIN_MISSING_TEXT = '未保存铜钱（手工录入或旧记录）';
+  function lyCoinSourceLines(rec) {
+    var art = (rec && (rec.artifact || rec)) || {};
+    var canon = (art.canonical && typeof art.canonical === 'object') ? art.canonical : {};
+    var cast = (canon.cast && typeof canon.cast === 'object') ? canon.cast : null;
+    if (cast && Array.isArray(cast.lines)) return cast.lines;
+    // 兼容旧 raw 结构：只接受与 canonical.cast.lines 相同的 [{position, coins, four, backs}]。
+    var raw = (art.raw && typeof art.raw === 'object') ? art.raw : null;
+    if (raw) {
+      if (raw.cast && typeof raw.cast === 'object' && Array.isArray(raw.cast.lines)) return raw.cast.lines;
+      if (raw.canonical && raw.canonical.cast && typeof raw.canonical.cast === 'object' && Array.isArray(raw.canonical.cast.lines)) return raw.canonical.cast.lines;
+    }
+    if (art.cast && typeof art.cast === 'object' && Array.isArray(art.cast.lines)) return art.cast.lines;
+    return [];
+  }
+  function lyCoinRowOfLine(line) {
+    if (!line || typeof line !== 'object') return null;
+    var raw = line.coins;
+    if (!Array.isArray(raw) || raw.length !== 3) return null;
+    var coins = [];
+    for (var i = 0; i < 3; i++) {
+      var c = raw[i];
+      if (typeof c !== 'number' || (c !== 0 && c !== 1)) return null;
+      coins.push(c);
+    }
+    return coins;
+  }
+  function liuyaoCoinModel(rec) {
+    var castLines = lyCoinSourceLines(rec);
+    var byPos = {};
+    castLines.forEach(function (l) {
+      if (!l || typeof l !== 'object') return;
+      var p = Number(pick(l, ['position', 'pos', 'index'], 0));
+      if (p >= 1 && p <= 6 && !byPos[p]) byPos[p] = l;
+    });
+    var gua = liuyaoGuaModel(rec);
+    var guaBy = {};
+    (gua.rows || []).forEach(function (r) { guaBy[r.position] = r; });
+    var rows = [], any = false, missingCount = 0;
+    // 与卦象卡一致：页面按上爻（6）到初爻（1）展示；数据仍按 position 1..6 记录。
+    for (var p = 6; p >= 1; p--) {
+      var line = byPos[p] || null;
+      var coins = lyCoinRowOfLine(line);
+      var g = guaBy[p] || null;
+      var missing = !coins;
+      var backs = 0, four = null, yaoText = '', faces = [];
+      if (coins) {
+        any = true;
+        coins.forEach(function (c, i) { backs += c; faces.push(coinFaceOf(c)); });
+        var fv = line ? lyFourOf(line) : null;
+        if (fv === null || fv === undefined || fv === '' || !(Number(fv) >= 6 && Number(fv) <= 9)) fv = 6 + backs;
+        four = Number(fv);
+        yaoText = exportYaoName(four);
+      } else {
+        missingCount++;
+      }
+      var sy = line ? lyShiYing(line, p, null, null) : '';
+      if (!sy && g && g.shiying) sy = g.shiying;
+      rows.push({
+        position: p, posName: POS_NAMES[p - 1],
+        coins: coins || null, faces: faces, missing: missing,
+        backs: coins ? backs : null, four: four, yaoText: yaoText,
+        moving: !!(g && g.moving) || (line ? lyMovingOf(line) : false) || lyFourMoving(four),
+        shiying: sy || ''
+      });
+    }
+    return {
+      kind: 'liuyao', rows: rows, hasCoins: any, missingCount: missingCount,
+      missingText: any ? '' : LY_COIN_MISSING_TEXT
+    };
+  }
+  function renderLiuyaoCoinHTML(rec) {
+    var m = liuyaoCoinModel(rec);
+    var h = '<section class="ly-coin" aria-label="六爻铜钱">';
+    h += '<div class="ly-coin-head"><h4 class="ly-coin-title"><span class="ly-coin-dot" aria-hidden="true"></span>铜钱</h4>' +
+      '<span class="ly-coin-hint">本卦逐爻掷币记录 · 字为阴 / 背为阳</span></div>';
+    if (!m.hasCoins) h += '<p class="ly-coin-missing">' + esc(LY_COIN_MISSING_TEXT) + '</p>';
+    h += '<div class="ly-coin-rows">';
+    m.rows.forEach(function (r) {
+      h += '<div class="ly-coin-row' + (r.missing ? ' is-missing' : '') + '" data-position="' + r.position + '">';
+      h += '<div class="ly-coin-pos"><span class="ly-coin-posname">' + esc(r.posName) + '</span>' +
+        (r.shiying ? '<span class="ly-gua-se ' + (r.shiying === '应' ? 'is-ying' : 'is-shi') + '">' + esc(r.shiying) + '</span>' : '') +
+        (r.moving ? '<span class="ly-coin-mov">动</span>' : '') + '</div>';
+      if (r.missing) {
+        h += '<div class="ly-coin-coins is-missing" aria-hidden="true"><span class="ly-coin-empty"></span><span class="ly-coin-empty"></span><span class="ly-coin-empty"></span></div>';
+      } else {
+        h += '<div class="ly-coin-coins">';
+        r.faces.forEach(function (face, i) {
+          var src = face === 'back' ? '/api/ai/assets/liuyao-coin-back.png' : '/api/ai/assets/liuyao-coin-front.png';
+          h += '<img class="ly-coin-img" src="' + src + '" alt="' + esc(r.posName + ' ' + coinLabel(i, face)) + '" width="30" height="30" loading="eager" decoding="async" draggable="false">';
+        });
+        h += '</div>';
+      }
+      h += '<div class="ly-coin-text">' + esc(r.missing ? '未保存' : (r.backs + '背 · ' + r.yaoText)) + '</div>';
+      h += '</div>';
+    });
+    h += '</div></section>';
+    return h;
+  }
+
   // R16：结果卡/记录详情只跳过「标题以旧盘面段名开头」的旧段（本卦/变卦/九宫/六爻/爻象/卦爻），
   // 新「专业盘解 · ...」段与其子标题（如「专业盘解 · 卦象提示（不含卦爻辞原文）」）必须完整展示。
   var OLD_RESULT_SKIP_RE = /^(?:本卦|变卦|九宫|六爻|爻象|卦爻)/;
@@ -1494,7 +1596,11 @@
     var aiBoxId = aiBoxIdFor(containerId);
     var pageResult = !!aiBoxId;
     var inner = '';
-    if (isLiuYao(rec)) inner += renderLuyaoBody(rec);
+    if (isLiuYao(rec)) {
+      // R19：起卦结果页「卦象 + 铜钱」同时可见；铜钱卡在左列卦象卡之下，AI 卡仍在右列。
+      inner += renderLuyaoBody(rec);
+      inner += renderLiuyaoCoinHTML(rec);
+    }
     else if (isQiMen(rec)) inner += renderQimenBody(rec);
     inner += renderSections(disp, { skipRe: OLD_RESULT_SKIP_RE });
     inner += evidenceHTML(art);
@@ -2676,7 +2782,10 @@
         '<div class="detail-actions">' +
         '<button class="btn lime sm" data-exp="1">导出复盘长图 PNG</button>' +
         '<button class="btn danger sm" data-del="1">删除这条记录</button>' +
-        '</div></div></div></div>';
+        '</div></div>' +
+        // R19：记录详情右侧「操作」卡下方展示逐爻真实铜钱（旧记录缺 coins 时卡内明确降级）。
+        (isLiuYao(rec) ? renderLiuyaoCoinHTML(rec) : '') +
+        '</div></div>';
       box.innerHTML = h;
       if (box.removeAttribute) box.removeAttribute('aria-busy');
       var exp = box.querySelector('[data-exp]');
@@ -2769,7 +2878,7 @@
     if (!list.length) return;
     confirmModal('导出长图确认',
       '<p>将导出 <strong>' + list.length + '</strong> 张复盘长图（PNG）。</p>' +
-      '<ul><li>内容：类型 / 问事 / 时间 / 倾向 / 规则盘面，并包含卦象图（六爻本卦/变卦卦象卡，奇门九宫）、规则解答与 AI 解读正文</li>' +
+      '<ul><li>内容：类型 / 问事 / 时间 / 倾向 / 规则盘面，并包含卦象图（六爻本卦/变卦卦象卡与逐爻铜钱、奇门九宫）、规则解答与 AI 解读正文</li>' +
       '<li>AI 文案仅在校验通过（AI 解读 · 开）时进入图片；失败或未开启会明确标注「本次未生成 AI 解读」，不伪造</li>' +
       '<li>图片自带固定免责声明，不包含 Key、uid、ID 与原始模型返回</li></ul>' +
       '<div class="warn-box">图片在浏览器本地生成，不上传服务器；但 <strong>导出后转发即无法撤回</strong>，请自行斟酌。内容较长时按最大高度截断并在图内提示，完整内容请以页面为准。</div>',
@@ -2887,8 +2996,9 @@
   // 六爻盘面模型：R18 起直接复用页面同一模型 liuyaoGuaModel（保留旧导出字段以兼容既有消费者）。
   function exportLiuyaoBoard(rec) {
     var m = liuyaoGuaModel(rec);
+    var coins = liuyaoCoinModel(rec);
     if (!m.has) {
-      return { kind: 'liuyao', has: false, note: m.note || '盘面数据缺失：旧记录没有六爻卦画与六爻数据，以下展示规则解答。' };
+      return { kind: 'liuyao', has: false, note: m.note || '盘面数据缺失：旧记录没有六爻卦画与六爻数据，以下展示规则解答。', coins: coins };
     }
     var rows = m.rows.slice().reverse().map(function (r) {
       return {
@@ -2904,7 +3014,8 @@
       kind: 'liuyao', has: true,
       benName: m.benName, bianName: m.bianName,
       benMeta: m.benMeta, bianMeta: m.bianMeta, showBian: m.showBian, movingCount: m.movingCount,
-      fours: m.fours, bianFours: m.bianFours, rows: rows, fuNote: m.fuNote, bianNote: m.bianNote
+      fours: m.fours, bianFours: m.bianFours, rows: rows, fuNote: m.fuNote, bianNote: m.bianNote,
+      coins: coins
     };
   }
 
@@ -3498,6 +3609,170 @@
     return lay.totalH;
   }
 
+  // R19：导出六爻铜钱卡。与页面 `.ly-coin` 同源（消费 liuyaoCoinModel），先测量再绘制；
+  // 六行按上爻→初爻，每行三枚圆钱（0=字 / 1=背），缺失行写「未保存」，全缺写降级说明。
+  var EXPORT_COIN = {
+    bg: '#132238', board: '#0e1b2d', line: '#2d415e', lineSoft: '#223550',
+    ink: '#eef4fc', inkSoft: '#9fb0c8', gold: '#f0c36a', missing: '#7a8da6',
+    moving: '#d7f24a', shiBg: '#d7f24a', shiFg: '#0e1b2c', yingFg: '#d7f24a',
+    yingLine: 'rgba(215,242,74,.65)', coinBg: '#3a2f1a', coinLine: '#c9a85c', coinInk: '#f0c36a'
+  };
+
+  function exportLyCoinHeadLayout(ctx, maxW) {
+    var pad = 20, innerW = maxW - pad * 2;
+    var title = '铜钱', hint = '本卦逐爻掷币记录 · 字为阴 / 背为阳';
+    var titleFont = exportFont(28, true), hintFont = exportFont(20, false);
+    var dot = 10, dotGap = 10, hintGap = 20;
+    ctx.font = titleFont; var tw = exportTextWidth(ctx, title);
+    ctx.font = hintFont; var hw = exportTextWidth(ctx, hint);
+    var oneLine = dot + dotGap + tw + hintGap + hw <= innerW;
+    var hintLines, hintYs;
+    if (oneLine) {
+      hintLines = [hint]; hintYs = [29];
+    } else {
+      hintLines = wrapLines(ctx, hint, Math.max(120, innerW - dot - dotGap));
+      if (!hintLines.length) hintLines = [hint];
+      hintYs = [];
+      for (var i = 0; i < hintLines.length; i++) hintYs.push(60 + i * 30);
+    }
+    return {
+      pad: pad, innerW: innerW, titleFont: titleFont, hintFont: hintFont, title: title, hint: hint,
+      dot: dot, dotGap: dotGap, tw: tw, hw: hw, hintGap: hintGap, oneLine: oneLine,
+      hintLines: hintLines, hintYs: hintYs,
+      hintX: oneLine ? (pad + dot + dotGap + tw + hintGap) : (pad + dot + dotGap),
+      headH: oneLine ? 38 : (60 + (hintLines.length - 1) * 30 + 12)
+    };
+  }
+
+  function exportDrawLyCoinHead(ctx, hd, x0, top) {
+    var C = EXPORT_COIN;
+    var cx = x0 + hd.pad + hd.dot / 2, cy = top + 19;
+    ctx.beginPath(); ctx.arc(cx, cy, hd.dot / 2, 0, Math.PI * 2);
+    ctx.fillStyle = C.gold; ctx.fill();
+    ctx.font = hd.titleFont; ctx.fillStyle = C.ink;
+    ctx.fillText(hd.title, x0 + hd.pad + hd.dot + hd.dotGap, top + 29);
+    ctx.font = hd.hintFont; ctx.fillStyle = C.inkSoft;
+    for (var i = 0; i < hd.hintLines.length; i++) ctx.fillText(hd.hintLines[i], x0 + hd.hintX, top + hd.hintYs[i]);
+  }
+
+  function exportLyCoinLayout(ctx, coin, maxW) {
+    var cardPad = 20;
+    var head = exportLyCoinHeadLayout(ctx, maxW);
+    var innerW = maxW - cardPad * 2;
+    var rowX = cardPad + 18;
+    var rowW = innerW - 36;
+    var labelFont = exportFont(22, true), textFont = exportFont(22, false);
+    var coinD = 30, coinGap = 8, labelW = 96;
+    var coinAreaW = coinD * 3 + coinGap * 2;
+    var textW = rowW - labelW - coinAreaW - 16;
+    if (textW < 160) {
+      coinD = 24; coinGap = 6; coinAreaW = coinD * 3 + coinGap * 2; labelW = 82;
+      textW = rowW - labelW - coinAreaW - 12;
+    }
+    if (textW < 100) textW = Math.max(60, rowW - labelW - coinAreaW - 8);
+    var note = (coin && !coin.hasCoins) ? (coin.missingText || LY_COIN_MISSING_TEXT) : '';
+    var noteLines = [], noteH = 0;
+    if (note) {
+      ctx.font = exportFont(22, false);
+      noteLines = wrapLines(ctx, note, Math.max(120, innerW - 32));
+      if (!noteLines.length) noteLines = [note];
+      noteH = noteLines.length * 32;
+    }
+    var rows = [], rowsH = 0;
+    ((coin && coin.rows) || []).forEach(function (r) {
+      ctx.font = textFont;
+      var txt = r.missing ? '未保存' : (r.backs + '背 · ' + r.yaoText);
+      var lines = wrapLines(ctx, txt, Math.max(60, textW));
+      if (!lines.length) lines = [txt];
+      var h = Math.max(52, 14 + lines.length * 30);
+      rows.push({ row: r, lines: lines, h: h });
+      rowsH += h;
+    });
+    var noteTop = cardPad + head.headH + 6;
+    var rowsTop = noteTop + (note ? noteH + 10 : 0);
+    return {
+      cardPad: cardPad, head: head, innerW: innerW, rowX: rowX, rowW: rowW,
+      labelW: labelW, coinD: coinD, coinGap: coinGap, coinAreaW: coinAreaW, textW: textW,
+      labelFont: labelFont, textFont: textFont, note: note, noteLines: noteLines, noteH: noteH,
+      rows: rows, rowsH: rowsH, noteTop: noteTop, rowsTop: rowsTop, totalH: rowsTop + rowsH + cardPad
+    };
+  }
+
+  function exportLyCoinHeight(ctx, coin, maxW) {
+    return exportLyCoinLayout(ctx, coin, maxW).totalH;
+  }
+
+  function exportDrawLyCoin(ctx, coin, x0, top, maxW) {
+    var C = EXPORT_COIN;
+    var lay = exportLyCoinLayout(ctx, coin, maxW);
+    roundedRect(ctx, x0, top, maxW, lay.totalH, 16);
+    ctx.fillStyle = C.bg; ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+    exportDrawLyCoinHead(ctx, lay.head, x0, top + lay.cardPad);
+    if (lay.note) {
+      ctx.font = exportFont(22, false); ctx.fillStyle = C.inkSoft;
+      var ny = top + lay.noteTop;
+      lay.noteLines.forEach(function (l) { ctx.fillText(l, x0 + lay.rowX, ny + 22); ny += 32; });
+    }
+    var ry = top + lay.rowsTop;
+    lay.rows.forEach(function (item) {
+      var r = item.row, midY = ry + item.h / 2;
+      var rx = x0 + lay.rowX;
+      ctx.font = lay.labelFont; ctx.fillStyle = C.ink;
+      ctx.fillText(r.posName, rx, midY + 7);
+      var lx = rx + ctx.measureText(r.posName).width + 6;
+      if (r.shiying) {
+        var isYing = r.shiying === '应';
+        var br = 9;
+        ctx.beginPath(); ctx.arc(lx + br, midY, br, 0, Math.PI * 2);
+        if (isYing) {
+          ctx.fillStyle = C.board; ctx.fill();
+          ctx.strokeStyle = C.yingLine; ctx.lineWidth = 1.5; ctx.stroke();
+        } else {
+          ctx.fillStyle = C.shiBg; ctx.fill();
+        }
+        ctx.font = exportFont(12, true);
+        ctx.fillStyle = isYing ? C.yingFg : C.shiFg;
+        var bw = ctx.measureText(r.shiying).width;
+        ctx.fillText(r.shiying, lx + br - bw / 2, midY + 4);
+        lx += 24;
+      }
+      if (r.moving) {
+        ctx.font = exportFont(16, true); ctx.fillStyle = C.moving;
+        ctx.fillText('动', lx, midY + 5);
+      }
+      var cx0 = rx + lay.labelW + lay.coinD / 2;
+      for (var i = 0; i < 3; i++) {
+        var cx = cx0 + i * (lay.coinD + lay.coinGap);
+        var cr = lay.coinD / 2;
+        ctx.beginPath(); ctx.arc(cx, midY, cr, 0, Math.PI * 2);
+        if (r.missing || !r.faces || !r.faces[i]) {
+          ctx.fillStyle = C.board; ctx.fill();
+          ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke();
+          ctx.font = exportFont(16, false); ctx.fillStyle = C.missing;
+          var mw = ctx.measureText('—').width;
+          ctx.fillText('—', cx - mw / 2, midY + 6);
+        } else {
+          var face = r.faces[i];
+          ctx.fillStyle = C.coinBg; ctx.fill();
+          ctx.strokeStyle = C.coinLine; ctx.lineWidth = 2; ctx.stroke();
+          var ch = face === 'back' ? '背' : '字';
+          ctx.font = exportFont(16, true); ctx.fillStyle = C.coinInk;
+          var cw = ctx.measureText(ch).width;
+          ctx.fillText(ch, cx - cw / 2, midY + 6);
+        }
+      }
+      var tx = rx + lay.labelW + lay.coinAreaW + 16;
+      ctx.font = lay.textFont;
+      var baseY = midY + 7 - (item.lines.length - 1) * 15;
+      item.lines.forEach(function (l, li) {
+        ctx.fillStyle = r.missing ? C.missing : C.ink;
+        ctx.fillText(l, tx, baseY + li * 30);
+      });
+      ry += item.h;
+    });
+  }
+
   function exportPalaceCellDefs(ctx, cell) {
     if (cell.center) {
       return [
@@ -3655,6 +3930,14 @@
         if (room(lh + 22)) {
           if (!measure) exportDrawLiuyao(ctx, model.board, x, y, maxW);
           y += lh + 22;
+        }
+        // R19：铜钱区块紧随卦象卡（同一导出宽高测量/绘制路径，含缺数据降级）。
+        if (model.board.coins) {
+          var lch = exportLyCoinHeight(ctx, model.board.coins, maxW);
+          if (room(lch + 22)) {
+            if (!measure) exportDrawLyCoin(ctx, model.board.coins, x, y, maxW);
+            y += lch + 22;
+          }
         }
       } else {
         textBlock('卦象 · 九宫', font(34, true), '#d7f24a', 46, 4, 10);

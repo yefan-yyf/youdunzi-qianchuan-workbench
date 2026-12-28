@@ -17,6 +17,7 @@
 import copy
 import json
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -75,12 +76,24 @@ def _professional_sections(display):
 
 
 def _assert_professional_matches_display(case, display, professional, prefix=PROFESSIONAL_PREFIX):
-    """display 中的专业段必须与 kit professional 一一对应，不得自造。"""
+    """display 中的专业段必须与 kit professional 一一对应；R18 起仅去掉行内边界标签。"""
     got = [s for s in display["sections"] if s["title"].startswith(prefix)]
     want = professional["sections"]
     case.assertEqual([s["title"] for s in got], [prefix + s["title"] for s in want])
-    case.assertEqual([s["lines"] for s in got], [list(s["items"]) for s in want])
+    # R18：display 展示层清理四类「〔…非命结论〕」标签；canonical.professional 原文不动。
+    tag_re = re.compile(r"[〔【][^〔【〕】]*非命结论[〕】]")
+    expected = [[tag_re.sub("", item).strip() for item in s["items"]] for s in want]
+    case.assertEqual([s["lines"] for s in got], expected)
     case.assertTrue(all(isinstance(s["lines"], list) and s["lines"] for s in got))
+    for s in got:
+        for line in s["lines"]:
+            case.assertNotIn("非命结论", line)
+            case.assertNotIn("规则机械推导", line)
+    # R18 汇总说明在整份 display 中只出现一次（若该记录确有标签被清理）。
+    note_text = "注：以上专业盘解均为传统规则机械推导；口径差异与边界说明仅作提示，均为非命结论。"
+    all_lines = [ln for sec in display.get("sections") or [] for ln in (sec.get("lines") or [])]
+    if any("非命结论" in "\n".join(s.get("items") or []) for s in want if isinstance(s, dict)):
+        case.assertEqual(all_lines.count(note_text), 1)
 
 
 # --------------------------------------------------------------------------- #
@@ -279,7 +292,10 @@ class LiuyaoProfessionalTest(unittest.TestCase):
         for key in ("title", "subtitle", "tone", "tone_label", "evidence"):
             self.assertEqual(disp[key], before[key], key)
         self.assertEqual(disp["sections"][:before_len], before["sections"])
-        self.assertEqual(len(disp["sections"]), before_len + 9)
+        # R16：旧 5 节 + 专业盘解 9 节；R18：旧盘无「说明」节时末尾追加 1 个汇总说明节。
+        self.assertEqual(len(disp["sections"]), before_len + 9 + 1)
+        self.assertEqual(disp["sections"][-1]["title"], "说明")
+        self.assertEqual(len(disp["sections"][-1]["lines"]), 1)
         _assert_professional_matches_display(self, disp, can["professional"])
         # 业务字段（用神/倾向/证据）仍沿用旧 engine。
         self.assertEqual(can["tendency"], old["canonical"]["tendency"])

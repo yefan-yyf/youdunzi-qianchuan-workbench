@@ -534,6 +534,39 @@ input[type="number"].inp{width:100%}
 .ly-gua .ly-order-note{color:var(--gua-ink-soft);font-size:10px;margin:8px 2px 0;line-height:1.45}
 .result-dark .hint{color:var(--d-t4)}
 
+/* 铜钱（R19）：逐爻真实铜钱卡。记录详情（浅色）、起卦结果（.result-dark 深色）共用。 */
+.ly-coin{
+  --coin-bg:#fbf6e9;--coin-row:#fffaf0;--coin-line:#e3d6b8;--coin-line-soft:#efe5cf;
+  --coin-ink:#1f4032;--coin-ink-soft:#7c6b53;--coin-coin-bg:#f3e6c8;--coin-coin-line:#b99a5e;--coin-coin-ink:#6b4a1f;
+  --coin-missing:#9a8668;--coin-moving:#b65636;
+  --gua-shi-bg:#1f4032;--gua-shi-fg:#fffaf0;--gua-ying-fg:#1f4032;--gua-ying-line:#b9a47c;
+  background:var(--coin-bg);border:1px solid var(--coin-line);border-radius:14px;
+  padding:14px 16px 12px;color:var(--coin-ink);min-width:0;
+}
+.result-dark .ly-coin{
+  --coin-bg:#132238;--coin-row:#0e1b2d;--coin-line:#2d415e;--coin-line-soft:#223550;
+  --coin-ink:#eef4fc;--coin-ink-soft:#9fb0c8;--coin-coin-bg:#3a2f1a;--coin-coin-line:#c9a85c;--coin-coin-ink:#f0c36a;
+  --coin-missing:#7a8da6;--coin-moving:#d7f24a;
+  --gua-shi-bg:#d7f24a;--gua-shi-fg:#0e1b2c;--gua-ying-fg:#d7f24a;--gua-ying-line:rgba(215,242,74,.65);
+}
+.ly-coin-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 12px;margin-bottom:9px;flex-wrap:wrap}
+.ly-coin-title{display:flex;align-items:center;gap:7px;margin:0;font-size:13.5px;font-weight:800;letter-spacing:.06em;color:var(--coin-ink)}
+.ly-coin-dot{width:6px;height:6px;border-radius:50%;background:var(--coin-coin-ink);box-shadow:0 0 0 3px rgba(201,168,92,.16);flex:none}
+.ly-coin-hint{font-size:10.5px;color:var(--coin-ink-soft);letter-spacing:.02em;line-height:1.4}
+.ly-coin-missing{margin:4px 2px 8px;font-size:11.5px;color:var(--coin-ink-soft);line-height:1.55;overflow-wrap:anywhere}
+.ly-coin-rows{border:1px solid var(--coin-line);border-radius:12px;overflow:hidden;background:var(--coin-row);min-width:0}
+.ly-coin-row{display:grid;grid-template-columns:minmax(58px,auto) auto minmax(0,1fr);align-items:center;column-gap:10px;padding:7px 12px;min-height:38px;min-width:0}
+.ly-coin-row + .ly-coin-row{border-top:1px solid var(--coin-line-soft)}
+.ly-coin-pos{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.ly-coin-posname{font-size:11px;font-weight:700;color:var(--coin-ink)}
+.ly-coin-pos .ly-gua-se{width:16px;height:16px;font-size:9px}
+.ly-coin-mov{font-size:9px;font-weight:700;color:var(--coin-moving);line-height:1}
+.ly-coin-coins{display:flex;align-items:center;gap:5px;flex:none}
+.ly-coin-img{width:28px;height:28px;object-fit:contain;flex:none;display:block;border-radius:50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.ly-coin-empty{display:inline-flex;width:28px;height:28px;border-radius:50%;border:1px dashed var(--coin-line);box-sizing:border-box;flex:none;background:transparent}
+.ly-coin-text{font-size:11px;color:var(--coin-ink);line-height:1.4;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ly-coin-row.is-missing .ly-coin-text{color:var(--coin-ink-soft)}
+
 /* 参数块（R12：证据编号列表 .ev-list 已移除，旧记录中的 evidence 不再渲染） */
 .kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kv{background:#f7fafd;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
@@ -1003,4 +1036,17 @@ body.modal-in-host .top{padding-right:56px}
   .ly-gua-void{min-width:15px;height:15px;font-size:8px;padding:0 3px}
   .ly-gua-hua{font-size:8px}
   .ly-gua-fu-note,.ly-gua .ly-order-note{font-size:9.5px}
+}
+@media (max-width:420px){
+  .ly-coin{padding:11px 10px 10px}
+  .ly-coin-head{gap:4px 8px;margin-bottom:7px}
+  .ly-coin-title{font-size:12.5px}
+  .ly-coin-hint{font-size:9px}
+  .ly-coin-row{grid-template-columns:minmax(48px,auto) auto minmax(0,1fr);column-gap:6px;padding:6px 7px;min-height:34px}
+  .ly-coin-pos{gap:3px}
+  .ly-coin-posname{font-size:10px}
+  .ly-coin-pos .ly-gua-se{width:14px;height:14px;font-size:8px}
+  .ly-coin-coins{gap:3px}
+  .ly-coin-img,.ly-coin-empty{width:23px;height:23px}
+  .ly-coin-text{font-size:10px}
 }

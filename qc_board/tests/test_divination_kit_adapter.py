@@ -565,9 +565,17 @@ class LegacyCompatBranchTest(unittest.TestCase):
         old_sections = old["display"]["sections"]
         self.assertEqual(display["sections"][:len(old_sections)], old_sections)
         extra = display["sections"][len(old_sections):]
-        self.assertEqual(len(extra), 9)
-        self.assertTrue(all(s["title"].startswith("专业盘解 · ") for s in extra))
-        self.assertTrue(all(isinstance(s["lines"], list) and s["lines"] for s in extra))
+        # R16：专业盘解 9 节；R18：旧盘无「说明」节时末尾追加 1 个汇总说明节。
+        self.assertEqual(len(extra), 10)
+        prof = extra[:9]
+        self.assertTrue(all(s["title"].startswith("专业盘解 · ") for s in prof))
+        self.assertTrue(all(isinstance(s["lines"], list) and s["lines"] for s in prof))
+        for s in prof:
+            for line in s["lines"]:
+                self.assertNotIn("非命结论", line)
+        self.assertEqual(extra[-1]["title"], "说明")
+        self.assertEqual(extra[-1]["lines"], [
+            "注：以上专业盘解均为传统规则机械推导；口径差异与边界说明仅作提示，均为非命结论。"])
         self.assertEqual(len(can["professional"]["sections"]), 9)
         self.assertEqual(art["display"]["tone"], "favorable")
         self.assertIn("偏有利", art["display"]["tone_label"])

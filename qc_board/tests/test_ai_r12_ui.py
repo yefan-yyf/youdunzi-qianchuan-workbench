@@ -71,9 +71,9 @@ class AiR12StaticTest(unittest.TestCase):
     # ---- 入口与既有布局 ----
     def test_ai_html_versions_bumped_and_layout_kept(self):
         # R16：静态版本号同步升级（AI 失败/拒收/旧 local_fallback 不再展示本地规则文案）
-        self.assertEqual(self.html.count("ai.css?v=20261228r18"), 1)
-        self.assertEqual(self.html.count("ai.js?v=20261228r18"), 1)
-        self.assertEqual(self.html.count("20261228r18"), 2)
+        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
+        self.assertEqual(self.html.count("20261228r19"), 2)
         for i in ("sec-liuyao", "sec-qimen", "sec-diag", "sec-records", "sec-settings",
                   "lyResult", "qmResult", "lyAI", "qmAI", "castCtxBar",
                   "diagResult", "diagAdv", "diagAdId", "diagGo", "diagType", "embedBar"):

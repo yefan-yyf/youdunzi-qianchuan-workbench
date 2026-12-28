@@ -2698,6 +2698,20 @@ def public_record(record):
         out["ai_status"] = ai.get("status", "off")
     else:
         out["ai_status"] = "off"
+    # R18：六爻/奇门存量记录里每行重复的规则边界标签只在对外展示层清理；
+    # 磁盘上的 artifact/display 与 canonical.professional 保持原样（不迁移）。
+    if out.get("kind") in ("liuyao", "qimen"):
+        art = out.get("artifact")
+        if isinstance(art, dict) and isinstance(art.get("display"), dict):
+            try:
+                from . import divination_kit_adapter as _display_adapter
+            except Exception:
+                try:
+                    import divination_kit_adapter as _display_adapter
+                except Exception:
+                    _display_adapter = None
+            if _display_adapter is not None:
+                art["display"] = _display_adapter.normalize_display_sections(art["display"])
     return out
 
 

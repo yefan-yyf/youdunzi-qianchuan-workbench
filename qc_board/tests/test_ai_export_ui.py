@@ -77,9 +77,9 @@ class ExportUiStaticTest(unittest.TestCase):
         self.assertIn("if (kind === 'liuyao') model.board = exportLiuyaoBoard(rec);", card)
         self.assertIn("else if (kind === 'qimen') model.board = exportQimenBoard(rec);", card)
 
-    def test_html_version_r18(self):
-        self.assertEqual(self.html.count("ai.js?v=20261228r18"), 1)
-        self.assertEqual(self.html.count("ai.css?v=20261228r18"), 1)
+    def test_html_version_r19(self):
+        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
+        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
 
     def test_liuyao_gua_page_uses_new_board_not_old_table(self):
         ly = _js(self.js, "  function renderLuyaoBody(rec) {", "  // R16：结果卡/记录详情只跳过")
@@ -104,6 +104,42 @@ class ExportUiStaticTest(unittest.TestCase):
         self.assertNotIn(".ly-table{", self.css)
         self.assertNotIn(".hex-row{", self.css)
 
+    def test_r19_coin_cards_contract(self):
+        # 共享模型：真实 coins 优先 canonical，兼容明确 raw 结构，不伪造随机币
+        coin = _js(self.js, "  var LY_COIN_MISSING_TEXT = '未保存铜钱（手工录入或旧记录）';", "  // R16：结果卡/记录详情只跳过")
+        for s in ("function lyCoinSourceLines", "function liuyaoCoinModel", "canonical", "raw",
+                  "function renderLiuyaoCoinHTML", "ly-coin", "ly-coin-img", "ly-coin-empty",
+                  "liuyao-coin-front.png", "liuyao-coin-back.png", "未保存", "LY_COIN_MISSING_TEXT",
+                  "esc(", "exportYaoName", "lyFourOf", "lyShiYing"):
+            self.assertIn(s, coin, s)
+        # 结果页左列：卦象卡下同一铜钱卡（不挤占 AI 卡，AI 重绘后仍在）
+        rc = _js(self.js, "  function renderCommon(", "  /* ============================ 六爻结果渲染")
+        self.assertIn("inner += renderLuyaoBody(rec);", rc)
+        self.assertIn("inner += renderLiuyaoCoinHTML(rec);", rc)
+        # 记录详情：右侧栏「操作」卡之后
+        det = _js(self.js, "  function recOpen(id) {", "  function recDelete(ids) {")
+        self.assertIn("renderLiuyaoCoinHTML(rec)", det)
+        side_at = det.find("detail-side")
+        op_at = det.find("操作")
+        coin_at = det.find("renderLiuyaoCoinHTML(rec)")
+        self.assertGreaterEqual(side_at, 0)
+        self.assertLess(op_at, coin_at, "铜钱卡应在操作卡之后")
+        self.assertNotIn("ly-table", det)
+        # 样式：浅色/深色对比、逐行三图、缺省空位、390/320 收窄
+        for s in (".ly-coin{", ".result-dark .ly-coin{", ".ly-coin-row{", ".ly-coin-row.is-missing",
+                  ".ly-coin-img{", ".ly-coin-empty{", ".ly-coin-missing{", ".ly-coin-text{",
+                  "@media (max-width:420px)", ".ly-coin-img,.ly-coin-empty{width:23px;height:23px}"):
+            self.assertIn(s, self.css, s)
+        # 导出确认含铜钱说明
+        rexp = _js(self.js, "  function recExport(records) {", "  /* ============================ Canvas 导出")
+        self.assertIn("逐爻铜钱", rexp)
+        # 导出实现：卦象卡后测量+绘制同源；不裁剪
+        d = _js(self.js, "  function drawCardPNG(rec) {", "  var PROVIDERS = [")
+        for s in ("function exportLyCoinHeadLayout", "function exportLyCoinLayout", "function exportLyCoinHeight",
+                  "function exportDrawLyCoin", "exportLyCoinHeight(ctx, model.board.coins, maxW)",
+                  "exportDrawLyCoin(ctx, model.board.coins, x, y, maxW)", "本卦逐爻掷币记录 · 字为阴 / 背为阳"):
+            self.assertIn(s, d, s)
+
 
 # ----------------------------------------------------------------------
 # Node 行为：复用 R12 fake DOM / fake canvas 夹具，加载真实导出实现
@@ -113,6 +149,8 @@ _EXPORT_EXPORTS = r12._EXPORTS + [
     "exportCardModel", "exportLiuyaoBoard", "exportQimenBoard", "exportAiModel",
     "exportSectionsModel", "exportPaint", "exportFooterHeight", "wrapLines",
     "exportLyGuaLayout",
+    "liuyaoCoinModel", "renderLiuyaoCoinHTML", "LY_COIN_MISSING_TEXT",
+    "exportLyCoinLayout", "exportLyCoinHeight", "exportDrawLyCoin",
     "EXPORT_W", "EXPORT_MIN_H", "EXPORT_MAX_H",
     "liuyaoGuaModel", "renderLiuyaoGuaHTML",
 ]
@@ -121,6 +159,7 @@ _EXPORT_EXPORTS = r12._EXPORTS + [
 def _build_export_harness(js):
     parts = [
         r12._branch(js, "  function $(sel, root) {", "  function api(path, opts) {"),
+        r12._branch(js, "  // 服务端的 0/1 → 铜钱面", "  // 落定状态："),
         r12._branch(js, "  function normSections(display) {", "  function interpret(module, rec, containerId) {"),
         r12._branch(js, "  var POS_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];", "  function buildManualRows() {"),
         r12._branch(js, "  function dgCast() {", "  // plan/account 未开启"),
@@ -408,6 +447,50 @@ _EXPORT_CASES_JS = r'''
     }), 1152);
     r.guaBoard = F.exportLiuyaoBoard(guaRec);
     r.guaLayout = F.exportLyGuaLayout(_wctx(), r.guaBoard, 1152);
+
+    // R19：铜钱模型/HTML/导出（真实 coins；缺省/部分缺失降级）
+    var coinRec = _mkLy('ok', '铜钱');
+    var coinFaces = [[1,0,0],[0,0,0],[1,0,0],[1,1,1],[0,0,0],[0,0,0]];
+    var coinBacks = [1,0,1,3,0,0];
+    coinRec.artifact.canonical.cast.lines.forEach(function (l, i) { l.coins = coinFaces[i].slice(); l.backs = coinBacks[i]; });
+    r.coinModel = F.liuyaoCoinModel(coinRec);
+    r.coinHtml = F.renderLiuyaoCoinHTML(coinRec);
+    r.coinBoard = F.exportLiuyaoBoard(coinRec);
+    r.coinLayout = F.exportLyCoinLayout(_wctx(), r.coinBoard.coins, 1152);
+    r.coinDraw = await _draw(coinRec);
+    r.lyOkBoard = F.exportLiuyaoBoard(lyOk);
+    r.coinMissingModel = F.liuyaoCoinModel(lyOk);
+    r.coinMissingHtml = F.renderLiuyaoCoinHTML(lyOk);
+    r.coinMissingLayout = F.exportLyCoinLayout(_wctx(), r.lyOkBoard.coins, 1152);
+    r.coinMissingDraw = await _draw(lyOk);
+    var partialCoin = _mkLy('ok', '部分');
+    partialCoin.artifact.canonical.cast.lines.forEach(function (l, i) {
+      if (i === 0) { l.coins = [1, 0, 0]; l.backs = 1; }
+      if (i === 1) { l.coins = [1, 2, 'x']; }
+    });
+    r.coinPartialModel = F.liuyaoCoinModel(partialCoin);
+    r.coinPartialHtml = F.renderLiuyaoCoinHTML(partialCoin);
+    r.coinPartialLayout = F.exportLyCoinLayout(_wctx(), F.exportLiuyaoBoard(partialCoin).coins, 1152);
+    r.coinPartialDraw = await _draw(partialCoin);
+    // 兼容：只有 raw.cast.lines 的旧/原生记录也能取到 coins；非法的 raw 结构被忽略
+    var rawCoin = {
+      id: 'rec-raw', kind: 'liuyao', title: 'raw 记录', question: 'raw 问题', created_at: '2026-12-20T10:00:00',
+      artifact: { kind: 'liuyao', raw: { cast: { lines: [
+        { position: 1, four: 8, coins: [0, 0, 0], backs: 0 },
+        { position: 2, four: 7, coins: [1, 0, 0], backs: 1 },
+        { position: 3, four: 7, coins: [1, 0, 0], backs: 1 },
+        { position: 4, four: 8, coins: [0, 0, 0], backs: 0 },
+        { position: 5, four: 7, coins: [1, 0, 0], backs: 1 },
+        { position: 6, four: 8, coins: [0, 0, 0], backs: 0 }
+      ] } }, display: { title: 'raw', sections: [] } }
+    };
+    r.rawCoinModel = F.liuyaoCoinModel(rawCoin);
+    var badRaw = { artifact: { raw: { cast: { lines: 'bad' } } } };
+    r.badRawCoinModel = F.liuyaoCoinModel(badRaw);
+    var xssCoin = _mkLy('ok', 'xss');
+    xssCoin.artifact.canonical.cast.lines[0].coins = [1, 0, 0];
+    xssCoin.question = '<img src=x onerror=alert(1)>';
+    r.coinXssHtml = F.renderLiuyaoCoinHTML(xssCoin);
 
     return r;
   }
@@ -748,8 +831,131 @@ class ExportModelNodeTest(unittest.TestCase):
         nb_joined = self._joined("noBoardDraw")
         self.assertIn("卦象", nb_joined)
         self.assertIn("盘面数据缺失", nb_joined)
-        self.assertNotIn("本卦", nb_joined)
-        self.assertNotIn("变卦", nb_joined)
+        # R19：铜钱卡标题带「本卦逐爻掷币记录」属于固定说明，不算旧「本卦」九宫段恢复
+        nb_core = nb_joined.replace("本卦逐爻掷币记录", "")
+        self.assertNotIn("本卦", nb_core)
+        self.assertNotIn("变卦", nb_core)
+
+    # ---- R19：铜钱模型 / 页面 HTML / 导出布局与 PNG ----
+    def test_liuyao_coin_model_real_coins_order_faces(self):
+        m = self.D["coinModel"]
+        self.assertTrue(m["hasCoins"])
+        self.assertEqual(m["missingText"], "")
+        self.assertEqual([r["position"] for r in m["rows"]], [6, 5, 4, 3, 2, 1], "铜钱行应按上爻→初爻")
+        self.assertEqual([r["posName"] for r in m["rows"]], ["上爻", "五爻", "四爻", "三爻", "二爻", "初爻"])
+        bypos = {r["position"]: r for r in m["rows"]}
+        self.assertEqual(bypos[1]["coins"], [1, 0, 0])
+        self.assertEqual(bypos[1]["faces"], ["back", "front", "front"], "1=背 / 0=字（正面）")
+        self.assertEqual(bypos[1]["backs"], 1)
+        self.assertEqual(bypos[1]["yaoText"], "少阳")
+        self.assertFalse(bypos[1]["moving"])
+        self.assertEqual(bypos[2]["faces"], ["front", "front", "front"])
+        self.assertEqual(bypos[4]["coins"], [1, 1, 1])
+        self.assertEqual(bypos[4]["backs"], 3)
+        self.assertEqual(bypos[4]["yaoText"], "老阳（动）")
+        self.assertTrue(bypos[4]["moving"])
+        self.assertEqual(bypos[6]["yaoText"], "老阴（动）")
+        self.assertTrue(bypos[6]["moving"])
+        self.assertEqual(bypos[6]["backs"], 0)
+        self.assertEqual(bypos[1]["shiying"], "世")
+        self.assertEqual(bypos[4]["shiying"], "应")
+        self.assertEqual([r["missing"] for r in m["rows"]], [False] * 6)
+        # HTML：18 张真实图（6×3），alt 可读；XSS 被转义
+        html = self.D["coinHtml"]
+        self.assertIn('class="ly-coin"', html)
+        self.assertIn("铜钱", html)
+        self.assertIn("本卦逐爻掷币记录 · 字为阴 / 背为阳", html)
+        self.assertEqual(html.count("<img"), 18, "六爻铜钱应渲染 6×3=18 张真实图片")
+        self.assertEqual(html.count("liuyao-coin-back.png"), 5, "1/1/3 枚背共 5 张背面图")
+        self.assertEqual(html.count("liuyao-coin-front.png"), 13, "其余 13 张为正面字图")
+        self.assertIn("1背 · 少阳", html)
+        self.assertIn("3背 · 老阳（动）", html)
+        self.assertIn("0背 · 老阴（动）", html)
+        self.assertNotIn("未保存铜钱（手工录入或旧记录）", html)
+        xss = self.D["coinXssHtml"]
+        self.assertNotIn("<img src=x onerror=alert(1)>", xss)
+        # raw 兼容：只有 raw.cast.lines 时也能取到，不合法结构安全降级
+        self.assertTrue(self.D["rawCoinModel"]["hasCoins"])
+        self.assertEqual(self.D["rawCoinModel"]["rows"][0]["position"], 6)
+        self.assertFalse(self.D["badRawCoinModel"]["hasCoins"])
+
+    def test_liuyao_coin_missing_and_partial_degrade(self):
+        mm = self.D["coinMissingModel"]
+        self.assertFalse(mm["hasCoins"])
+        self.assertEqual(mm["missingText"], "未保存铜钱（手工录入或旧记录）")
+        self.assertEqual(len(mm["rows"]), 6)
+        self.assertTrue(all(r["missing"] for r in mm["rows"]))
+        self.assertTrue(all(r["coins"] is None and r["faces"] == [] for r in mm["rows"]))
+        mh = self.D["coinMissingHtml"]
+        self.assertIn("未保存铜钱（手工录入或旧记录）", mh)
+        self.assertEqual(mh.count("is-missing"), 12, "6 行 + 6 个空位容器")
+        self.assertEqual(mh.count("ly-coin-empty"), 18)
+        self.assertNotIn("<img", mh, "缺数据时不伪造铜钱图片")
+        self.assertEqual(mh.count("未保存"), 7, "全缺说明 + 六行「未保存」")
+        self.assertEqual(self.D["coinMissingLayout"]["note"], "未保存铜钱（手工录入或旧记录）")
+        mj = self._joined("coinMissingDraw")
+        self.assertIn("铜钱", mj)
+        self.assertIn("本卦逐爻掷币记录 · 字为阴 / 背为阳", mj)
+        self.assertIn("未保存铜钱（手工录入或旧记录）", mj)
+        self.assertGreaterEqual(mj.count("未保存"), 7, "降级说明 + 六行「未保存」")
+
+        pm = self.D["coinPartialModel"]
+        self.assertTrue(pm["hasCoins"], "部分缺失仍展示真实铜钱")
+        bypos = {r["position"]: r for r in pm["rows"]}
+        self.assertFalse(bypos[1]["missing"])
+        self.assertEqual(bypos[1]["faces"], ["back", "front", "front"])
+        self.assertTrue(bypos[2]["missing"], "非法 coins 行应降级为未保存")
+        self.assertIsNone(bypos[2]["coins"])
+        self.assertEqual(bypos[2]["backs"], None)
+        self.assertTrue(bypos[3]["missing"])
+        ph = self.D["coinPartialHtml"]
+        self.assertIn("1背 · 少阳", ph)
+        self.assertEqual(ph.count("is-missing"), 10, "5 行 + 5 个空位容器")
+        self.assertEqual(ph.count("<img"), 3, "仅第 1 行渲染 3 张真实图")
+        self.assertEqual(ph.count("ly-coin-empty"), 15)
+        self.assertNotIn("未保存铜钱（手工录入或旧记录）", ph, "部分缺失不显示全缺说明")
+        self.assertEqual(ph.count("未保存"), 5)
+        pj = self._joined("coinPartialDraw")
+        self.assertIn("1背 · 少阳", pj)
+        self.assertIn("未保存", pj)
+
+    def test_liuyao_coin_export_layout_and_png(self):
+        lay = self.D["coinLayout"]
+        self.assertEqual(len(lay["rows"]), 6)
+        self.assertEqual([r["row"]["posName"] for r in lay["rows"]], ["上爻", "五爻", "四爻", "三爻", "二爻", "初爻"])
+        self.assertEqual(lay["coinD"], 30)
+        self.assertEqual(lay["coinAreaW"], 106)
+        self.assertEqual(lay["rows"][0]["lines"], ["0背 · 老阴（动）"])
+        self.assertEqual(lay["rows"][1]["lines"], ["0背 · 少阴"])
+        self.assertEqual(lay["rows"][2]["lines"], ["3背 · 老阳（动）"])
+        self.assertEqual(lay["rows"][3]["lines"], ["1背 · 少阳"])
+        self.assertEqual(lay["rows"][4]["lines"], ["0背 · 少阴"])
+        self.assertEqual(lay["rows"][5]["lines"], ["1背 · 少阳"])
+        self.assertGreater(lay["totalH"], 300)
+        j = self._joined("coinDraw")
+        for s in ("铜钱", "本卦逐爻掷币记录 · 字为阴 / 背为阳",
+                  "上爻", "五爻", "四爻", "三爻", "二爻", "初爻",
+                  "1背 · 少阳", "3背 · 老阳（动）", "0背 · 老阴（动）",
+                  "规则解答", "AI 解读（已通过校验）", "免责声明：仅供内部娱乐参考", "生成时间："):
+            self.assertIn(s, j, s)
+        self.assertNotIn("未保存铜钱（手工录入或旧记录）", j)
+        self.assertNotIn("未保存", j)
+        self.assertNotIn("旧段_本卦_不应进入图片", j)
+        d = self.D["coinDraw"]
+        self.assertTrue(d.get("ok"))
+        self.assertFalse(d.get("truncated"))
+        # 全缺时有降级说明行，真实币卡为 42px 说明差；两者都按内容动态测高、不截断
+        self.assertEqual(d["height"] + 42, self.D["lyOkDraw"]["height"])
+        # 导出尺寸仍为 1280 宽，且更多内容不被固定高度截断
+        self.assertEqual(d["width"], 1280)
+        self.assertGreater(d["height"], 1560)
+        # 铜钱布局与卦象卡在同一 1152 内容宽内
+        self.assertLessEqual(lay["rowW"] + lay["rowX"], 1152)
+        # 规整性：每行在行高内垂直居中且不超过行高
+        for r in lay["rows"]:
+            self.assertLessEqual(14 + len(r["lines"]) * 30, r["h"])
+        # 导出布局同源：绘制与测高调用同一 exportLyCoinLayout
+        self.assertIn("var lay = exportLyCoinLayout(ctx, coin, maxW);", self.js)
 
     def test_qimen_png_contains_nine_palaces_and_legend(self):
         joined = self._joined("qmOkDraw")
@@ -997,6 +1203,10 @@ def _e2e_handler():
                     return self._send(200, f.read(), "text/css; charset=utf-8")
             if path == "/logo.png" or path == "/favicon.ico":
                 return self._send(200, _PNG_1X1, "image/png")
+            if path in ("/api/ai/assets/liuyao-coin-front.png", "/api/ai/assets/liuyao-coin-back.png"):
+                fn = "ai-coin-front.png" if path.endswith("front.png") else "ai-coin-back.png"
+                with open(os.path.join(WEB, fn), "rb") as f:
+                    return self._send(200, f.read(), "image/png")
             if path == "/api/ai/settings":
                 return self._send(200, _E2E_SETTINGS)
             if path == "/api/ai/history":
@@ -1166,6 +1376,9 @@ class ExportBrowserTest(unittest.TestCase):
             "sectionRows:(m.sections||[]).reduce(function(n,s){return n+((s.rows||[]).length);},0),"
             "aiOk:!!(m.ai&&m.ai.ok),aiNote:(m.ai&&m.ai.note)||'',"
             "groups:((m.ai&&m.ai.groups)||[]).map(function(g){return g.title;}),"
+            "coins:(m.board&&m.board.coins)?{has:!!m.board.coins.hasCoins,missingText:m.board.coins.missingText||'',"
+            "rows:(m.board.coins.rows||[]).map(function(r){return {position:r.position,posName:r.posName,missing:!!r.missing,"
+            "backs:r.backs,yaoText:r.yaoText,faces:r.faces||[],coins:r.coins};})}:null,"
             "disclaimer:m.disclaimer||'',generatedAt:m.generatedAt||'',url:url,bright:bright,seen:seen};})()"
         )
 
@@ -1176,6 +1389,16 @@ class ExportBrowserTest(unittest.TestCase):
         if url.startswith("data:image/png;base64,"):
             with open(os.path.join(self.art_dir, name), "wb") as f:
                 f.write(base64.b64decode(url.split(",", 1)[1]))
+
+    def _save_shot(self, name):
+        """保存当前页面截图（用于交付目视）；未指定 QC_EXPORT_ARTIFACT_DIR 时跳过。"""
+        if not self.art_dir:
+            return
+        shot = self.chrome.call("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
+        data = shot.get("data") or ""
+        if data:
+            with open(os.path.join(self.art_dir, name), "wb") as f:
+                f.write(base64.b64decode(data))
 
     def _assert_png(self, info, min_png=20000):
         self.assertTrue(str(info["url"]).startswith("data:image/png;base64,"), "PNG 编码失败: %r" % str(info["url"])[:120])
@@ -1206,6 +1429,36 @@ class ExportBrowserTest(unittest.TestCase):
             "vw:window.innerWidth,docW:document.documentElement.scrollWidth,text:(g.textContent||'').trim(),oldTable:!!scope.querySelector('.ly-table')};})()"
             % json.dumps(scope_sel)
         )
+
+    def _coin_info(self, scope_sel):
+        return self._evalj(
+            "(function(){var scope=document.querySelector(%s); var c=scope?scope.querySelector('.ly-coin'):null; if(!c) return null;"
+            "var imgsOf=function(root){return [].map.call(root.querySelectorAll('.ly-coin-img'),function(im){var rr=im.getBoundingClientRect();"
+            "return {ok:!!(im.complete&&im.naturalWidth>0),nw:im.naturalWidth,w:rr.width,alt:im.getAttribute('alt')||'',src:im.getAttribute('src')||''};});};"
+            "var rows=[].map.call(c.querySelectorAll('.ly-coin-row'),function(x){"
+            "var im=imgsOf(x); return {p:x.getAttribute('data-position'),missing:x.classList.contains('is-missing'),"
+            "pos:((x.querySelector('.ly-coin-pos')||{}).innerText||'').trim(),text:(x.innerText||'').trim(),imgs:im,"
+            "overflow:x.scrollWidth-x.clientWidth,html:x.innerHTML};});"
+            "var imgs=imgsOf(c); var r=c.getBoundingClientRect(); var side=c.closest('.detail-side'); var prev=c.previousElementSibling;"
+            "var hint=c.querySelector('.ly-coin-hint'); var miss=c.querySelector('.ly-coin-missing');"
+            "return {exists:true,rows:rows,imgCount:imgs.length,imgOk:imgs.filter(function(i){return i.ok;}).length,imgs:imgs,"
+            "missingText:miss?(miss.innerText||'').trim():'',hint:hint?(hint.innerText||'').trim():'',"
+            "left:r.left,right:r.right,width:r.width,clientW:c.clientWidth,scrollW:c.scrollWidth,"
+            "docW:document.documentElement.scrollWidth,vw:window.innerWidth,visible:!!c.offsetParent,"
+            "inDetailSide:!!side,prevText:prev?(prev.innerText||'').trim().slice(0,24):'',text:(c.innerText||'').trim()};})()"
+            % json.dumps(scope_sel)
+        )
+
+    def _open_first_record(self):
+        self._goto("/ai?view=records")
+        self.chrome.eval("(function(){var t=document.querySelector('.tab[data-tab=\"records\"]'); t.click(); return true;})()")
+        self._wait("document.querySelectorAll('.rec-row[data-open]').length >= 3", 15)
+        self.chrome.eval("(function(){document.querySelectorAll('.rec-row[data-open]')[0].click(); return true;})()")
+        self._wait("!!document.querySelector('#recDetail [data-exp]')", 10)
+        self._wait("(document.querySelector('#recDetail h3')||{}).innerText === '六爻复盘'", 10)
+        self._wait("document.querySelectorAll('#recDetail .ly-coin-row').length === 6", 10)
+        self._wait("[].every.call(document.querySelectorAll('#recDetail .ly-coin-img'), function(im){return im.complete && im.naturalWidth > 0;})", 10)
+        time.sleep(0.15)
 
     def test_01_cast_liuyao_ok_1440(self):
         self._metrics(1440, 1000)
@@ -1443,6 +1696,109 @@ class ExportBrowserTest(unittest.TestCase):
         for s in ("伏：己酉", "空 子丑", "世", "应"):
             self.assertIn(s, g["text"], s)
         self._assert_png(self._click_export("#lyResult .result-actions [data-export-rec]"))
+
+    def test_09_coins_cast_and_detail_1440(self):
+        """R19：起卦结果页与记录详情右侧都展示逐爻真实铜钱（6 行 / 18 张图），导出同步铜钱。"""
+        self._metrics(1440, 1000)
+        self._goto("/ai?view=cast")
+        self._cast_liuyao()
+        self._wait("document.querySelectorAll('#lyResult .ly-coin-row').length === 6", 10)
+        self._wait("[].every.call(document.querySelectorAll('#lyResult .ly-coin-img'), function(im){return im.complete && im.naturalWidth > 0;})", 10)
+        ci = self._coin_info("#lyResult")
+        self.assertIsNotNone(ci, "1440 起卦结果未展示铜钱卡 .ly-coin")
+        self.assertEqual([r["p"] for r in ci["rows"]], ["6", "5", "4", "3", "2", "1"], "铜钱行应为上爻在上、初爻在下")
+        self.assertEqual(ci["imgCount"], 18, "起卦结果铜钱应为 6 行 × 3 枚")
+        self.assertEqual(ci["imgOk"], 18, "起卦结果铜钱有图片未加载: %r" % [i for i in ci["imgs"] if not i["ok"]])
+        self.assertTrue(all(not r["missing"] for r in ci["rows"]))
+        self.assertEqual(ci["missingText"], "", "真实铜钱记录不应显示降级说明")
+        self.assertIn("本卦逐爻掷币记录", ci["text"])
+        for s in ("0背 · 老阴（动）", "0背 · 少阴", "3背 · 老阳（动）", "1背 · 少阳"):
+            self.assertIn(s, ci["text"], "铜钱行文字缺少：%s" % s)
+        self.assertTrue(all(r["overflow"] <= 1 for r in ci["rows"]), "铜钱行横向溢出: %r" % [(r["p"], r["overflow"]) for r in ci["rows"]])
+        self.assertLessEqual(ci["right"], 1440 + 1)
+        self.assertLessEqual(ci["docW"], 1440)
+        self.assertTrue(self.chrome.eval("!!document.querySelector('#lyAI .ai-card')"), "左列加铜钱后 AI 卡不应消失")
+        self.assertIsNotNone(self._export_btn_info("#lyResult .result-actions [data-export-rec]"), "起卦结果导出按钮应仍在")
+        self.chrome.eval("(function(){var c=document.querySelector('#lyResult .ly-coin'); if(c) c.scrollIntoView({block:'center'}); return true;})()")
+        time.sleep(0.25)
+        self._save_shot("page_cast_coins_1440.png")
+        info = self._click_export("#lyResult .result-actions [data-export-rec]")
+        self.assertEqual(info["kind"], "liuyao")
+        self.assertIsNotNone(info["coins"], "导出模型缺少铜钱区块")
+        self.assertTrue(info["coins"]["has"])
+        self.assertEqual(len(info["coins"]["rows"]), 6)
+        self.assertEqual([str(r["position"]) for r in info["coins"]["rows"]], ["6", "5", "4", "3", "2", "1"])
+        self.assertEqual([r["backs"] for r in info["coins"]["rows"]], [0, 0, 3, 1, 0, 1])
+        self.assertTrue(all(not r["missing"] for r in info["coins"]["rows"]))
+        self.assertGreater(info["height"], 1560, "含铜钱/卦象/规则/AI 的导出应高于旧固定 1560")
+        self._assert_png(info)
+        self._save_png("coins_cast_liuyao_1440.png", info)
+
+        self._open_first_record()
+        dc = self._coin_info("#recDetail")
+        self.assertIsNotNone(dc, "记录详情未展示铜钱卡 .ly-coin")
+        self.assertTrue(dc["inDetailSide"], "铜钱卡应位于记录详情右侧 .detail-side 栏")
+        self.assertTrue(dc["prevText"].startswith("操作"), "铜钱卡应紧接在「操作」卡之后，实际前块: %r" % dc["prevText"])
+        self.assertTrue(dc["visible"], "记录详情铜钱卡应可见")
+        self.assertEqual([r["p"] for r in dc["rows"]], ["6", "5", "4", "3", "2", "1"])
+        self.assertEqual(dc["imgCount"], 18)
+        self.assertEqual(dc["imgOk"], 18, "记录详情铜钱有图片未加载: %r" % [i for i in dc["imgs"] if not i["ok"]])
+        self.assertEqual(dc["missingText"], "")
+        self.assertTrue(all(r["overflow"] <= 1 for r in dc["rows"]))
+        self.assertLessEqual(dc["right"], 1440 + 1)
+        self.assertLessEqual(dc["docW"], 1440)
+        self.assertIsNotNone(self._export_btn_info("#recDetail [data-exp]"), "记录详情导出按钮应仍在")
+        self.chrome.eval("(function(){var c=document.querySelector('#recDetail .ly-coin'); if(c) c.scrollIntoView({block:'center'}); return true;})()")
+        time.sleep(0.25)
+        self._save_shot("page_detail_coins_1440.png")
+        dinfo = self._click_export("#recDetail [data-exp]")
+        self.assertIsNotNone(dinfo["coins"], "记录详情导出模型缺少铜钱区块")
+        self.assertTrue(dinfo["coins"]["has"])
+        self.assertEqual([str(r["position"]) for r in dinfo["coins"]["rows"]], ["6", "5", "4", "3", "2", "1"])
+        self.assertEqual([r["backs"] for r in dinfo["coins"]["rows"]], [0, 0, 3, 1, 0, 1])
+        self._assert_png(dinfo)
+        self._save_png("coins_detail_liuyao_1440.png", dinfo)
+
+    def test_10_coins_cast_390_320_no_overflow(self):
+        """390/320：起卦结果页铜钱卡与记录详情铜钱卡均可见、18 图加载、不横向溢出。"""
+        for width in (390, 320):
+            with self.subTest(width=width):
+                self._metrics(width, 844, mobile=True)
+                self._goto("/ai?view=cast")
+                self._cast_liuyao()
+                self._wait("document.querySelectorAll('#lyResult .ly-coin-row').length === 6", 10)
+                self._wait("[].every.call(document.querySelectorAll('#lyResult .ly-coin-img'), function(im){return im.complete && im.naturalWidth > 0;})", 10)
+                ci = self._coin_info("#lyResult")
+                self.assertIsNotNone(ci, "%d 起卦结果未展示铜钱卡" % width)
+                self.assertEqual([r["p"] for r in ci["rows"]], ["6", "5", "4", "3", "2", "1"])
+                self.assertEqual(ci["imgCount"], 18)
+                self.assertEqual(ci["imgOk"], 18, "%d 起卦结果铜钱图未全部加载" % width)
+                self.assertTrue(all(r["overflow"] <= 1 for r in ci["rows"]), "%d 铜钱行横向溢出: %r" % (width, [(r["p"], r["overflow"]) for r in ci["rows"]]))
+                self.assertGreaterEqual(ci["left"], 0)
+                self.assertLessEqual(ci["right"], width + 1)
+                self.assertLessEqual(ci["docW"], width, "%d 结果页出现横向滚动" % width)
+                self.assertLessEqual(max(i["w"] for i in ci["imgs"]), 24, "%d 窄屏铜钱图应缩小" % width)
+                self.chrome.eval("(function(){var c=document.querySelector('#lyResult .ly-coin'); if(c) c.scrollIntoView({block:'center'}); return true;})()")
+                time.sleep(0.25)
+                self._save_shot("page_cast_coins_%d.png" % width)
+                info = self._click_export("#lyResult .result-actions [data-export-rec]")
+                self.assertTrue(info["coins"]["has"])
+                self._assert_png(info)
+                self._save_png("coins_cast_liuyao_%d.png" % width, info)
+
+                self._open_first_record()
+                dc = self._coin_info("#recDetail")
+                self.assertIsNotNone(dc, "%d 记录详情未展示铜钱卡" % width)
+                self.assertTrue(dc["inDetailSide"])
+                self.assertTrue(dc["visible"])
+                self.assertEqual([r["p"] for r in dc["rows"]], ["6", "5", "4", "3", "2", "1"])
+                self.assertEqual(dc["imgCount"], 18)
+                self.assertEqual(dc["imgOk"], 18, "%d 记录详情铜钱图未全部加载" % width)
+                self.assertTrue(all(r["overflow"] <= 1 for r in dc["rows"]), "%d 详情铜钱行横向溢出: %r" % (width, [(r["p"], r["overflow"]) for r in dc["rows"]]))
+                self.assertGreaterEqual(dc["left"], 0)
+                self.assertLessEqual(dc["right"], width + 1)
+                self.assertLessEqual(dc["docW"], width, "%d 记录详情出现横向滚动" % width)
+                self._save_shot("page_detail_coins_%d.png" % width)
 
 
 if __name__ == "__main__":

@@ -208,6 +208,91 @@ def _professional_sections(professional, title_prefix=_PROFESSIONAL_TITLE_PREFIX
     return out
 
 
+# R18：六爻专业规则层每条正文尾部都会带上的机械推导/非命结论边界标签。
+# 这些标签在 canonical.professional 中保留原文；只清理 display 展示文本。
+_BOUNDARY_TAG_RE = re.compile(
+    r"[〔【](?:"
+    r"规则机械推导[ \t\u3000]*[，,][ \t\u3000]*口径[ \t\u3000]*(?:明确|有流派差异)"
+    r"[ \t\u3000]*[；;][ \t\u3000]*非命结论"
+    r"|规则边界说明[ \t\u3000]*[，,][ \t\u3000]*机械推导[ \t\u3000]*[；;][ \t\u3000]*非命结论"
+    r"|规则推导[ \t\u3000]*[；;][ \t\u3000]*非命结论"
+    r")[〕】]"
+)
+_DISPLAY_NOTE = "注：以上专业盘解均为传统规则机械推导；口径差异与边界说明仅作提示，均为非命结论。"
+_DISPLAY_NOTE_MARKER = "以上专业盘解均为传统规则机械推导"
+
+
+def normalize_display_sections(display):
+    """R18：清理 display.sections 行内重复边界标签，并合并为一次汇总说明。
+
+    纯函数、幂等、不修改入参：
+      * 只移除四类「〔规则机械推导…非命结论〕」边界标签，其余正文/顺序/数字原样保留；
+      * 仅当确实移除了标签时，才在已有「说明」节末尾（无则新追加「说明」节）
+        补一句汇总说明；同一说明已存在则不重复添加；
+      * 不改 canonical.professional，也不处理 plan/account（调用方按 kind 限定）。
+    """
+    if not isinstance(display, dict):
+        return display
+    sections = display.get("sections")
+    if not isinstance(sections, list):
+        return display
+    removed = 0
+    new_sections = []
+    for sec in sections:
+        if not isinstance(sec, dict) or not isinstance(sec.get("lines"), list):
+            new_sections.append(sec)
+            continue
+        lines = sec["lines"]
+        new_lines = []
+        changed = False
+        for line in lines:
+            if isinstance(line, str) and _BOUNDARY_TAG_RE.search(line):
+                cleaned = _BOUNDARY_TAG_RE.sub("", line)
+                cleaned = re.sub(r"[ \t\u3000]{2,}", " ", cleaned).strip()
+                # 标签后若还跟着句号/分号，且正文已有同种标点，去除重复标点。
+                cleaned = re.sub(r"([。；，、！？])\1+", r"\1", cleaned)
+                removed += 1
+                changed = True
+                if cleaned:
+                    new_lines.append(cleaned)
+                continue
+            new_lines.append(line)
+        if changed:
+            if not new_lines:
+                continue
+            new_sec = dict(sec)
+            new_sec["lines"] = new_lines
+            new_sections.append(new_sec)
+        else:
+            new_sections.append(sec)
+    if not removed:
+        return display
+    has_note = any(
+        isinstance(line, str) and _DISPLAY_NOTE_MARKER in line
+        for sec in new_sections
+        if isinstance(sec, dict) and isinstance(sec.get("lines"), list)
+        for line in sec["lines"]
+    )
+    if not has_note:
+        idx = next(
+            (i for i, sec in enumerate(new_sections)
+             if isinstance(sec, dict) and isinstance(sec.get("title"), str)
+             and sec["title"].strip() == "说明"),
+            None,
+        )
+        if idx is not None:
+            target = dict(new_sections[idx])
+            target_lines = list(target.get("lines") or [])
+            target_lines.append(_DISPLAY_NOTE)
+            target["lines"] = target_lines
+            new_sections[idx] = target
+        else:
+            new_sections.append({"title": "说明", "lines": [_DISPLAY_NOTE]})
+    out = dict(display)
+    out["sections"] = new_sections
+    return out
+
+
 def _display_with_professional(display, professional, title_prefix=_PROFESSIONAL_TITLE_PREFIX):
     """复制 display 并在「说明」节前追加专业盘解节（不修改传入的 display 对象）。"""
     new_display = dict(display) if isinstance(display, dict) else {}
@@ -219,7 +304,7 @@ def _display_with_professional(display, professional, title_prefix=_PROFESSIONAL
                     if isinstance(sec, dict) and sec.get("title") == "说明"), len(sections))
         sections[idx:idx] = extra
     new_display["sections"] = sections
-    return new_display
+    return normalize_display_sections(new_display)
 
 
 def _validate_count(count):
@@ -939,14 +1024,14 @@ def _qimen_display(canonical):
         "奇门 v1 仅供参看，不构成投放倾向；请以实际投放数据与平台规则为准。",
         "传统数术为文化/复盘辅助视角，不构成对投放效果、收益或审核结果的预测或保证。",
     ])
-    return {
+    return normalize_display_sections({
         "title": label + " · 时家奇门（%s）" % title_tag,
         "subtitle": "%s %s时" % (cal.get("day_pillar") or "—", cal.get("hour_pillar") or "—"),
         "tone": "neutral",
         "tone_label": "仅供参看",
         "sections": sections,
         "evidence": [{"id": e.get("id"), "text": e.get("text")} for e in ev],
-    }
+    })
 
 
 def compute_qimen(question, local_datetime=None, created_at=None, tz="Asia/Shanghai", ju_method=None):
