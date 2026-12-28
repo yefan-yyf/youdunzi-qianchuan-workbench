@@ -1102,6 +1102,9 @@ _KIT_REASON_CODES = {
     # R16 择时模式：未给出首选/备选时段，或说无法判断/另起一卦 → 未给出明确结论。
     "timing-choice": "missing_conclusion",
     "timing-refusal": "missing_conclusion",
+    # R17 直断放宽后的安全底线（仅 relaxed 模式会触发）。
+    "auto-execute": "auto_execute",
+    "prompt-leak": "prompt_leak",
 }
 _KIT_GUARD_REASONS = (
     "date", "percent", "html", "link", "markdown", "contact", "control",
@@ -1176,12 +1179,14 @@ def _kit_rebuild_board(kind, art):
     return board
 
 
-def kit_ai_bundle(record):
+def kit_ai_bundle(record, *, direct=False):
     """为已有六爻/奇门记录构建 kit 交接包：{kind, messages, payload}。
 
     board 由记录重建，local 用 kit 本地摘要；奇门且命中择时意图时额外逐时辰
     初筛 48 小时窗口并把 timing 放进 payload/prompt。失败（记录不完整/引擎不可用/
     择时排盘失败）抛异常，由调用方转成 failed/安全文案，不出本地规则内容。
+    ``direct=True`` 用于六爻/奇门初读：prompt 切换为允许按盘面直断的版本；
+    默认 False 保持原有安全 prompt 兼容（追问不走本函数）。
     """
     kind, art = _kit_record_parts(record)
     board = _kit_rebuild_board(kind, art)
@@ -1195,7 +1200,8 @@ def kit_ai_bundle(record):
         if any(_qimen_timing.detect_timing_question(q) for q in (art_question, rec_question)):
             timing = _qimen_timing.build_timing(record, art, question or rec_question)
     payload = _kit_ai.build_ai_payload(kind, board, question=question, local=local, timing=timing)
-    messages = _kit_ai.build_messages(kind, board, question=question, local=local, timing=timing)
+    messages = _kit_ai.build_messages(kind, board, question=question, local=local,
+                                      timing=timing, direct=direct)
     return {"kind": kind, "messages": messages, "payload": payload}
 
 
@@ -1213,13 +1219,20 @@ def kit_reject_code(reason):
     return "schema"
 
 
-def kit_validate(record, text, payload):
+def kit_validate(record, text, payload, *, content_mode="strict", enforce_style=None):
     """用 kit 校验模型输出；返回 (ok, narrative, code)。
 
     通过后 shape：{summary, tips, strengths, cautions}（source 由调用方补）。
-    同时叠加旧 ai_diagnose 的承诺/绝对化用语护栏（如“稳赚不赔”“必爆单”），
-    避免沿用旧护栏的既有安全断言被削弱。
+    ``content_mode="strict"``（默认）保持 kit 原有内容规则并叠加旧 ai_diagnose 的
+    承诺/绝对化用语护栏（如“稳赚不赔”“必爆单”）。仅六爻/奇门初读显式传
+    ``"relaxed"``：放开承诺/语气、日期、数字/百分比、术语/用神等按盘面推导的
+    内容规则，仅保留格式/schema/长度/核心判断与 HTML、链接、Markdown、联系方式、
+    自动执行/改盘声称、提示泄露等安全底线。``enforce_style`` 仅为旧调用兼容。
     """
+    if enforce_style is not None:
+        content_mode = "strict" if enforce_style else "relaxed"
+    if content_mode not in ("strict", "relaxed"):
+        raise ValueError("content_mode must be 'strict' or 'relaxed'")
     try:
         kind, _art = _kit_record_parts(record)
     except ValueError:
@@ -1227,7 +1240,8 @@ def kit_validate(record, text, payload):
     if not isinstance(payload, dict):
         return False, None, "schema"
     try:
-        parsed = _kit_ai.validate_ai_output(text, payload)
+        parsed = _kit_ai.validate_ai_output(text, payload,
+                                            content_mode=content_mode)
     except _kit.AIOutputError as exc:
         return False, None, kit_reject_code(getattr(exc, "reason", ""))
     except Exception:  # noqa: BLE001 - 任何异常都按格式问题拒收，不外泄
@@ -1236,13 +1250,14 @@ def kit_validate(record, text, payload):
     tips = parsed.get("tips") if isinstance(parsed, dict) else None
     if not isinstance(summary, str) or not isinstance(tips, list):
         return False, None, "schema"
-    combined = summary + "\n" + "\n".join(str(t) for t in tips)
-    try:
-        import ai_diagnose as _diag
-        if _diag._banned_hit(combined, kind):
-            return False, None, "banned_phrase"
-    except Exception:  # noqa: BLE001 - 旧护栏不可用时保留 kit 自身校验结果
-        pass
+    if content_mode == "strict":
+        combined = summary + "\n" + "\n".join(str(t) for t in tips)
+        try:
+            import ai_diagnose as _diag
+            if _diag._banned_hit(combined, kind):
+                return False, None, "banned_phrase"
+        except Exception:  # noqa: BLE001 - 旧护栏不可用时保留 kit 自身校验结果
+            pass
     local = payload.get("local") if isinstance(payload.get("local"), dict) else {}
     strengths = [str(x) for x in (local.get("strengths") or []) if str(x).strip()][:5]
     cautions = [str(x) for x in (local.get("cautions") or []) if str(x).strip()][:5]

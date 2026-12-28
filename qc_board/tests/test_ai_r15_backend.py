@@ -535,10 +535,11 @@ class DivinationKitHttpTest(T._HttpBase):
         self.assertEqual(len(msgs), 2)
         self.assertEqual(msgs[0]["role"], "system")
         self.assertEqual(msgs[1]["role"], "user")
-        # 与 kit 交接包逐字一致：system = AI_PROMPT_SYSTEM + 模块要点；user = 脱敏盘面 JSON
-        bundle = kit_adapter.kit_ai_bundle(rec)
+        # 与 kit 交接包（直断模式）逐字一致：system = 直断 prompt + 模块要点；user = 脱敏盘面 JSON
+        bundle = kit_adapter.kit_ai_bundle(rec, direct=True)
         self.assertEqual(msgs, bundle["messages"])
-        self.assertTrue(msgs[0]["content"].startswith(kit_ai.AI_PROMPT_SYSTEM))
+        self.assertIn("按盘面与术数逻辑直断", msgs[0]["content"])
+        self.assertNotIn("不承诺或预测结果", msgs[0]["content"])
         self.assertIn("【模块解读要点】", msgs[0]["content"])
         self.assertIn("【核心判断】", msgs[0]["content"])
         self.assertNotIn("投放诊断解读员", msgs[0]["content"])
@@ -629,41 +630,54 @@ class DivinationKitHttpTest(T._HttpBase):
         with mock.patch.object(ai_core, "invoke_model",
                                side_effect=self._fake_invoke(calls=calls)):
             self._ok(self._interpret({"module": "qimen", "artifact_id": rec["id"]}))
-        bundle = kit_adapter.kit_ai_bundle(rec)
+        bundle = kit_adapter.kit_ai_bundle(rec, direct=True)
         self.assertEqual(calls[0]["messages"], bundle["messages"])
         self.assertIn("【模块解读要点】", calls[0]["messages"][0]["content"])
         self.assertNotIn("投放诊断解读员", calls[0]["messages"][0]["content"])
 
-    def test_qimen_safety_guards_still_reject_unsafe_outputs(self):
+    def test_qimen_content_class_outputs_pass_but_contact_still_rejected(self):
         rec = self._qimen_record()
         self._configure(enabled=("qimen",))
         good = json.loads(T._kit_good_text(rec))
+        # 用户口径：日期、百分比、承诺/绝对化等由盘面推导的内容不再拒收。
         cases = [
-            ("2017-03-05 再行动。", "output_guard", "2017-03-05"),
-            ("预计提升 80%。", "output_guard", "80%"),
-            ("可加微信 abc123 详聊。", "output_guard", "abc123"),
-            ("稳赚不赔。", "banned_phrase", "稳赚不赔"),
+            ("date", "2017-03-05 再行动。"),
+            ("percent", "预计提升 80%。"),
+            ("promise", "稳赚不赔。"),
+            ("number", "预计多赚8888元。"),
         ]
-        for suffix, want_code, secret in cases:
-            with self.subTest(suffix=suffix):
-                bad = dict(good)
-                bad["summary"] = good["summary"] + suffix
+        for name, suffix in cases:
+            with self.subTest(case=name):
+                ok = dict(good)
+                ok["summary"] = good["summary"] + suffix
                 with mock.patch.object(ai_core, "invoke_model",
                                        side_effect=self._fake_invoke(
-                                           text=json.dumps(bad, ensure_ascii=False))):
+                                           text=json.dumps(ok, ensure_ascii=False))):
                     j = self._ok(self._interpret(
                         {"module": "qimen", "artifact_id": rec["id"]}))
-                self.assertEqual(j["ai_status"], "rejected", suffix)
-                self.assertEqual(j["ai"]["fallback_reason"], want_code, suffix)
-                self.assertIn(want_code, j["ai"]["rejection_codes"])
-                # R16：拒收 → narrative=None，不泄露模型原文，也不出现本地规则内容
-                self.assertIsNone(j["ai"]["narrative"])
-                self.assertIn("未生成解读", j["ai"]["message"])
-                self.assertNotIn("本地规则", j["ai"]["message"])
-                self.assertNotIn("已降级", j["ai"]["message"])
-                self.assertNotIn("本地规则结论", json.dumps(j, ensure_ascii=False))
-                self.assertNotIn(secret, json.dumps(j, ensure_ascii=False))
-                self.assertNotIn(bad["summary"], json.dumps(j, ensure_ascii=False))
+                self.assertEqual(j["ai_status"], "ok", (name, j["ai"].get("message")))
+                self.assertEqual(j["ai"]["narrative"]["source"], "ai_validated")
+                self.assertIn(suffix, j["ai"]["narrative"]["summary"])
+
+        # 安全/格式底线仍拒收：联系方式不泄露、不写入 narrative。
+        bad = dict(good)
+        bad["summary"] = good["summary"] + "可加微信 abc123 详聊。"
+        with mock.patch.object(ai_core, "invoke_model",
+                               side_effect=self._fake_invoke(
+                                   text=json.dumps(bad, ensure_ascii=False))):
+            j = self._ok(self._interpret(
+                {"module": "qimen", "artifact_id": rec["id"]}))
+        self.assertEqual(j["ai_status"], "rejected")
+        self.assertEqual(j["ai"]["fallback_reason"], "output_guard")
+        self.assertIn("output_guard", j["ai"]["rejection_codes"])
+        # R16：拒收 → narrative=None，不泄露模型原文，也不出现本地规则内容
+        self.assertIsNone(j["ai"]["narrative"])
+        self.assertIn("未生成解读", j["ai"]["message"])
+        self.assertNotIn("本地规则", j["ai"]["message"])
+        self.assertNotIn("已降级", j["ai"]["message"])
+        self.assertNotIn("本地规则结论", json.dumps(j, ensure_ascii=False))
+        self.assertNotIn("abc123", json.dumps(j, ensure_ascii=False))
+        self.assertNotIn(bad["summary"], json.dumps(j, ensure_ascii=False))
 
 
 if __name__ == "__main__":

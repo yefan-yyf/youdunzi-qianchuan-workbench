@@ -1841,19 +1841,18 @@ class InterpretTest(_HttpBase):
         self.assertEqual(j["ai_status"], "rejected")
         self.assertEqual(j["ai"]["fallback_reason"], "schema")
         self.assertEqual(j["ai"]["attempts"], 2)
-        # 违禁/绝对化用语 → banned_phrase
+        # 用户口径：六爻/奇门初读不再拦承诺/绝对化等“术数推导内容”，
+        # 含“稳赚不赔”的有效 schema 输出应通过（kit 默认 strict 仍由 kit 测试覆盖）。
         good = json.loads(_good_text_for("primary", "liuyao"))
         good["summary"] = "稳赚不赔，必爆单。" + good["summary"]
         with mock.patch.object(ai_core, "invoke_model",
                                side_effect=self._fake_invoke(text=json.dumps(good, ensure_ascii=False))):
             j = self._ok(self._interpret({"module": "liuyao", "artifact_id": rec["id"]}))
-        self.assertEqual(j["ai_status"], "rejected")
-        self.assertEqual(j["ai"]["fallback_reason"], "banned_phrase")
-        self.assertEqual(j["ai"]["rejection_codes"], ["banned_phrase"])
+        self.assertEqual(j["ai_status"], "ok", j["ai"].get("message"))
         self.assertEqual(j["ai"]["attempts"], 3)
-        self.assertNotIn("稳赚不赔", json.dumps(j, ensure_ascii=False))
-        self.assertIsNone(j["ai"]["narrative"])
-        # 失败路径 AI 字段不得出现旧本地规则兜底；专业盘面层保留 kit 原文。
+        self.assertIn("稳赚不赔，必爆单。", j["ai"]["narrative"]["summary"])
+        self.assertEqual(j["ai"]["narrative"]["source"], "ai_validated")
+        # 专业盘面层保留 kit 原文，不出现旧本地规则兜底字段。
         ai_blob = json.dumps(j["ai"], ensure_ascii=False)
         self.assertNotIn("本地规则", ai_blob)
         self.assertNotIn("本地规则结论", ai_blob)

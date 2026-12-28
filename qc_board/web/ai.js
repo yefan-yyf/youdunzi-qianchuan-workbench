@@ -208,7 +208,7 @@
     },
     qm: { busy: false },
     dg: { type: 'plan', busy: false },
-    rec: { kind: 'all', q: '', tone: '', days: '', manage: false, list: [], sel: {}, detailBusy: false, listBusy: false, hasMore: false, offset: 0 }
+    rec: { kind: 'all', q: '', tone: '', days: '', manage: false, list: [], sel: {}, detailBusy: false, listBusy: false, hasMore: false, offset: 0, openId: null, detailReq: 0, detail: null }
   };
 
   /* ============================ 页签 & URL ============================ */
@@ -945,74 +945,438 @@
     return html;
   }
 
-  // 六爻专用：本卦/变卦 + 六爻表
-  function renderLuyaoBody(rec) {
-    var art = rec.artifact || rec;
+  // R18：六爻卦象模型（页面与导出共用）。只读已有字段，不重排盘、不写状态、不发请求。
+  function lyTruthy(v) { return v === true || v === 1 || v === '1' || v === 'true' || v === '是' || v === '真'; }
+  function lyPolarityVal(v) {
+    if (v === true || v === 1 || v === '1') return 1;
+    if (v === false || v === 0 || v === '0') return 0;
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return null;
+    if (s === '阳' || s === '阳爻' || /^yang$/i.test(s) || s === '少阳' || s === '老阳') return 1;
+    if (s === '阴' || s === '阴爻' || /^yin$/i.test(s) || s === '少阴' || s === '老阴') return 0;
+    return null;
+  }
+  function lyFourPolarity(f) {
+    if (f === null || f === undefined || f === '') return null;
+    var n = Number(f);
+    if (n === 7 || n === 9) return 1;
+    if (n === 6 || n === 8) return 0;
+    var s = String(f);
+    if (/少阳|老阳|阳/.test(s)) return 1;
+    if (/少阴|老阴|阴/.test(s)) return 0;
+    return null;
+  }
+  function lyFourMoving(f) {
+    if (f === null || f === undefined || f === '') return false;
+    var n = Number(f);
+    if (n === 6 || n === 9) return true;
+    return /老阴|老阳|动/.test(String(f));
+  }
+  function lyExplicitPolarity(l) {
+    if (!l || typeof l !== 'object') return null;
+    var keys = ['polarity', 'yinYang', 'yin_yang', 'pol', '阴阳'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = l[keys[i]];
+      if (v !== undefined && v !== null && v !== '') {
+        var p = lyPolarityVal(v);
+        if (p !== null) return p;
+      }
+    }
+    return null;
+  }
+  function lyMovingOf(l) {
+    if (!l || typeof l !== 'object') return false;
+    var keys = ['moving', 'mv', 'dong', '动', 'is_moving'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = l[keys[i]];
+      if (lyTruthy(v) || lyFourMoving(v)) return true;
+    }
+    return false;
+  }
+  function lyFourOf(l) {
+    if (!l || typeof l !== 'object') return null;
+    var f = pick(l, ['four', 'value'], null);
+    if (f !== null && f !== undefined && f !== '') return f;
+    var p = lyExplicitPolarity(l);
+    if (p !== null) return lyMovingOf(l) ? (p ? 9 : 6) : (p ? 7 : 8);
+    return null;
+  }
+  function lyKnownPos(l, fallback) {
+    if (!l || typeof l !== 'object') return fallback;
+    var p = Number(pick(l, ['position', 'pos', 'line'], 0));
+    if (p >= 1 && p <= 6) return p;
+    var ix = l.index;
+    if (ix !== undefined && ix !== null && ix !== '') {
+      var n = Number(ix);
+      if (n >= 0 && n <= 5) return n + 1;
+      if (n >= 1 && n <= 6) return n;
+    }
+    return fallback;
+  }
+  function lyByPos(arr) {
+    var out = {};
+    if (!Array.isArray(arr)) return out;
+    for (var i = 0; i < arr.length; i++) {
+      var l = arr[i];
+      if (!l || typeof l !== 'object') continue;
+      var p = lyKnownPos(l, i + 1);
+      if (p >= 1 && p <= 6 && !out[p]) out[p] = l;
+    }
+    return out;
+  }
+  function lyGanZhi(l) {
+    if (!l || typeof l !== 'object') return '';
+    var gz = pick(l, ['ganzhi', 'gz', 'najia', '纳甲', '干支'], '');
+    if (gz && typeof gz === 'object') gz = pick(gz, ['ganzhi', 'gz', 'text', 'label', 'name'], '');
+    if (gz && typeof gz !== 'object') return String(gz);
+    var stem = pick(l, ['stem', 'gan', '天干'], '');
+    var branch = pick(l, ['branch', 'zhi', '地支'], '');
+    if (stem && typeof stem === 'object') stem = pick(stem, ['name', 'text', 'gan'], '');
+    if (branch && typeof branch === 'object') branch = pick(branch, ['name', 'text', 'zhi'], '');
+    var out = [];
+    if (stem && typeof stem !== 'object') out.push(String(stem));
+    if (branch && typeof branch !== 'object') out.push(String(branch));
+    return out.join('');
+  }
+  function lyVoidLabel(l) {
+    if (!l || typeof l !== 'object') return '';
+    var v = pick(l, ['xunkong', 'xun_kong', 'void', 'is_void', 'kong', '空亡'], null);
+    if (v === null || v === undefined || v === '' || v === false || v === 0 || v === '0' || v === 'false' || v === '无' || v === '否') return '';
+    if (v === true || v === 1 || v === '1') return '空';
+    if (Array.isArray(v)) {
+      var arr = [], hasMark = false;
+      for (var i = 0; i < v.length; i++) {
+        var x = v[i];
+        if (x === null || x === undefined || x === '' || x === false || x === 0 || x === '0' || x === 'false') continue;
+        if (x === true || x === 1 || x === '1') { hasMark = true; continue; }
+        if (typeof x === 'object') {
+          var s = pick(x, ['branch', 'zhi', 'name', 'label', 'text'], '');
+          if (s && typeof s !== 'object') { hasMark = true; arr.push(String(s)); }
+        } else {
+          var t = String(x).trim();
+          if (t && t !== '无' && t !== '否') { hasMark = true; arr.push(t); }
+        }
+      }
+      if (!hasMark) return '';
+      if (!arr.length) return '空';
+      var compact = true;
+      for (var j = 0; j < arr.length; j++) { if (arr[j].length > 1) { compact = false; break; } }
+      return '空 ' + arr.join(compact ? '' : ' ');
+    }
+    if (typeof v === 'object') {
+      var txt = pick(v, ['text', 'label', 'name'], '');
+      if (txt && typeof txt !== 'object') return lyVoidLabel({ xunkong: txt });
+      var br = pick(v, ['branches', 'branch', 'zhi', 'list'], null);
+      if (br !== null) return lyVoidLabel({ xunkong: br });
+      return '';
+    }
+    var sv = String(v).trim();
+    if (!sv || sv === '0' || sv === 'false' || sv === '无' || sv === '否') return '';
+    return /空/.test(sv) ? sv : ('空 ' + sv);
+  }
+  function lyFuText(raw) {
+    if (raw === null || raw === undefined || raw === '' || raw === false) return '';
+    if (Array.isArray(raw)) {
+      var parts = [];
+      for (var i = 0; i < raw.length; i++) {
+        var t = lyFuText(raw[i]);
+        if (t) parts.push(t.replace(/^伏[：:]\s*/, ''));
+      }
+      return parts.length ? ('伏：' + parts.join('；')) : '';
+    }
+    if (raw === true) return '';
+    if (typeof raw === 'string') {
+      var s = raw.trim();
+      if (!s || s === 'true' || s === 'false') return '';
+      return /^伏[：:]/.test(s) ? s : ('伏：' + s);
+    }
+    if (typeof raw === 'object') {
+      var txt = pick(raw, ['text', 'label', 'desc', 'name'], '');
+      if (txt && typeof txt !== 'object' && String(txt).trim()) return lyFuText(String(txt));
+      var qin = pick(raw, ['relative', 'qin', 'liuqin', '六亲'], '');
+      var gz = lyGanZhi(raw);
+      var body = [qin && typeof qin !== 'object' ? String(qin) : '', gz].filter(Boolean).join(' ');
+      return body ? ('伏：' + body) : '';
+    }
+    return '';
+  }
+  function lyShiYing(l, p, shiLine, yingLine) {
+    var sy = pick(l, ['shiying', 'shi_ying', 'shiYing', '世应'], '');
+    if (sy !== '') {
+      var s = String(sy);
+      if (s.indexOf('世') >= 0) return '世';
+      if (s.indexOf('应') >= 0) return '应';
+      if (s === '1') return '世';
+      if (s === '2') return '应';
+    }
+    if (lyTruthy(l && l.is_shi)) return '世';
+    if (lyTruthy(l && l.is_ying)) return '应';
+    if (shiLine !== null && shiLine !== undefined && shiLine !== '' && Number(shiLine) === p) return '世';
+    if (yingLine !== null && yingLine !== undefined && yingLine !== '' && Number(yingLine) === p) return '应';
+    return '';
+  }
+  function lyPalaceText(p) {
+    var s = String(p == null ? '' : p).trim();
+    if (!s) return '';
+    return /宫$/.test(s) ? s : (s + '宫');
+  }
+  function lyMetaOf(gua, canon, isBian) {
+    var parts = [];
+    var up = pick(gua, ['upper_trigram', 'upperTrigram', 'upper'], '');
+    var low = pick(gua, ['lower_trigram', 'lowerTrigram', 'lower'], '');
+    if (up || low) parts.push((up ? '上' + String(up) : '') + (low ? '下' + String(low) : ''));
+    var pal = pick(gua, ['palace'], '');
+    if (!pal && canon) pal = pick(canon, isBian ? ['bian_palace'] : ['palace', 'ben_palace'], '');
+    if (pal) parts.push(lyPalaceText(pal));
+    if (!isBian) {
+      var shi = pick(gua, ['shi_line', 'shiLine'], null);
+      if (shi === null && canon) shi = pick(canon, ['shi_line', 'shiLine'], null);
+      var sn = Number(shi);
+      if (sn >= 1 && sn <= 6) parts.push('世在' + POS_NAMES[sn - 1]);
+    }
+    return parts.join(' · ');
+  }
+  function lyCollectHidden(benGua, canon, map, notes) {
+    function addItem(it, posHint) {
+      if (it === null || it === undefined || it === false) return;
+      if (Array.isArray(it)) { for (var k = 0; k < it.length; k++) addItem(it[k], posHint); return; }
+      if (typeof it === 'string' || typeof it === 'object') {
+        var txt = lyFuText(it);
+        if (!txt) return;
+        var p = posHint || 0;
+        if (typeof it === 'object') {
+          p = Number(pick(it, ['position', 'pos', 'line', 'yao', 'flying_line', 'flying_pos', 'flying'], p));
+          if (!p && it.flying_line && typeof it.flying_line === 'object') {
+            p = lyKnownPos(it.flying_line, 0);
+          }
+          if (!p && it.fu_index !== undefined && it.fu_index !== null && it.fu_index !== '') {
+            var fi = Number(it.fu_index);
+            if (fi >= 0 && fi <= 5) p = fi + 1;
+          }
+        }
+        if (p >= 1 && p <= 6) { (map[p] = map[p] || []).push(txt); }
+        else notes.push(txt);
+      }
+    }
+    function collect(raw) {
+      if (raw === null || raw === undefined || raw === false || raw === true) return;
+      if (Array.isArray(raw)) { for (var i = 0; i < raw.length; i++) addItem(raw[i], 0); return; }
+      if (typeof raw === 'string') { addItem(raw, 0); return; }
+      if (typeof raw === 'object') {
+        var mapped = false;
+        for (var key in raw) {
+          if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
+          if (/^[1-6]$/.test(key) && raw[key] && typeof raw[key] === 'object') {
+            mapped = true;
+            addItem(raw[key], Number(key));
+          }
+        }
+        if (!mapped) addItem(raw, 0);
+      }
+    }
+    collect(benGua && benGua.hidden);
+    collect(benGua && benGua.fushen);
+    collect(benGua && benGua.fu_shen);
+    collect(canon && canon.hidden);
+    collect(canon && canon.fushen);
+    collect(canon && canon.fu_shen);
+    // 用神不现：如果有落爻位置（flying_line.position / fu_index）则挂到对应爻；否则只放在卦象区底部注记。
+    var ys = canon && canon.yong_shen;
+    if (ys && typeof ys === 'object' && lyTruthy(ys.hidden)) {
+      var fl = ys.flying_line;
+      var gz = lyGanZhi(fl);
+      if (gz) {
+        var yp = 0;
+        if (fl && typeof fl === 'object') {
+          yp = Number(pick(fl, ['position', 'pos', 'line'], 0));
+          if (!yp && fl.index !== undefined && fl.index !== null && fl.index !== '') {
+            var fiy = Number(fl.index);
+            if (fiy >= 0 && fiy <= 5) yp = fiy + 1;
+          }
+        }
+        if (!yp && ys.fu_index !== undefined && ys.fu_index !== null && ys.fu_index !== '') {
+          var fi2 = Number(ys.fu_index);
+          if (fi2 >= 0 && fi2 <= 5) yp = fi2 + 1;
+        }
+        var txt2 = '伏：' + gz;
+        if (yp >= 1 && yp <= 6) (map[yp] = map[yp] || []).push(txt2);
+        else notes.push(txt2);
+      }
+    }
+  }
+  function liuyaoGuaModel(rec) {
+    var art = (rec && (rec.artifact || rec)) || {};
     var canon = art.canonical || {};
     var disp = art.display || {};
-    var lines = Array.isArray(canon.lines) ? canon.lines : [];
-    // 真实起卦结果：canonical.cast.lines（初爻→上爻），六亲/六神等在本卦逐爻内。
-    if (!lines.length && canon.cast && Array.isArray(canon.cast.lines)) {
-      lines = canon.cast.lines.slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
-    }
-    // 防御：display 里 "六爻" 段也可能是结构化 lines
-    var sec = findSec(disp, /六爻|爻象|卦爻/);
-    if (!lines.length && sec && Array.isArray(sec.lines)) {
-      lines = sec.lines.filter(function (l) { return l && typeof l === 'object'; });
-    }
-    var fours = lines.map(function (l) { return pick(l, ['four', 'value'], l.four); });
-
-    var h = '';
-    h += '<div class="card p-lg">';
-    h += '<div class="hex-row">';
-    // 本卦
     var benGua = canon.ben_gua || {};
     var bianGua = canon.bian_gua || {};
-    // 起卦只记 position/coins/backs/four；六亲、六神、世应、旬空等在 ben_gua.lines 对应爻。
-    var detailLines = (Array.isArray(benGua.lines) && benGua.lines.length === 6)
-      ? benGua.lines.slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); })
-      : lines;
-    var benName = pick(canon, ['ben_name', 'ben', 'name'], '') || pick(benGua, ['name'], '') || pick(disp, ['title'], '本卦');
-    h += '<div class="hex-card on"><span class="hex-title">本卦</span><span class="hex-name">' + esc(String(benName)) + '</span>' + hexagramHTML(fours.map(function (f) { return { four: f }; })) + '</div>';
-    // 变卦（老阴/老阳变；不动不变）
-    var bianFours = fours.map(function (f) {
-      if (f === 6 || f === 9) return (f === 6) ? 7 : 8; // 老阴→阳(7)、老阳→阴(8)
-      return f;
-    });
-    var bianName = pick(canon, ['bian_name', 'bian'], '') || pick(bianGua, ['name'], '') || pick(disp, ['subtitle'], '变卦');
-    h += '<div class="hex-card"><span class="hex-title">变卦</span><span class="hex-name">' + esc(String(bianName)) + '</span>' + hexagramHTML(bianFours.map(function (f) { return { four: f }; })) + '</div>';
-    h += '</div>';
-
-    // 六爻表格：从 display 段找 六亲/六神/世应，否则只显示爻
-    var rows = '';
-    // 显示顺序：上爻在上、初爻在下；数据索引 i 仍为 0=初爻
-    for (var i = 5; i >= 0; i--) {
-      var l = detailLines[i] || lines[i] || {};
-      var bl = (Array.isArray(bianGua.lines) && bianGua.lines[i]) || {};
-      var pos = pick(l, ['position', 'pos'], i + 1);
-      var qin = pick(l, ['relative', 'qin', 'liuqin', '六亲'], '');
-      var shen = pick(l, ['six_spirit', 'shen', 'liushen', '六神'], '');
-      var shiying = pick(l, ['shiying', 'shi', '世应'], '');
-      if (!shiying) {
-        if (l.is_shi) shiying = '世';
-        else if (l.is_ying) shiying = '应';
+    var benLines = Array.isArray(benGua.lines) ? benGua.lines : [];
+    var canonLines = Array.isArray(canon.lines) ? canon.lines : [];
+    var castLines = (canon.cast && Array.isArray(canon.cast.lines)) ? canon.cast.lines : [];
+    var sec = findSec(disp, /六爻|爻象|卦爻/);
+    var dispLines = (sec && Array.isArray(sec.lines)) ? sec.lines.filter(function (l) { return l && typeof l === 'object'; }) : [];
+    var bianLines = Array.isArray(bianGua.lines) ? bianGua.lines : [];
+    var benBy = lyByPos(benLines), canonBy = lyByPos(canonLines), castBy = lyByPos(castLines), dispBy = lyByPos(dispLines), bianBy = lyByPos(bianLines);
+    var shiLine = pick(benGua, ['shi_line', 'shiLine'], null);
+    if (shiLine === null) shiLine = pick(canon, ['shi_line', 'shiLine'], null);
+    var yingLine = pick(benGua, ['ying_line', 'yingLine'], null);
+    if (yingLine === null) yingLine = pick(canon, ['ying_line', 'yingLine'], null);
+    var hiddenMap = {}, hiddenNotes = [];
+    lyCollectHidden(benGua, canon, hiddenMap, hiddenNotes);
+    var benName = pick(benGua, ['name'], '') || pick(canon, ['ben_name', 'ben', 'name'], '') || pick(disp, ['title'], '') || '本卦';
+    var bianNameRaw = pick(bianGua, ['name'], '') || pick(canon, ['bian_name', 'bian'], '') || pick(disp, ['subtitle'], '');
+    var rows = [], fours = [], bianFours = [], movingCount = 0, hasKnown = false;
+    for (var p = 1; p <= 6; p++) {
+      var bl = benBy[p] || canonBy[p] || dispBy[p] || castBy[p] || null;
+      var cl = castBy[p] || null;
+      var four = lyFourOf(bl);
+      if (four === null && cl) four = lyFourOf(cl);
+      var yang = lyExplicitPolarity(bl);
+      if (yang === null && four !== null) yang = lyFourPolarity(four);
+      if (yang === null && cl) {
+        yang = lyExplicitPolarity(cl);
+        if (yang === null) yang = lyFourPolarity(lyFourOf(cl));
       }
-      var four = pick(l, ['four', 'value'], null);
-      var mb = pick(l, ['mv', 'moving', 'four', 'value'], null);
-      var mv = (mb === 6 || mb === 9 || mb === true || pick(l, ['dong', '动'], '') === true);
-      var bian = pick(l, ['bian', 'bianyao', '变'], '');
-      var bianQin = pick(bl, ['relative', '六亲'], '');
-      var yao = yaoHTML(four);
-      rows += '<tr class="' + (mv ? 'mv' : '') + '" data-pos="' + (i + 1) + '"><td>' + esc(POS_NAMES[i]) + '</td><td>' + yao + '</td><td>' + esc(shen) + '</td><td>' + esc(qin) + '</td>' +
-        '<td><span class="se-mark">' + (shiying ? '<span class="se-pill' + (shiying === 2 || String(shiying).indexOf('应') >= 0 ? ' se-bian' : '') + '">' + esc(String(shiying)) + '</span>' : '') +
-        (mv ? '<span class="mv-cell">·动</span>' : '') + '</span></td>' +
-        '<td>' + (bian ? '<span class="mv-cell">' + esc(String(bian)) + '</span>' : yaoHTML(bianFours[i]) + (bianQin ? ' <span class="hint">' + esc(String(bianQin)) + '</span>' : '')) + '</td></tr>';
+      if (yang !== null) hasKnown = true;
+      var moving = lyMovingOf(bl) || (cl ? lyMovingOf(cl) : false) || lyFourMoving(four);
+      if (moving) movingCount++;
+      var shiying = lyShiYing(bl || {}, p, shiLine, yingLine);
+      var inlineFu = '';
+      if (bl && typeof bl === 'object') {
+        var hraw = pick(bl, ['hidden', 'fushen', 'fu_shen', 'fu', '伏神'], '');
+        if (hraw && typeof hraw !== 'boolean') {
+          var ht = lyFuText(hraw);
+          if (ht) inlineFu = ht;
+        }
+      }
+      var fuParts = [];
+      if (hiddenMap[p]) fuParts = hiddenMap[p].slice();
+      if (inlineFu) fuParts.unshift(inlineFu);
+      var bLine = bianBy[p] || null;
+      var cYang = lyExplicitPolarity(bLine);
+      if (cYang === null) {
+        if (moving && yang !== null) cYang = 1 - yang;
+        else if (!moving) cYang = yang;
+      }
+      if (cYang === null && bLine) cYang = lyFourPolarity(lyFourOf(bLine));
+      var bianFour = null;
+      if (four !== null) {
+        if (four === 6) bianFour = 7;
+        else if (four === 9) bianFour = 8;
+        else bianFour = four;
+      } else if (cYang !== null) {
+        bianFour = moving ? (cYang ? 9 : 6) : (cYang ? 7 : 8);
+      }
+      var cQin = pick(bLine || {}, ['relative', 'qin', 'liuqin', '六亲'], '');
+      var cGz = lyGanZhi(bLine);
+      var cVoid = lyVoidLabel(bLine);
+      var huaKong = !!(bLine && lyTruthy(pick(bLine, ['hua_kong', 'huaKong'], false)));
+      var huaPo = !!(bLine && lyTruthy(pick(bLine, ['hua_po', 'huaPo'], false)));
+      var huiTou = '';
+      var htRaw = pick(bLine || {}, ['hui_tou', 'huiTou', '回头'], '');
+      if (htRaw === 'sheng' || htRaw === '生') huiTou = '回头生';
+      else if (htRaw === 'ke' || htRaw === '克') huiTou = '回头克';
+      var bTxt = pick(bl || {}, ['bian', 'bianyao', '变'], '');
+      var bTxtStr = (bTxt && typeof bTxt !== 'object') ? String(bTxt) : '';
+      fours[p - 1] = four;
+      bianFours[p - 1] = bianFour;
+      rows.push({
+        position: p, pos: POS_NAMES[p - 1], posName: POS_NAMES[p - 1],
+        four: four, yao: four, yaoText: exportYaoName(four),
+        yang: yang, moving: !!moving, shi: shiying === '世', ying: shiying === '应', shiying: shiying,
+        shen: String(pick(bl || {}, ['six_spirit', 'sixSpirit', 'shen', 'liushen', '六神'], '') || ''),
+        qin: String(pick(bl || {}, ['relative', 'qin', 'liuqin', '六亲'], '') || ''),
+        gz: lyGanZhi(bl), void: lyVoidLabel(bl), fu: fuParts.join('；'),
+        bianYang: cYang, bianFour: bianFour, bian: bTxtStr,
+        bianText: bTxtStr || (exportYaoName(bianFour) + (cQin ? ' · ' + String(cQin) : '')),
+        right: {
+          yang: cYang, four: bianFour, qin: cQin && typeof cQin !== 'object' ? String(cQin) : '',
+          gz: cGz, void: cVoid, huaKong: huaKong, huaPo: huaPo, huiTou: huiTou, bian: bTxtStr
+        }
+      });
     }
-    h += '<div class="ly-table-wrap"><table class="ly-table"><thead><tr><th>爻位</th><th>本卦</th><th>六神</th><th>六亲</th><th>世应 / 变动</th><th>变卦</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    h += '<p class="hint ly-table-hint">表格较宽时可左右滑动查看全部列 →</p>';
-    h += '<p class="hint ly-order-note">按上爻在上、初爻在下排列 · 数据仍按初爻 → 上爻记录 · 动爻以「·动」标记</p>';
+    var has = hasKnown;
+    var showBian = movingCount > 0 && !!(bianNameRaw || bianLines.length);
+    var benMeta = lyMetaOf(benGua, canon, false);
+    var bianMeta = lyMetaOf(bianGua, null, true);
+    var benNameStr = String(benName), bianNameStr = String(bianNameRaw || '变卦');
+    var note = has ? '' : '盘面数据缺失：旧记录没有六爻卦画与六爻数据，以下展示规则解答。';
+    var fuNote = hiddenNotes.join('；');
+    var bianNote = (movingCount > 0 && !showBian) ? '变卦数据缺失，仅显示本卦卦画。' : '';
+    return {
+      kind: 'liuyao', has: has, note: note,
+      benName: has ? benNameStr : benNameStr, bianName: bianNameStr,
+      benMeta: benMeta, bianMeta: bianMeta,
+      showBian: !!(has && showBian), movingCount: movingCount, bianNote: bianNote,
+      fours: fours, bianFours: bianFours, rows: rows, fuNote: fuNote
+    };
+  }
+  function lyGuaStrokeHTML(yang, moving) {
+    if (yang !== 0 && yang !== 1) {
+      return '<span class="ly-gua-yao is-unknown" aria-hidden="true"><i></i><i></i></span>';
+    }
+    var cls = 'ly-gua-yao ' + (yang ? 'is-yang' : 'is-yin') + (moving ? ' is-moving' : '');
+    return '<span class="' + cls + '" aria-hidden="true">' + (yang ? '<i></i>' : '<i></i><i></i>') + '</span>';
+  }
+  function renderLiuyaoGuaHTML(rec) {
+    var m = liuyaoGuaModel(rec);
+    var h = '<section class="ly-gua" aria-label="六爻卦象">';
+    h += '<div class="ly-gua-head"><h4 class="ly-gua-title"><span class="ly-gua-dot" aria-hidden="true"></span>卦象</h4>' +
+      '<span class="ly-gua-hint">六神 · 六亲 · 纳甲 · 世应 · 动爻</span></div>';
+    if (!m.has) {
+      h += '<p class="ly-gua-missing">' + esc(m.note || '盘面数据缺失：旧记录没有六爻卦画与六爻数据。') + '</p></section>';
+      return h;
+    }
+    var isTwo = m.showBian;
+    h += '<div class="ly-gua-board">';
+    h += '<div class="ly-gua-top">';
+    h += '<div class="ly-gua-who"><span class="ly-gua-kind">本卦</span><strong class="ly-gua-name">' + esc(m.benName) + '</strong>' +
+      (m.benMeta ? '<span class="ly-gua-meta-text">' + esc(m.benMeta) + '</span>' : '') + '</div>';
+    if (isTwo) {
+      h += '<span class="ly-gua-arrowhead" aria-hidden="true">→</span>';
+      h += '<div class="ly-gua-who is-right"><span class="ly-gua-kind">变卦</span><strong class="ly-gua-name">' + esc(m.bianName) + '</strong>' +
+        (m.bianMeta ? '<span class="ly-gua-meta-text">' + esc(m.bianMeta) + '</span>' : '') + '</div>';
+    }
     h += '</div>';
+    h += '<div class="ly-gua-rows">';
+    // 页面按上爻在上、初爻在下展示（数据 rows 仍按初爻→上爻记录）
+    for (var i = m.rows.length - 1; i >= 0; i--) {
+      var r = m.rows[i];
+      var rowCls = 'ly-gua-row ' + (isTwo ? 'is-two' : 'is-solo') + (r.moving ? ' is-moving' : '');
+      h += '<div class="' + rowCls + '" data-position="' + r.position + '">';
+      h += '<div class="ly-gua-info">' +
+        (r.shen ? '<span class="ly-gua-god">' + esc(r.shen) + '</span>' : '') +
+        (r.qin ? '<span class="ly-gua-qin">' + esc(r.qin) + '</span>' : '') +
+        (r.gz ? '<span class="ly-gua-gz">' + esc(r.gz) + '</span>' : '') +
+        (r.fu ? '<span class="ly-gua-fu">' + esc(r.fu) + '</span>' : '') + '</div>';
+      h += '<div class="ly-gua-stroke">' + lyGuaStrokeHTML(r.yang, r.moving) + '</div>';
+      h += '<div class="ly-gua-badge">' + (r.shiying ? '<span class="ly-gua-se ' + (r.shiying === '应' ? 'is-ying' : 'is-shi') + '">' + esc(r.shiying) + '</span>' : '') + '</div>';
+      if (isTwo) {
+        h += '<div class="ly-gua-change">' + (r.moving ? '<span class="ly-gua-dong">动<span aria-hidden="true">→</span></span>' : '') + '</div>';
+        h += '<div class="ly-gua-stroke">' + lyGuaStrokeHTML(r.right.yang, r.moving) + '</div>';
+        var rtags = '';
+        if (r.right.qin) rtags += '<span class="ly-gua-qin">' + esc(r.right.qin) + '</span>';
+        if (r.right.gz) rtags += '<span class="ly-gua-gz">' + esc(r.right.gz) + '</span>';
+        if (r.right.huiTou) rtags += '<span class="ly-gua-hua">' + esc(r.right.huiTou) + '</span>';
+        if (r.right.huaKong) rtags += '<span class="ly-gua-void is-hua">化空</span>';
+        if (r.right.huaPo) rtags += '<span class="ly-gua-void is-hua">化破</span>';
+        if (r.right.void) rtags += '<span class="ly-gua-void">' + esc(r.right.void) + '</span>';
+        if (r.right.bian) rtags += '<span class="ly-gua-right-note">' + esc(r.right.bian) + '</span>';
+        h += '<div class="ly-gua-right">' + rtags + '</div>';
+      }
+      h += '</div>';
+    }
+    h += '</div></div>';
+    if (m.fuNote) h += '<p class="ly-gua-fu-note">' + esc(m.fuNote) + '</p>';
+    if (m.bianNote) h += '<p class="ly-gua-fu-note">' + esc(m.bianNote) + '</p>';
+    h += '<p class="hint ly-order-note">按上爻在上、初爻在下排列 · 数据仍按初爻 → 上爻记录 · 动爻以「动→」标记</p>';
+    h += '</section>';
     return h;
+  }
+
+  // 六爻专用：本卦/变卦 + 六爻卦象（R18）
+  function renderLuyaoBody(rec) {
+    return '<div class="card p-lg">' + renderLiuyaoGuaHTML(rec) + '</div>';
   }
 
   // R16：结果卡/记录详情只跳过「标题以旧盘面段名开头」的旧段（本卦/变卦/九宫/六爻/爻象/卦爻），
@@ -1136,15 +1500,29 @@
     inner += evidenceHTML(art);
     if (!aiBoxId) inner += aiCardHTML(rec, module);
     var h;
+    // R18：六爻/奇门起卦结果页提供导出复盘长图入口（记录详情仍用 data-exp 按钮）。
+    var exportBar = '';
+    if (pageResult && (isLiuYao(rec) || isQiMen(rec))) {
+      exportBar = '<div class="result-actions"><button class="btn lime sm" type="button" data-export-rec="1">导出复盘长图 PNG</button>' +
+        '<span class="hint">本地生成，不上传服务器 · 含卦象、规则解答与 AI 解读</span></div>';
+    }
     if (pageResult) {
       // 盘面 + 证据合成一张深海军蓝结果卡（对齐预览 03 / 04）
-      h = '<div class="result-dark">' + commonHead(rec, kindLabel) + '<div class="result-wrap">' + inner + '</div></div>';
+      h = exportBar + '<div class="result-dark">' + commonHead(rec, kindLabel) + '<div class="result-wrap">' + inner + '</div></div>';
     } else {
       h = commonHead(rec, kindLabel) + '<div class="result-wrap">' + inner + '</div>';
     }
     var box = $(containerId);
     box.innerHTML = h;
     box.hidden = false;
+    // 导出按钮每次重绘都重新绑定；点击时从状态槽位取最新记录（AI 重试/追问更新后仍是同一状态槽位）。
+    var expBtn = (box.querySelector ? box.querySelector('[data-export-rec]') : null);
+    if (expBtn && expBtn.addEventListener) {
+      expBtn.addEventListener('click', function () {
+        var cur = containerRecord(containerId) || rec;
+        recExport([cur]);
+      });
+    }
     if (aiBoxId) {
       var ab = $(aiBoxId);
       if (ab) {
@@ -2033,7 +2411,11 @@
     if (S.rec.listBusy) return;
     S.rec.listBusy = true;
     var list = $('#recList');
-    if (reset) { S.rec.list = []; S.rec.offset = 0; S.rec.sel = {}; }
+    var det = $('#recDetail');
+    if (reset) { recCloseDetail(); S.rec.list = []; S.rec.offset = 0; S.rec.sel = {}; }
+    // 记录区重绘（筛选/刷新/加载更多）时先收起旧详情；否则迟到的详情响应会渲染到游离节点里。
+    // 注意：#recDetail 只在被移进 #recList 内部时才需要摘出，正常它停在列表外（#recMore 之前）。
+    if (det && det.parentNode === list && list.removeChild) list.removeChild(det);
     list.innerHTML = '<div class="rec-empty">加载中…</div>';
     var url = '/api/ai/history';
     var params = [];
@@ -2056,6 +2438,7 @@
     }).catch(function (e) {
       S.rec.listBusy = false;
       list.innerHTML = '<div class="rec-empty">' + esc(errText(e)) + '</div>';
+      recCloseDetail();
       maybeServiceBar(e);
     });
   }
@@ -2093,7 +2476,8 @@
     if (!ctxBadge && ctxDiag) {
       ctxBadge = '<span class="rec-context" title="诊断时的账户/计划/直播间上下文">' + esc(ctxDiag) + '</span>';
     }
-    return '<div class="rec-row" data-id="' + esc(rec.id) + '" data-open="1">' +
+    var openNow = !!(S.rec && S.rec.openId && String(S.rec.openId) === String(rec.id));
+    return '<div class="rec-row' + (openNow ? ' rec-row-open' : '') + '" data-id="' + esc(rec.id) + '" data-open="1" aria-expanded="' + (openNow ? 'true' : 'false') + '" aria-controls="recDetail" tabindex="0">' +
       '<span class="rec-bar" style="background:' + (kind === 'liuyao' ? '#d7f24a' : kind === 'qimen' ? '#6554e0' : kind === 'plan' ? '#2f6fed' : kind === 'account' ? '#198f8b' : '#95a2b5') + '"></span>' +
       check +
       '<span class="rec-date">' + esc(fmtTime(rec.created_at)) + '</span>' +
@@ -2160,6 +2544,9 @@
 
   function recRenderList() {
     var list = $('#recList');
+    // R18：详情节点 #recDetail 在展开时被移动到当前行下方；重绘列表前先摘出，避免 innerHTML 清掉它。
+    var det = $('#recDetail');
+    if (det && det.parentNode === list && list.removeChild) list.removeChild(det);
     var q = S.rec.q.trim().toLowerCase();
     var tone = S.rec.tone;
     var days = S.rec.days;
@@ -2185,14 +2572,23 @@
     });
     if (!rows.length) {
       list.innerHTML = '<div class="rec-empty">暂无记录' + (S.rec.list.length ? '（当前筛选无匹配）' : '') + '</div>';
+      recCloseDetail();
+      if ($('#recSelCount')) $('#recSelCount').textContent = recSelSize();
       return;
     }
-    list.innerHTML = '<div class="rec-count hint">匹配 ' + rows.length + ' 条' + (S.rec.list.length !== rows.length ? ' / 共 ' + S.rec.list.length + ' 条' : '') + ' · 点击任一记录查看盘面与 AI 解读</div>' + rows.map(recRow).join('');
+    list.innerHTML = '<div class="rec-count hint">匹配 ' + rows.length + ' 条' + (S.rec.list.length !== rows.length ? ' / 共 ' + S.rec.list.length + ' 条' : '') + ' · 点击任一记录展开或收起盘面与 AI 解读</div>' + rows.map(recRow).join('');
     // 绑定
     $$('.rec-row[data-open]', list).forEach(function (row) {
       row.addEventListener('click', function (e) {
         if (e.target.tagName === 'INPUT' && e.target.type === 'checkbox') return;
-        recOpen(row.getAttribute('data-id'));
+        recOpen(row.getAttribute('data-id'), row);
+      });
+      row.addEventListener('keydown', function (e) {
+        if (e.target !== row) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          if (e.preventDefault) e.preventDefault();
+          recOpen(row.getAttribute('data-id'), row);
+        }
       });
     });
     $$('.rec-ck', list).forEach(function (ck) {
@@ -2203,7 +2599,22 @@
         recSelRefresh();
       });
     });
-    $('#recSelCount').textContent = recSelSize();
+    if ($('#recSelCount')) $('#recSelCount').textContent = recSelSize();
+    // 重绘后把已展开的详情挂回同一行下方；该行被搜索/筛选隐藏时收起，避免详情脱离原记录。
+    if (S.rec.openId) {
+      var openId = String(S.rec.openId);
+      var openRow = null;
+      $$('.rec-row[data-open]', list).forEach(function (r) {
+        if (!openRow && r.getAttribute && String(r.getAttribute('data-id')) === openId) openRow = r;
+      });
+      if (openRow && det) {
+        openRow.parentNode.insertBefore(det, openRow.nextSibling);
+        det.hidden = false;
+        recMarkRows(openId);
+      } else {
+        recCloseDetail();
+      }
+    }
   }
 
   function recSelSize() { var n = 0; for (var k in S.rec.sel) if (S.rec.sel[k]) n++; return n; }
@@ -2212,16 +2623,47 @@
   }
 
   function recOpen(id) {
-    if (S.rec.detailBusy) return;
+    if (!S.rec) S.rec = {};
+    var sid = String(id == null ? '' : id);
+    if (!sid) return;
+    // 第二个参数（点击的行元素）可选：旧测试/旧调用只传 id 时按 data-id 在列表里查找
+    var row = arguments[1] || null;
+    var det = $('#recDetail');
+    var list = $('#recList');
+    if (!row && list) {
+      $$('.rec-row[data-open]', list).forEach(function (r) {
+        if (!row && r.getAttribute && String(r.getAttribute('data-id')) === sid) row = r;
+      });
+    }
+    // 再次点击当前展开行：收起（同屏只保留一个详情）
+    if (S.rec.openId === sid) { recCloseDetail(); return; }
+    recCloseDetail();
+    S.rec.openId = sid;
+    S.rec.detail = null;
     S.rec.detailBusy = true;
-    $('#recDetail').innerHTML = '<div class="card p-lg"><div class="rec-empty">加载中…</div></div>';
-    $('#recDetail').hidden = false;
-    api('/api/ai/history/' + encodeURIComponent(id)).then(function (j) {
+    S.rec.detailReq = (S.rec.detailReq || 0) + 1;
+    var reqId = S.rec.detailReq;
+    recMarkRows(sid);
+    if (det) {
+      det.innerHTML = '<div class="card p-lg rec-inline-loading"><div class="rec-empty">加载中…</div></div>';
+      det.hidden = false;
+      if (det.setAttribute) {
+        det.setAttribute('data-for', sid);
+        det.setAttribute('aria-busy', 'true');
+      }
+      if (det.classList) det.classList.add('rec-inline');
+      if (row && row.parentNode && row.parentNode.insertBefore) row.parentNode.insertBefore(det, row.nextSibling);
+      recScrollTo(row);
+    }
+    api('/api/ai/history/' + encodeURIComponent(sid)).then(function (j) {
+      // 已收起 / 已切到别的行 / 列表已重置：迟到的旧响应不得再渲染或写状态
+      if (!S.rec || S.rec.detailReq !== reqId || S.rec.openId !== sid) return;
       S.rec.detailBusy = false;
       var rec = j && (j.record || j.data || j);
       if (!rec || !rec.artifact) throw { code: 'invalid', message: '详情接口返回异常' };
       rec.ai_status = rec.ai_status || (rec.ai && rec.ai.status) || 'off';
       var box = $('#recDetail');
+      if (!box) return;
       var mod = aiModuleKey(rec);
       var h = '';
       h += '<div class="detail-grid"><div class="result-wrap" id="recDetailBoard">' +
@@ -2236,6 +2678,7 @@
         '<button class="btn danger sm" data-del="1">删除这条记录</button>' +
         '</div></div></div></div>';
       box.innerHTML = h;
+      if (box.removeAttribute) box.removeAttribute('aria-busy');
       var exp = box.querySelector('[data-exp]');
       if (exp) exp.addEventListener('click', function () { recExport([rec]); });
       var del = box.querySelector('[data-del]');
@@ -2243,11 +2686,63 @@
       bindAiCard('#recDetailBoard', rec, mod);
       if (S.rec) S.rec.detail = rec;
       bindEvidence();
+      recScrollTo(row);
     }).catch(function (e) {
+      if (!S.rec || S.rec.detailReq !== reqId || S.rec.openId !== sid) return;
       S.rec.detailBusy = false;
-      $('#recDetail').innerHTML = '<div class="card p-lg"><div class="rec-empty">' + esc(errText(e)) + '</div></div>';
+      var box = $('#recDetail');
+      if (!box) return;
+      box.innerHTML = '<div class="card p-lg rec-inline-loading"><div class="rec-empty">' + esc(errText(e)) + '</div></div>';
+      if (box.removeAttribute) box.removeAttribute('aria-busy');
       maybeServiceBar(e);
+      recScrollTo(row);
     });
+  }
+
+  // R18：行内展开。每个 .rec-row 行标记 aria-expanded；#recDetail 唯一节点跟随打开行移动。
+  function recMarkRows(openId) {
+    $$('.rec-row[data-open]').forEach(function (r) {
+      var on = !!openId && r.getAttribute && String(r.getAttribute('data-id')) === String(openId);
+      if (r.setAttribute) r.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (r.classList) {
+        if (on) r.classList.add('rec-row-open');
+        else r.classList.remove('rec-row-open');
+      }
+    });
+  }
+
+  function recScrollTo(row) {
+    if (!row || typeof row.scrollIntoView !== 'function') return;
+    try { row.scrollIntoView({ block: 'start', inline: 'nearest' }); }
+    catch (e) { try { row.scrollIntoView(); } catch (e2) {} }
+  }
+
+  // 收起并复位详情：清空节点、隐藏、停靠回列表尾（#recMore 之前），并让所有在途详情请求失效。
+  function recCloseDetail() {
+    if (!S.rec) S.rec = {};
+    var det = $('#recDetail');
+    S.rec.detailReq = (S.rec.detailReq || 0) + 1;
+    S.rec.detailBusy = false;
+    S.rec.openId = null;
+    S.rec.detail = null;
+    if (det) {
+      det.hidden = true;
+      det.innerHTML = '';
+      if (det.classList) det.classList.remove('rec-inline');
+      if (det.removeAttribute) {
+        det.removeAttribute('aria-busy');
+        det.removeAttribute('data-for');
+      }
+      var list = $('#recList');
+      if (list && det.parentNode === list && list.removeChild) list.removeChild(det);
+      var more = $('#recMore');
+      if (more && more.parentNode && more.parentNode.insertBefore && det.parentNode !== more.parentNode) {
+        more.parentNode.insertBefore(det, more);
+      } else if (list && list.parentNode && list.parentNode.appendChild && det.parentNode !== list.parentNode) {
+        list.parentNode.appendChild(det);
+      }
+    }
+    recMarkRows(null);
   }
 
   function recDelete(ids) {
@@ -2260,8 +2755,7 @@
       if (!ok) return;
       api('/api/ai/history/delete', { method: 'POST', body: { ids: ids } }).then(function () {
         toast('已删除 ' + ids.length + ' 条记录', 'ok');
-        S.rec.detail = null;
-        $('#recDetail').hidden = true;
+        recCloseDetail();
         recLoad(true);
       }).catch(function (e) {
         maybeServiceBar(e);
@@ -2275,10 +2769,10 @@
     if (!list.length) return;
     confirmModal('导出长图确认',
       '<p>将导出 <strong>' + list.length + '</strong> 张复盘长图（PNG）。</p>' +
-      '<ul><li>内容固定：类型 / 问事 / 时间 / 倾向 / 规则盘面</li>' +
-      '<li>AI 文案仅在校验通过（AI 解读 · 开）时进入图片</li>' +
+      '<ul><li>内容：类型 / 问事 / 时间 / 倾向 / 规则盘面，并包含卦象图（六爻本卦/变卦卦象卡，奇门九宫）、规则解答与 AI 解读正文</li>' +
+      '<li>AI 文案仅在校验通过（AI 解读 · 开）时进入图片；失败或未开启会明确标注「本次未生成 AI 解读」，不伪造</li>' +
       '<li>图片自带固定免责声明，不包含 Key、uid、ID 与原始模型返回</li></ul>' +
-      '<div class="warn-box">图片在浏览器本地生成，不上传服务器；但 <strong>导出后转发即无法撤回</strong>，请自行斟酌。</div>',
+      '<div class="warn-box">图片在浏览器本地生成，不上传服务器；但 <strong>导出后转发即无法撤回</strong>，请自行斟酌。内容较长时按最大高度截断并在图内提示，完整内容请以页面为准。</div>',
       '导出 PNG').then(function (ok) {
       if (!ok) return;
       (async function () {
@@ -2291,107 +2785,41 @@
   }
 
   /* ============================ Canvas 导出 ============================ */
+  // R18：复盘长图重做。先构建纯数据模型（便于单测），再用 ctx.measureText 真实测宽折行、
+  // 计算总高后二次绘制；超最大高度时保留截断提示与页脚，不静默丢内容。
 
   function drawCardPNG(rec) {
     if (!rec) return Promise.reject(new Error('no record'));
     return new Promise(function (resolve, reject) {
-      var W = 1280, H = 1560;
+      var W = EXPORT_W;
+      var model = exportCardModel(rec, new Date());
       var canvas = document.createElement('canvas');
-      canvas.width = W; canvas.height = H;
+      canvas.width = W;
+      canvas.height = 1;
+      var mctx = canvas.getContext('2d');
+      if (!mctx) { reject(new Error('no canvas')); return; }
+      var footerH = exportFooterHeight(mctx, W, model);
+      var total = exportPaint(mctx, W, model, { measure: true }).height;
+      var truncated = total > EXPORT_MAX_H;
+      var H = truncated ? EXPORT_MAX_H : Math.max(EXPORT_MIN_H, Math.ceil(total));
+      canvas.width = W;
+      canvas.height = H;
       var ctx = canvas.getContext('2d');
       if (!ctx) { reject(new Error('no canvas')); return; }
-      ctx.scale(1, 1);
-
-      var art = rec.artifact || {};
-      var disp = art.display || {};
-      var kind = String(rec.kind || art.kind || '');
-      var kindCn = isRoomRecord(rec) ? '直播诊断' : kind === 'liuyao' ? '六爻' : kind === 'qimen' ? '奇门' : kind === 'plan' ? '计划诊断' : kind === 'account' ? '账户诊断' : '记录';
-      var title = rec.title || pick(disp, ['title'], '') || '复盘';
-      var tone = rec.tone_label || pick(disp, ['tone_label'], '');
-      var question = rec.question || '';
-      var aiStatus = aiStatusOf(rec);
-      var narr = (rec.ai && rec.ai.narrative) || null;
-      var aiOk = aiStatus === 'ok' && aiNarrOk(rec);
-
-      // 背景
-      var g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, '#131f32');
-      g.addColorStop(1, '#0c1523');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      // 顶部品牌条
-      ctx.fillStyle = '#d7f24a';
-      ctx.font = 'bold 40px ' + cvFont();
-      ctx.fillText('油墩子助手 · AI 工作台', 64, 84);
-      ctx.fillStyle = '#7a8da6';
-      ctx.font = '24px ' + cvFont();
-      ctx.fillText('复盘长图 · 仅供内部娱乐参考', 64, 124);
-
-      var y = 180;
-      var x = 64, maxW = W - 128;
-      // 类型徽标 + 倾向
-      var pillX = drawPill(ctx, kindCn, '#d7f24a', '#16202f', 64, y - 8);
-      if (tone) drawPill(ctx, tone, tone.match(/有利/) ? '#e1f5ea' : tone.match(/重点|谨慎/) ? '#fcf0df' : '#eef1f6',
-        tone.match(/有利/) ? '#168a5c' : tone.match(/重点|谨慎/) ? '#b26a18' : '#45566f', pillX, y - 8);
-
-      // 徽标本身高 56px；标题另起一行，避免压在徽标上。
-      y += 120;
-      ctx.fillStyle = '#f3f7fc';
-      ctx.font = 'bold 52px ' + cvFont();
-      y = wrapText(ctx, title, x, y, maxW, 56);
-      if (question) { ctx.fillStyle = '#c8d4e4'; ctx.font = '28px ' + cvFont(); y = wrapText(ctx, '问事：' + question, x, y, maxW, 40); }
-      // 时间
-      ctx.fillStyle = '#7a8da6';
-      ctx.font = '24px ' + cvFont();
-      y = wrapText(ctx, fmtTime(rec.created_at), x, y, maxW, 34);
-      y += 26;
-
-      // R12：PNG 不再绘制“证据”列表与证据编号；旧记录里多出来的证据字段直接忽略。
-      // AI 文案（仅 ok）
-      if (aiOk && narr) {
-        ctx.strokeStyle = '#2b3e58';
-        ctx.lineWidth = 2;
-        roundedRect(ctx, x - 8, y - 12, maxW + 16, Math.min(H - y - 260, 500), 18);
-        ctx.stroke();
-        ctx.fillStyle = '#168a5c';
-        ctx.font = 'bold 26px ' + cvFont();
-        y += 20;
-        y = wrapText(ctx, 'AI 解读（已通过校验）', x, y, maxW, 36);
-        ctx.fillStyle = '#e1f5ea';
-        ctx.font = '25px ' + cvFont();
-        if (narr.summary) y = wrapText(ctx, narr.summary, x, y, maxW, 36);
-        var obs = narr.observations;
-        if (Array.isArray(obs)) {
-          obs.slice(0, 5).forEach(function (o) {
-            if (y > H - 320) return;
-            var t = typeof o === 'string' ? o : pick(o, ['text', 'desc'], '');
-            y = wrapText(ctx, '· ' + t, x, y, maxW, 34);
-          });
-        }
-        y += 26;
-      } else {
-        ctx.fillStyle = '#7a8da6';
-        ctx.font = '24px ' + cvFont();
-        y = wrapText(ctx, '本图不含 AI 文案（AI 解读未开启 / 未通过校验），展示规则盘面。', x, y, maxW, 32);
-        y += 20;
+      var footerY = H - footerH;
+      var maxY = footerY - (truncated ? (EXPORT_NOTICE_H + 28) : 18);
+      exportPaint(ctx, W, model, { measure: false, height: H, maxY: maxY, footerY: footerY, truncated: truncated });
+      if (typeof window !== 'undefined' && window) {
+        try {
+          window.__lastExport = { canvas: canvas, model: model, width: W, height: H, truncated: truncated };
+        } catch (e) {}
       }
-
-      // 免责
-      var fy = H - 190;
-      ctx.strokeStyle = '#2b3e58';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x - 8, fy - 8); ctx.lineTo(x + maxW + 8, fy - 8); ctx.stroke();
-      ctx.fillStyle = '#7a8da6';
-      ctx.font = '22px ' + cvFont();
-      var fy2 = wrapText(ctx, '免责声明：仅供内部娱乐参考，不构成投放建议；AI 仅作翻译式辅助文案，不编造吉凶、不自动执行任何投放动作。', x, fy + 14, maxW, 30);
-      wrapText(ctx, '生成时间：' + fmtTime(new Date().toISOString()) + ' · 油墩子助手', x, fy2 + 8, maxW, 30);
-
       canvas.toBlob(function (blob) {
         if (!blob) { reject(new Error('toBlob failed')); return; }
         var a = document.createElement('a');
         var d = new Date();
         function p(n) { return (n < 10 ? '0' : '') + n; }
-        var fn = '油墩子复盘_' + kindCn + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.png';
+        var fn = '油墩子复盘_' + model.kindCn + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.png';
         var url = URL.createObjectURL(blob);
         a.href = url; a.download = fn;
         document.body.appendChild(a); a.click();
@@ -2399,6 +2827,903 @@
         resolve();
       }, 'image/png');
     });
+  }
+
+  var EXPORT_W = 1280;
+  var EXPORT_PAD = 64;
+  var EXPORT_MIN_H = 900;
+  var EXPORT_MAX_H = 16000;
+  var EXPORT_NOTICE_H = 44;
+  var EXPORT_DISCLAIMER = '免责声明：仅供内部娱乐参考，不构成投放建议；AI 辅助文案不自动执行任何投放动作。';
+
+  function exportFont(size, bold) { return (bold ? 'bold ' : '') + size + 'px ' + cvFont(); }
+
+  function exportKindCn(rec) {
+    var kind = String((rec && rec.kind) || (rec && rec.artifact && rec.artifact.kind) || '');
+    return isRoomRecord(rec) ? '直播诊断' : kind === 'liuyao' ? '六爻' : kind === 'qimen' ? '奇门' : kind === 'plan' ? '计划诊断' : kind === 'account' ? '账户诊断' : '记录';
+  }
+
+  // 按真实测量宽度折行（中英文混排；CJK 单字成 token，连续英文/数字成词，超宽再拆字）。
+  function wrapLines(ctx, text, maxW) {
+    var s = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    var out = [];
+    s.split('\n').forEach(function (par) {
+      if (!par) { out.push(''); return; }
+      var tokens = par.match(/[A-Za-z0-9_@#%&*+\-\/.:=]+|[ \t]+|[\s\S]/g) || [];
+      var line = '';
+      function flushLine() { if (line) { out.push(line.replace(/[ \t]+$/, '')); line = ''; } }
+      tokens.forEach(function (tk) {
+        if (/^[ \t]+$/.test(tk)) { if (line) line += ' '; return; }
+        while (tk.length) {
+          if (ctx.measureText(line + tk).width <= maxW) { line += tk; break; }
+          if (!line) {
+            // 行首放不下整个英文/数字词：按真实宽度逐字填充到当前行，再换行；单字超宽则独占一行。
+            var ch = tk.charAt(0);
+            if (ctx.measureText(ch).width > maxW) { out.push(ch); tk = tk.slice(1); continue; }
+            var n = 0;
+            while (n < tk.length && ctx.measureText(tk.slice(0, n + 1)).width <= maxW) n++;
+            if (n < 1) n = 1;
+            line = tk.slice(0, n);
+            tk = tk.slice(n);
+            if (tk.length) flushLine();
+            continue;
+          }
+          flushLine();
+        }
+      });
+      flushLine();
+    });
+    return out;
+  }
+
+  function exportYaoName(fv) {
+    if (fv === 6) return '老阴（动）';
+    if (fv === 7) return '少阳';
+    if (fv === 8) return '少阴';
+    if (fv === 9) return '老阳（动）';
+    return '—';
+  }
+
+  // 六爻盘面模型：R18 起直接复用页面同一模型 liuyaoGuaModel（保留旧导出字段以兼容既有消费者）。
+  function exportLiuyaoBoard(rec) {
+    var m = liuyaoGuaModel(rec);
+    if (!m.has) {
+      return { kind: 'liuyao', has: false, note: m.note || '盘面数据缺失：旧记录没有六爻卦画与六爻数据，以下展示规则解答。' };
+    }
+    var rows = m.rows.slice().reverse().map(function (r) {
+      return {
+        pos: r.pos, yao: r.four, yaoText: r.yaoText,
+        shen: r.shen, qin: r.qin, shiying: r.shiying, mv: r.moving,
+        bian: r.bian, bianText: r.bianText,
+        position: r.position, gz: r.gz, void: r.void, fu: r.fu,
+        yang: r.yang, moving: r.moving, shi: r.shi, ying: r.ying,
+        bianYang: r.bianYang, right: r.right
+      };
+    });
+    return {
+      kind: 'liuyao', has: true,
+      benName: m.benName, bianName: m.bianName,
+      benMeta: m.benMeta, bianMeta: m.bianMeta, showBian: m.showBian, movingCount: m.movingCount,
+      fours: m.fours, bianFours: m.bianFours, rows: rows, fuNote: m.fuNote, bianNote: m.bianNote
+    };
+  }
+
+  // 奇门九宫模型：复用 qimenPalace（canonical.palace/qimen.palace/palaces / display 九宫段）。
+  function exportQimenBoard(rec) {
+    var art = rec.artifact || rec || {};
+    var canon = art.canonical || {};
+    var cells = qimenPalace(rec);
+    if (!cells || cells.length !== 9) {
+      return { kind: 'qimen', has: false, note: '盘面数据缺失：旧记录没有九宫盘面数据，以下展示规则解答。' };
+    }
+    var center = canon.center || {};
+    var jiGong = pick(center, ['ji_gong'], '');
+    var jiPalace = pick(center, ['ji_gong_palace'], null);
+    var centerText = (jiGong && jiPalace !== null && jiPalace !== '')
+      ? ('天禽寄' + String(jiGong) + String(jiPalace))
+      : '寄坤二 · 天禽星随局落宫';
+    var grid = [];
+    PALACE_ORDER.forEach(function (row) {
+      grid.push(row.map(function (num) {
+        if (num === 5) {
+          return { num: 5, center: true, name: '', shen: '', tg: '', star: '', men: '', dg: '', marks: [], centerText: centerText };
+        }
+        var c = null;
+        for (var i = 0; i < cells.length; i++) {
+          var cn = Number(pick(cells[i], ['no', 'num', 'n', '宫', 'position'], null));
+          if (cn === num) { c = cells[i]; break; }
+        }
+        if (!c) return { num: num, empty: true, name: '', shen: '', tg: '', star: '', men: '', dg: '', marks: [] };
+        var name = pick(c, ['name', '宫名'], '');
+        var shen = pick(c, ['deity', 'shen', '八神', 'god'], '');
+        var tg = pick(c, ['tg', '天盘干', '天盘', 'tian', 'sky_stems'], '');
+        var star = pick(c, ['star', '九星', 'xing'], '');
+        var men = pick(c, ['men', '八门', 'door'], '');
+        var dg = pick(c, ['earth_stem', 'dg', '地盘干', '地盘', 'di'], '');
+        if (Array.isArray(tg)) tg = tg.join(' · ');
+        if (Array.isArray(star)) star = star.join(' · ');
+        var flags = pick(c, ['flags', '标记'], []);
+        if (!Array.isArray(flags)) flags = [flags];
+        var hasFlag = function (word) { return flags.some(function (f) { return String(f).indexOf(word) >= 0; }); };
+        var fu = hasFlag('值符') || (pick(c, ['fu', '值符'], '') !== undefined && pick(c, ['fu', '值符'], '') !== '');
+        var shi = hasFlag('值使') || (pick(c, ['shi', '值使'], '') !== undefined && pick(c, ['shi', '值使'], '') !== '');
+        var kong = hasFlag('空亡') || (pick(c, ['kong', '空亡', 'void'], '') !== undefined && pick(c, ['kong', '空亡', 'void'], '') !== '');
+        var marks = [];
+        if (shi) marks.push('值使');
+        if (fu) marks.push('值符');
+        if (kong) marks.push('空亡');
+        return {
+          num: num, name: String(name || ''), shen: String(shen || ''),
+          tg: String(tg == null ? '' : tg), star: String(star == null ? '' : star),
+          men: String(men == null ? '' : men), dg: String(dg == null ? '' : dg), marks: marks
+        };
+      }));
+    });
+    var flat = [];
+    grid.forEach(function (r) { r.forEach(function (c) { flat.push(c); }); });
+    return { kind: 'qimen', has: true, grid: grid, cells: flat, centerText: centerText };
+  }
+
+  function exportAiModel(rec) {
+    var out = {
+      ok: false, title: 'AI 解读（已通过校验）',
+      note: '本图不含 AI 文案（AI 解读未开启 / 未通过校验），展示规则盘面。本次未生成 AI 解读。',
+      summary: [], groups: [], caveat: ''
+    };
+    var narr = rec && rec.ai && rec.ai.narrative;
+    if (aiStatusOf(rec) !== 'ok' || !aiNarrOk(rec) || !narr || typeof narr !== 'object') return out;
+    out.ok = true;
+    var sum = typeof narr.summary === 'string' ? narr.summary.replace(/\r\n?/g, '\n') : '';
+    out.summary = sum.split(/\n{2,}/).map(function (p) { return p.replace(/^\s+|\s+$/g, ''); }).filter(Boolean);
+    var groups = [];
+    var obs = [];
+    if (Array.isArray(narr.observations)) {
+      narr.observations.forEach(function (o) {
+        if (o == null) return;
+        var t = typeof o === 'string' ? o : (typeof o === 'object' ? pick(o, ['text', 'desc'], '') : '');
+        if (typeof t === 'string' && t.replace(/^\s+|\s+$/g, '')) obs.push(t.replace(/^\s+|\s+$/g, ''));
+      });
+    }
+    if (obs.length) groups.push({ title: '观察', items: obs });
+    var addGroup = function (title, arr) {
+      var list = narrItems(arr);
+      if (list.length) groups.push({ title: title, items: list });
+    };
+    addGroup('行动建议', narr.tips);
+    addGroup('有利信号', narr.strengths);
+    addGroup('注意信号', narr.cautions);
+    addGroup('下一步', narr.next_steps);
+    out.groups = groups;
+    out.caveat = typeof narr.caveat === 'string' && narr.caveat.replace(/^\s+|\s+$/g, '') ? narr.caveat.replace(/^\s+|\s+$/g, '') : '';
+    return out;
+  }
+
+  // 规则解答：与页面 renderSections 同源（normSections），跳过已由卦象图呈现的旧段。
+  function exportSectionsModel(rec) {
+    var art = rec.artifact || rec || {};
+    var disp = art.display || {};
+    var out = [];
+    normSections(disp).forEach(function (sec) {
+      var title = String((sec && sec.title) || '');
+      if (OLD_RESULT_SKIP_RE.test(title)) return;
+      var rows = [];
+      var lines = (sec && Array.isArray(sec.lines)) ? sec.lines : [];
+      lines.forEach(function (l) {
+        if (l == null) return;
+        if (typeof l === 'string' || typeof l === 'number') {
+          var s = String(l);
+          if (s.replace(/^\s+|\s+$/g, '')) rows.push({ label: '', text: s });
+          return;
+        }
+        if (typeof l === 'object') {
+          var lab = pick(l, ['label', 'name', 'k', 'title', 'key'], '');
+          var val = pick(l, ['value', 'v', 'text', 'val', 'content', 'desc'], '');
+          if (lab || val) rows.push({ label: String(lab == null ? '' : lab), text: String(val == null ? '' : val) });
+          else {
+            try {
+              var j = JSON.stringify(l);
+              if (j && j !== '{}' && j !== '[]') rows.push({ label: '', text: j });
+            } catch (e) {}
+          }
+        }
+      });
+      if (title || rows.length) out.push({ title: title, rows: rows });
+    });
+    return out;
+  }
+
+  function exportCardModel(rec, nowDate) {
+    rec = rec || {};
+    var art = rec.artifact || rec;
+    var disp = art.display || {};
+    var kind = String(rec.kind || art.kind || '');
+    var model = {
+      kind: kind,
+      kindCn: exportKindCn(rec),
+      title: rec.title || pick(disp, ['title'], '') || '复盘',
+      tone: rec.tone_label || pick(disp, ['tone_label'], '') || pick(disp, ['tone'], ''),
+      question: rec.question || pick(disp, ['question', 'ask'], '') || '',
+      time: fmtTime(rec.created_at || art.created_at),
+      board: null,
+      sections: exportSectionsModel(rec),
+      ai: exportAiModel(rec),
+      disclaimer: EXPORT_DISCLAIMER,
+      generatedAt: (nowDate || new Date()).toISOString()
+    };
+    if (kind === 'liuyao') model.board = exportLiuyaoBoard(rec);
+    else if (kind === 'qimen') model.board = exportQimenBoard(rec);
+    return model;
+  }
+
+  /* ---------- 导出布局：测量与绘制同源 ---------- */
+
+  function exportFooterHeight(ctx, W, model) {
+    var maxW = W - EXPORT_PAD * 2;
+    ctx.font = exportFont(22, false);
+    var dl = wrapLines(ctx, EXPORT_DISCLAIMER, maxW);
+    var tl = wrapLines(ctx, '生成时间：' + fmtTime(model.generatedAt) + ' · 油墩子助手', maxW);
+    return 36 + dl.length * 32 + 8 + tl.length * 32 + 12;
+  }
+
+  function exportNoteHeight(ctx, note, maxW) {
+    ctx.font = exportFont(26, false);
+    var lines = wrapLines(ctx, note, maxW - 32);
+    return Math.max(1, lines.length) * 38 + 24;
+  }
+
+  function exportDrawNote(ctx, text, x0, top, maxW) {
+    ctx.font = exportFont(26, false);
+    var lines = wrapLines(ctx, text, maxW - 32);
+    if (!lines.length) lines = [''];
+    var h = lines.length * 38 + 24;
+    roundedRect(ctx, x0, top, maxW, h, 14);
+    ctx.fillStyle = '#17263c'; ctx.fill();
+    ctx.strokeStyle = '#2b3e58'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#c8d4e4'; ctx.font = exportFont(26, false);
+    lines.forEach(function (l, i) { ctx.fillText(l, x0 + 16, top + 14 + 26 + i * 38); });
+    return h;
+  }
+
+  // R18：导出六爻卦象卡。与页面 `.ly-gua` 同源：直接消费 exportLiuyaoBoard（liuyaoGuaModel），
+  // 先按真实 measureText 计算布局与总高，再二次绘制；不再使用旧左右 hex 卡或六列表格。
+  var EXPORT_LY_GUA = {
+    bg: '#132238', board: '#0e1b2d', head: '#182a43', line: '#2d415e', lineSoft: '#223550',
+    ink: '#eef4fc', inkSoft: '#9fb0c8', stroke: '#eef4fc',
+    moving: '#d7f24a', movingBg: 'rgba(215,242,74,.05)',
+    god: '#f0b27a', qin: '#f1f6fd', gz: '#a9bad0', arrow: '#8093ad',
+    shiBg: '#d7f24a', shiFg: '#0e1b2c', yingFg: '#d7f24a', yingLine: 'rgba(215,242,74,.65)',
+    void: '#ffb98a', voidBg: 'rgba(255,185,138,.08)'
+  };
+
+  function exportTextWidth(ctx, text) {
+    return ctx.measureText(String(text == null ? '' : text)).width;
+  }
+
+  function exportLyGuaHeadLayout(ctx, maxW) {
+    var pad = 20, innerW = maxW - pad * 2;
+    var title = '卦象', hint = '六神 · 六亲 · 纳甲 · 世应 · 动爻';
+    var titleFont = exportFont(28, true), hintFont = exportFont(20, false);
+    ctx.font = titleFont; var tw = exportTextWidth(ctx, title);
+    ctx.font = hintFont; var hw = exportTextWidth(ctx, hint);
+    var dot = 10, dotGap = 10, hintGap = 20;
+    var oneLine = dot + dotGap + tw + hintGap + hw <= innerW;
+    return {
+      pad: pad, innerW: innerW, titleFont: titleFont, hintFont: hintFont,
+      title: title, hint: hint, dot: dot, dotGap: dotGap, tw: tw, hw: hw,
+      hintGap: hintGap, oneLine: oneLine,
+      hintX: oneLine ? (pad + dot + dotGap + tw + hintGap) : (pad + dot + dotGap),
+      hintY: oneLine ? 29 : 61,
+      headH: oneLine ? 38 : 68
+    };
+  }
+
+  function exportDrawLyGuaHead(ctx, hd, x0, top) {
+    var G = EXPORT_LY_GUA;
+    var cx = x0 + hd.pad + hd.dot / 2, cy = top + 19;
+    ctx.beginPath(); ctx.arc(cx, cy, hd.dot / 2, 0, Math.PI * 2);
+    ctx.fillStyle = G.moving; ctx.fill();
+    ctx.font = hd.titleFont; ctx.fillStyle = G.ink;
+    ctx.fillText(hd.title, x0 + hd.pad + hd.dot + hd.dotGap, top + 29);
+    ctx.font = hd.hintFont; ctx.fillStyle = G.inkSoft;
+    ctx.fillText(hd.hint, x0 + hd.hintX, top + hd.hintY);
+  }
+
+  // 本卦/变卦 header 一侧：本卦/变卦 label + 卦名（放不下按宽度折行）+ meta（上卦/宫位/世）。
+  function exportLyGuaSide(ctx, kind, name, meta, colW) {
+    var G = EXPORT_LY_GUA;
+    var kindFont = exportFont(20, false), nameFont = exportFont(34, true), metaFont = exportFont(20, false);
+    var lines = [];
+    ctx.font = kindFont; var kw = exportTextWidth(ctx, kind);
+    ctx.font = nameFont;
+    var nameMax = Math.max(100, colW - kw - 10);
+    var nLines = wrapLines(ctx, String(name || '—'), nameMax);
+    if (!nLines.length) nLines = [String(name || '—')];
+    for (var i = 0; i < nLines.length; i++) {
+      var segs = [];
+      if (i === 0) segs.push({ text: kind, font: kindFont, color: G.inkSoft, w: kw });
+      segs.push({ text: nLines[i], font: nameFont, color: G.ink, w: exportTextWidth(ctx, nLines[i]) });
+      lines.push({ segs: segs, gap: i === 0 ? 10 : 0, h: 44 });
+    }
+    if (meta) {
+      ctx.font = metaFont;
+      var mLines = wrapLines(ctx, String(meta), colW);
+      mLines.forEach(function (l) {
+        lines.push({ segs: [{ text: l, font: metaFont, color: G.inkSoft, w: exportTextWidth(ctx, l) }], gap: 0, h: 28 });
+      });
+    }
+    var h = 0; lines.forEach(function (l) { h += l.h; });
+    return { lines: lines, h: h, colW: colW };
+  }
+
+  function exportLyGuaHeaderLayout(ctx, board, boardW) {
+    var padH = 16, padV = 14, gap = 14, arrowW = 36;
+    var inner = boardW - padH * 2;
+    var colW = board.showBian ? Math.max(100, Math.floor((inner - arrowW - gap * 2) / 2)) : inner;
+    var left = exportLyGuaSide(ctx, '本卦', board.benName || '本卦', board.benMeta || '', colW);
+    var right = board.showBian ? exportLyGuaSide(ctx, '变卦', board.bianName || '变卦', board.bianMeta || '', colW) : null;
+    var contentH = Math.max(left.h, right ? right.h : 0, 44);
+    return {
+      padH: padH, padV: padV, gap: gap, arrowW: arrowW, inner: inner, colW: colW,
+      left: left, right: right, contentH: contentH, h: contentH + padV * 2,
+      arrowX: padH + colW + gap + arrowW / 2,
+      rightX: padH + colW + gap + arrowW + gap
+    };
+  }
+
+  function exportDrawLyGuaSide(ctx, side, xLeft, rightEdge, top, rightAlign) {
+    var y = top;
+    side.lines.forEach(function (line) {
+      var w = 0;
+      line.segs.forEach(function (sg, si) { w += sg.w + (si ? line.gap : 0); });
+      var cx = rightAlign ? (rightEdge - w) : xLeft;
+      line.segs.forEach(function (sg, si) {
+        if (si) cx += line.gap;
+        ctx.font = sg.font; ctx.fillStyle = sg.color;
+        ctx.fillText(sg.text, cx, y + line.h - 8);
+        cx += sg.w;
+      });
+      y += line.h;
+    });
+  }
+
+  function exportDrawLyGuaHeader(ctx, hd, x0, top, boardW) {
+    var G = EXPORT_LY_GUA;
+    ctx.fillStyle = G.head;
+    ctx.fillRect(x0, top, boardW, hd.h);
+    ctx.fillStyle = G.line;
+    ctx.fillRect(x0, top + hd.h - 1, boardW, 1);
+    var contentTop = top + hd.padV;
+    exportDrawLyGuaSide(ctx, hd.left, x0 + hd.padH, 0, contentTop, false);
+    if (hd.right) {
+      ctx.fillStyle = G.arrow; ctx.font = exportFont(28, false);
+      var aw = exportTextWidth(ctx, '→');
+      ctx.fillText('→', x0 + hd.arrowX - aw / 2, contentTop + Math.round(hd.contentH / 2) + 7);
+      exportDrawLyGuaSide(ctx, hd.right, 0, x0 + hd.rightX + hd.colW, contentTop, true);
+    }
+  }
+
+  function exportLyGuaWrapTokens(tokens, maxW, lineH, gap) {
+    var lines = [], cur = [], curW = 0;
+    tokens.forEach(function (tk) {
+      if (cur.length && curW + gap + tk.w > maxW) {
+        lines.push({ items: cur, w: curW, h: lineH });
+        cur = []; curW = 0;
+      }
+      if (cur.length) curW += gap;
+      cur.push(tk); curW += tk.w;
+    });
+    if (cur.length) lines.push({ items: cur, w: curW, h: lineH });
+    return lines;
+  }
+
+  // 单行：左 info（六神/六亲/干支 + 伏神）｜本卦卦画｜世应圆标｜动→｜变卦卦画｜右 tokens（六亲/干支/回头/化空/化破/空亡/变爻）。
+  // 静卦（showBian=false）仅保留：左 info｜本卦卦画｜世应圆标。
+  function exportLyGuaRowLayout(ctx, r, showBian, rowW) {
+    var G = EXPORT_LY_GUA;
+    var rowPadX = 14, gap = 10, badgeW = 30, changeW = 44;
+    var inner = rowW - rowPadX * 2;
+    var infoW = 0, strokeW = 0, rStrokeW = 0, rightW = 0;
+    if (showBian) {
+      var flex = inner - badgeW - changeW - gap * 5;
+      infoW = Math.floor(flex * 1.08 / 3.76);
+      strokeW = Math.max(60, Math.floor(flex * 0.86 / 3.76));
+      rStrokeW = strokeW;
+      rightW = Math.max(120, flex - infoW - strokeW - rStrokeW);
+    } else {
+      var flexS = inner - badgeW - gap * 2;
+      strokeW = Math.max(60, Math.floor(flexS * 0.9 / 1.95));
+      infoW = flexS - strokeW;
+    }
+
+    var infoToks = [];
+    function addInfo(text, font, color) {
+      if (!text) return;
+      ctx.font = font;
+      var ls = wrapLines(ctx, String(text), infoW);
+      if (!ls.length) ls = [String(text)];
+      ls.forEach(function (l) { infoToks.push({ text: l, font: font, color: color, w: exportTextWidth(ctx, l) }); });
+    }
+    addInfo(r.shen, exportFont(24, true), G.god);
+    addInfo(r.qin, exportFont(24, true), G.qin);
+    addInfo(r.gz, exportFont(21, false), G.gz);
+    var infoLines = exportLyGuaWrapTokens(infoToks, infoW, 34, 8);
+    var fuLines = [];
+    if (r.fu) {
+      var fuFont = exportFont(20, false);
+      ctx.font = fuFont;
+      var fl = wrapLines(ctx, String(r.fu), infoW);
+      if (!fl.length) fl = [String(r.fu)];
+      fl.forEach(function (l) { fuLines.push(l); });
+    }
+    var infoH = infoLines.length * 34 + fuLines.length * 27;
+
+    var rightLines = [];
+    if (showBian && r.right) {
+      var R = r.right, toks = [];
+      function addRight(text, font, color) {
+        if (!text) return;
+        ctx.font = font;
+        var ls = wrapLines(ctx, String(text), rightW);
+        if (!ls.length) ls = [String(text)];
+        ls.forEach(function (l) { toks.push({ text: l, font: font, color: color, w: exportTextWidth(ctx, l) }); });
+      }
+      addRight(R.qin, exportFont(22, true), G.qin);
+      addRight(R.gz, exportFont(20, false), G.gz);
+      addRight(R.huiTou, exportFont(20, true), G.moving);
+      function addPill(text) {
+        if (!text) return;
+        var font = exportFont(18, true);
+        var w = exportTextWidth(ctx, String(text)) + 18;
+        toks.push({ pill: true, text: String(text), font: font, color: G.void, w: w });
+      }
+      addPill(R.huaKong ? '化空' : '');
+      addPill(R.huaPo ? '化破' : '');
+      addPill(R.void || '');
+      addRight(R.bian, exportFont(19, false), G.gz);
+      var cur = [], curW = 0;
+      toks.forEach(function (tk) {
+        if (cur.length && curW + 8 + tk.w > rightW) {
+          rightLines.push({ items: cur, w: curW, h: 30 });
+          cur = []; curW = 0;
+        }
+        if (cur.length) curW += 8;
+        cur.push(tk); curW += tk.w;
+      });
+      if (cur.length) rightLines.push({ items: cur, w: curW, h: 30 });
+    }
+    var rightH = rightLines.length * 30;
+    var contentH = Math.max(infoH, rightH, 30);
+    var rowH = Math.max(72, contentH + 28);
+
+    var sx1 = rowPadX + infoW + gap;
+    var bx = sx1 + strokeW + gap;
+    var cx = bx + badgeW + gap;
+    var sx2 = cx + changeW + gap;
+    var rx = sx2 + rStrokeW + gap;
+    return {
+      h: rowH, infoW: infoW, strokeW: strokeW, rStrokeW: rStrokeW, rightW: rightW,
+      infoLines: infoLines, fuLines: fuLines, infoH: infoH, rightLines: rightLines, rightH: rightH,
+      rowPadX: rowPadX, gap: gap, badgeW: badgeW, changeW: changeW,
+      sx1: sx1, bx: bx, cx: cx, sx2: sx2, rx: rx,
+      barW: Math.min(Math.max(40, strokeW - 6), showBian ? 240 : 320),
+      rBarW: Math.min(Math.max(40, rStrokeW - 6), 240),
+      position: r.position, shiying: r.shiying || '', moving: !!r.moving
+    };
+  }
+
+  function exportDrawGuaStroke(ctx, yang, moving, cx, cy, barW, color) {
+    var barH = 12, x0 = cx - barW / 2, y0 = cy - barH / 2;
+    if (yang === 1) {
+      roundedRect(ctx, x0, y0, barW, barH, 6);
+      ctx.fillStyle = color; ctx.fill();
+      return;
+    }
+    var gap = Math.max(10, Math.round(barW * 0.12));
+    var seg = (barW - gap) / 2;
+    var c = yang === 0 ? color : '#5c6f88';
+    roundedRect(ctx, x0, y0, seg, barH, 6);
+    ctx.fillStyle = c; ctx.fill();
+    roundedRect(ctx, x0 + seg + gap, y0, seg, barH, 6);
+    ctx.fillStyle = c; ctx.fill();
+  }
+
+  function exportDrawLyGuaRow(ctx, lay, r, x0, top, rowW, showBian) {
+    var G = EXPORT_LY_GUA;
+    if (r.moving) {
+      ctx.fillStyle = G.movingBg;
+      ctx.fillRect(x0, top, rowW, lay.h);
+    }
+    var cyMid = top + lay.h / 2;
+    var iy = top + Math.round((lay.h - lay.infoH) / 2);
+    lay.infoLines.forEach(function (line) {
+      var ix = x0 + lay.rowPadX;
+      line.items.forEach(function (tk, ti) {
+        if (ti) ix += 8;
+        ctx.font = tk.font; ctx.fillStyle = tk.color;
+        ctx.fillText(tk.text, ix, iy + 26);
+        ix += tk.w;
+      });
+      iy += 34;
+    });
+    if (lay.fuLines.length) {
+      ctx.font = exportFont(20, false); ctx.fillStyle = G.gz;
+      lay.fuLines.forEach(function (l) { ctx.fillText(l, x0 + lay.rowPadX, iy + 21); iy += 27; });
+    }
+
+    exportDrawGuaStroke(ctx, r.yang, r.moving, x0 + lay.sx1 + lay.strokeW / 2, cyMid, lay.barW,
+      r.moving ? G.moving : G.stroke);
+
+    if (r.shiying) {
+      var bcx = x0 + lay.bx + lay.badgeW / 2;
+      ctx.beginPath(); ctx.arc(bcx, cyMid, 15, 0, Math.PI * 2);
+      if (r.shiying === '应') {
+        ctx.fillStyle = G.board; ctx.fill();
+        ctx.strokeStyle = G.yingLine; ctx.lineWidth = 2; ctx.stroke();
+      } else {
+        ctx.fillStyle = G.shiBg; ctx.fill();
+      }
+      ctx.font = exportFont(20, true);
+      ctx.fillStyle = r.shiying === '应' ? G.yingFg : G.shiFg;
+      var sw = exportTextWidth(ctx, r.shiying);
+      ctx.fillText(r.shiying, bcx - sw / 2, cyMid + 7);
+    }
+
+    if (showBian) {
+      if (r.moving) {
+        ctx.font = exportFont(18, true); var dw = exportTextWidth(ctx, '动');
+        ctx.font = exportFont(23, true); var aw = exportTextWidth(ctx, '→');
+        var total = dw + 4 + aw, startX = x0 + lay.cx + (lay.changeW - total) / 2;
+        ctx.font = exportFont(18, true); ctx.fillStyle = G.moving;
+        ctx.fillText('动', startX, cyMid + 7);
+        ctx.font = exportFont(23, true);
+        ctx.fillText('→', startX + dw + 4, cyMid + 7);
+      }
+      exportDrawGuaStroke(ctx, r.right ? r.right.yang : null, r.moving, x0 + lay.sx2 + lay.rStrokeW / 2, cyMid,
+        lay.rBarW, r.moving ? G.moving : G.stroke);
+      var rightEdge = x0 + rowW - lay.rowPadX;
+      var rightTop = top + Math.round((lay.h - lay.rightH) / 2);
+      lay.rightLines.forEach(function (line) {
+        var lx = rightEdge - line.w;
+        line.items.forEach(function (tk, ti) {
+          if (ti) lx += 8;
+          if (tk.pill) {
+            roundedRect(ctx, lx, rightTop + 3, tk.w, 24, 12);
+            ctx.fillStyle = G.voidBg; ctx.fill();
+            ctx.strokeStyle = G.void; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.font = tk.font; ctx.fillStyle = G.void;
+            var tw = exportTextWidth(ctx, tk.text);
+            ctx.fillText(tk.text, lx + (tk.w - tw) / 2, rightTop + 21);
+          } else {
+            ctx.font = tk.font; ctx.fillStyle = tk.color;
+            ctx.fillText(tk.text, lx, rightTop + 22);
+          }
+          lx += tk.w;
+        });
+        rightTop += 30;
+      });
+    }
+  }
+
+  function exportLyGuaLayout(ctx, board, maxW) {
+    var G = EXPORT_LY_GUA;
+    var cardPad = 20;
+    var head = exportLyGuaHeadLayout(ctx, maxW);
+    var boardX = cardPad, boardW = maxW - cardPad * 2;
+    var baseH = cardPad + head.headH + 10;
+    if (!board || !board.has) {
+      var note = (board && board.note) ? board.note : '盘面数据缺失：旧记录没有六爻卦画与六爻数据，以下展示规则解答。';
+      ctx.font = exportFont(22, false);
+      var nl = wrapLines(ctx, note, boardW - 32);
+      if (!nl.length) nl = [''];
+      var noteH = nl.length * 32 + 32;
+      return {
+        cardPad: cardPad, head: head, has: false, note: note, noteLines: nl,
+        boardX: boardX, boardW: boardW, boardH: noteH, totalH: baseH + noteH + cardPad
+      };
+    }
+    var header = exportLyGuaHeaderLayout(ctx, board, boardW);
+    var rows = [], rowsH = 0;
+    for (var i = 0; i < board.rows.length; i++) {
+      var rl = exportLyGuaRowLayout(ctx, board.rows[i], !!board.showBian, boardW);
+      rows.push(rl);
+      rowsH += rl.h;
+    }
+    var noteDefs = [];
+    if (board.fuNote) noteDefs.push({ text: String(board.fuNote), font: exportFont(19, false), color: G.gz });
+    if (board.bianNote) noteDefs.push({ text: String(board.bianNote), font: exportFont(19, false), color: G.gz });
+    noteDefs.push({ text: '按上爻在上、初爻在下排列 · 数据仍按初爻 → 上爻记录 · 动爻以「动→」标记', font: exportFont(18, false), color: G.inkSoft });
+    var notes = [], notesH = 0;
+    var noteW = boardW - 28;
+    noteDefs.forEach(function (nd, ni) {
+      ctx.font = nd.font;
+      var ls = wrapLines(ctx, nd.text, noteW);
+      if (!ls.length) ls = [''];
+      var topGap = ni === 0 ? 8 : 6;
+      notes.push({ lines: ls, font: nd.font, color: nd.color, topGap: topGap });
+      notesH += topGap + ls.length * 28;
+    });
+    var boardH = header.h + rowsH + notesH + 10;
+    return {
+      cardPad: cardPad, head: head, has: true, boardX: boardX, boardW: boardW, boardH: boardH,
+      header: header, rows: rows, notes: notes, notesH: notesH, totalH: baseH + boardH + cardPad,
+      showBian: !!board.showBian
+    };
+  }
+
+  function exportLiuyaoHeight(ctx, board, maxW) {
+    return exportLyGuaLayout(ctx, board, maxW).totalH;
+  }
+
+  function exportDrawLiuyao(ctx, board, x0, top, maxW) {
+    var G = EXPORT_LY_GUA;
+    var lay = exportLyGuaLayout(ctx, board, maxW);
+    roundedRect(ctx, x0, top, maxW, lay.totalH, 16);
+    ctx.fillStyle = G.bg; ctx.fill();
+    ctx.strokeStyle = G.line; ctx.lineWidth = 2; ctx.stroke();
+    exportDrawLyGuaHead(ctx, lay.head, x0, top + lay.cardPad);
+    var boardX = x0 + lay.boardX, boardTop = top + lay.cardPad + lay.head.headH + 10;
+    if (!lay.has) {
+      roundedRect(ctx, boardX, boardTop, lay.boardW, lay.boardH, 12);
+      ctx.fillStyle = G.board; ctx.fill();
+      ctx.strokeStyle = G.line; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = exportFont(22, false); ctx.fillStyle = G.inkSoft;
+      var ny = boardTop + 16;
+      lay.noteLines.forEach(function (l) { ctx.fillText(l, boardX + 16, ny + 22); ny += 32; });
+      return lay.totalH;
+    }
+    ctx.save();
+    roundedRect(ctx, boardX, boardTop, lay.boardW, lay.boardH, 12);
+    ctx.clip();
+    ctx.fillStyle = G.board;
+    ctx.fillRect(boardX, boardTop, lay.boardW, lay.boardH);
+    exportDrawLyGuaHeader(ctx, lay.header, boardX, boardTop, lay.boardW);
+    var ry = boardTop + lay.header.h;
+    for (var i = 0; i < lay.rows.length; i++) {
+      if (i) {
+        ctx.fillStyle = G.lineSoft;
+        ctx.fillRect(boardX, ry, lay.boardW, 1);
+      }
+      exportDrawLyGuaRow(ctx, lay.rows[i], board.rows[i], boardX, ry, lay.boardW, lay.showBian);
+      ry += lay.rows[i].h;
+    }
+    var noteY = ry;
+    lay.notes.forEach(function (n) {
+      noteY += n.topGap;
+      ctx.font = n.font; ctx.fillStyle = n.color;
+      n.lines.forEach(function (l) { ctx.fillText(l, boardX + 14, noteY + 20); noteY += 28; });
+    });
+    ctx.restore();
+    roundedRect(ctx, boardX, boardTop, lay.boardW, lay.boardH, 12);
+    ctx.strokeStyle = G.line; ctx.lineWidth = 2; ctx.stroke();
+    return lay.totalH;
+  }
+
+  function exportPalaceCellDefs(ctx, cell) {
+    if (cell.center) {
+      return [
+        { text: '中五宫', font: exportFont(28, true), color: '#d7f24a', lineH: 38 },
+        { text: cell.centerText || '寄坤二 · 天禽星随局落宫', font: exportFont(22, false), color: '#e1f5ea', lineH: 34 }
+      ];
+    }
+    if (cell.empty) {
+      return [
+        { text: String(cell.num), font: exportFont(28, true), color: '#7a8da6', lineH: 38 },
+        { text: '（空白宫位）', font: exportFont(22, false), color: '#7a8da6', lineH: 32 }
+      ];
+    }
+    var marks = (cell.marks && cell.marks.length) ? cell.marks.join(' · ') : '—';
+    return [
+      { text: cell.num + (cell.name ? ' ' + cell.name : ''), font: exportFont(28, true), color: '#f3f7fc', lineH: 38 },
+      { text: '八神：' + (cell.shen || '—'), font: exportFont(22, false), color: '#9fb0c7', lineH: 32 },
+      { text: '天盘：' + (cell.tg || '—'), font: exportFont(24, false), color: '#e1f5ea', lineH: 34 },
+      { text: '九星：' + (cell.star || '—'), font: exportFont(22, false), color: '#c8d4e4', lineH: 32 },
+      { text: '八门：' + (cell.men || '—'), font: exportFont(22, false), color: '#c8d4e4', lineH: 32 },
+      { text: '地盘：' + (cell.dg || '—'), font: exportFont(22, false), color: '#c8d4e4', lineH: 32 },
+      { text: '标记：' + marks, font: exportFont(20, false), color: marks === '—' ? '#7a8da6' : '#d7f24a', lineH: 30 }
+    ];
+  }
+
+  function exportPalaceWrap(ctx, cell, innerW) {
+    var defs = exportPalaceCellDefs(ctx, cell);
+    var out = [];
+    defs.forEach(function (d) {
+      ctx.font = d.font;
+      var lines = wrapLines(ctx, d.text, innerW);
+      if (!lines.length) lines = [''];
+      lines.forEach(function (l) { out.push({ text: l, font: d.font, color: d.color, lineH: d.lineH }); });
+    });
+    return out;
+  }
+
+  function exportQimenLayout(ctx, board, maxW) {
+    var gap = 14;
+    var cellW = Math.floor((maxW - gap * 2) / 3);
+    var innerW = cellW - 28;
+    var rows = [];
+    var totalH = 0;
+    (board.grid || []).forEach(function (row, ri) {
+      var cells = row.map(function (cell) {
+        var lines = exportPalaceWrap(ctx, cell, innerW);
+        var h = 28;
+        lines.forEach(function (l) { h += l.lineH; });
+        return { cell: cell, lines: lines, h: h };
+      });
+      var rowH = 120;
+      cells.forEach(function (c) { if (c.h > rowH) rowH = c.h; });
+      rows.push({ cells: cells, rowH: rowH });
+      totalH += rowH + (ri ? gap : 0);
+    });
+    return { cellW: cellW, gap: gap, innerW: innerW, rows: rows, totalH: totalH };
+  }
+
+  function exportDrawQimen(ctx, board, x0, top, maxW) {
+    var lay = exportQimenLayout(ctx, board, maxW);
+    var y = top;
+    lay.rows.forEach(function (r, ri) {
+      if (ri) y += lay.gap;
+      r.cells.forEach(function (c, ci) {
+        var cx = x0 + ci * (lay.cellW + lay.gap);
+        roundedRect(ctx, cx, y, lay.cellW, r.rowH, 14);
+        ctx.fillStyle = '#17263c'; ctx.fill();
+        ctx.strokeStyle = '#2b3e58'; ctx.lineWidth = 2; ctx.stroke();
+        var ly = y + 14;
+        c.lines.forEach(function (l) {
+          ctx.font = l.font; ctx.fillStyle = l.color;
+          ctx.fillText(l.text, cx + 14, ly + l.lineH - 8);
+          ly += l.lineH;
+        });
+      });
+      y += r.rowH;
+    });
+    ctx.fillStyle = '#7a8da6'; ctx.font = exportFont(20, false);
+    ctx.fillText('值符 / 值使 / 空亡标记见各宫「标记」行；中五宫按天禽寄宫显示', x0, y + 28);
+    return lay.totalH + 32;
+  }
+
+  // 单次布局/绘制共用：measure=true 只累计高度（不调用 fillText）；绘制时受 maxY 限制。
+  function exportPaint(ctx, W, model, opts) {
+    opts = opts || {};
+    var measure = !!opts.measure;
+    var H = opts.height || 0;
+    var x = EXPORT_PAD, maxW = W - EXPORT_PAD * 2;
+    var maxY = opts.maxY == null ? Infinity : opts.maxY;
+    var y = 180;
+    var stopped = false;
+    var font = exportFont;
+
+    if (!measure) {
+      var g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#131f32');
+      g.addColorStop(1, '#0c1523');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#d7f24a';
+      ctx.font = font(40, true);
+      ctx.fillText('油墩子助手 · AI 工作台', x, 84);
+      ctx.fillStyle = '#7a8da6';
+      ctx.font = font(24, false);
+      ctx.fillText('复盘长图 · 仅供内部娱乐参考', x, 124);
+      var pillX = drawPill(ctx, model.kindCn, '#d7f24a', '#16202f', x, y - 8);
+      var tone = model.tone;
+      if (tone) {
+        drawPill(ctx, tone, /有利/.test(tone) ? '#e1f5ea' : /重点|谨慎/.test(tone) ? '#fcf0df' : '#eef1f6',
+          /有利/.test(tone) ? '#168a5c' : /重点|谨慎/.test(tone) ? '#b26a18' : '#45566f', pillX, y - 8);
+      }
+    }
+    y += 120;
+
+    function room(h) {
+      if (stopped) return false;
+      if (y + h > maxY) { stopped = true; return false; }
+      return true;
+    }
+    function textBlock(text, fnt, color, lineH, gapBefore, gapAfter, xoff) {
+      if (stopped) return false;
+      var s = String(text == null ? '' : text);
+      if (!s) return true;
+      ctx.font = fnt;
+      var indent = xoff || 0;
+      var lines = wrapLines(ctx, s, maxW - indent);
+      if (!lines.length) return true;
+      var h = (gapBefore || 0) + lines.length * lineH + (gapAfter || 0);
+      if (!room(h)) return false;
+      y += gapBefore || 0;
+      if (!measure) {
+        ctx.font = fnt; ctx.fillStyle = color;
+        for (var i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], x + indent, y + lineH - 8);
+          y += lineH;
+        }
+      } else {
+        y += lines.length * lineH;
+      }
+      y += gapAfter || 0;
+      return true;
+    }
+
+    // 标题 / 问事 / 时间
+    textBlock(model.title, font(52, true), '#f3f7fc', 64, 0, 0);
+    if (model.question) textBlock('问事：' + model.question, font(28, false), '#c8d4e4', 40, 6, 0);
+    textBlock('时间：' + model.time, font(24, false), '#7a8da6', 36, 2, 0);
+    y += 26;
+
+    // 卦象图
+    if (model.board) {
+      if (model.board.kind === 'liuyao') {
+        // R18：六爻导出与页面共用紧凑卦象卡（标题「卦象」+ 小字由卡内绘制）
+        var lh = exportLiuyaoHeight(ctx, model.board, maxW);
+        if (room(lh + 22)) {
+          if (!measure) exportDrawLiuyao(ctx, model.board, x, y, maxW);
+          y += lh + 22;
+        }
+      } else {
+        textBlock('卦象 · 九宫', font(34, true), '#d7f24a', 46, 4, 10);
+        if (!stopped) {
+          var bh = model.board.has ? exportQimenLayout(ctx, model.board, maxW).totalH + 32 : exportNoteHeight(ctx, model.board.note, maxW);
+          if (room(bh + 22)) {
+            if (!measure) {
+              if (model.board.has) exportDrawQimen(ctx, model.board, x, y, maxW);
+              else exportDrawNote(ctx, model.board.note, x, y, maxW);
+            }
+            y += bh + 22;
+          }
+        }
+      }
+    }
+
+    // 规则解答
+    textBlock('规则解答', font(34, true), '#d7f24a', 46, 8, 8);
+    if (!model.sections.length) {
+      textBlock('本记录没有规则解答正文。', font(25, false), '#9fb0c7', 38, 0, 0);
+    } else {
+      model.sections.forEach(function (sec) {
+        if (sec.title) textBlock(sec.title, font(30, true), '#f3f7fc', 42, 10, 4);
+        sec.rows.forEach(function (row) {
+          var line = row.label && row.text ? (row.label + '：' + row.text) : (row.label || row.text || '');
+          textBlock(line, font(26, false), '#dce6f2', 38, 0, 4);
+        });
+      });
+    }
+    y += 10;
+
+    // AI 解读
+    if (model.ai.ok) {
+      textBlock(model.ai.title, font(32, true), '#8fe3bd', 44, 8, 8);
+      model.ai.summary.forEach(function (p) { textBlock(p, font(26, false), '#e1f5ea', 42, 0, 10); });
+      model.ai.groups.forEach(function (grp) {
+        textBlock(grp.title, font(26, true), '#d7f24a', 38, 10, 4);
+        grp.items.forEach(function (t) { textBlock('· ' + t, font(25, false), '#dce6f2', 38, 0, 4); });
+      });
+      if (model.ai.caveat) textBlock('提示：' + model.ai.caveat, font(23, false), '#b9c7da', 34, 8, 0);
+    } else {
+      textBlock('AI 解读', font(32, true), '#9fb0c7', 44, 8, 8);
+      textBlock(model.ai.note, font(25, false), '#9fb0c7', 38, 0, 0);
+    }
+
+    var footerH = exportFooterHeight(ctx, W, model);
+    var fy = opts.footerY != null ? opts.footerY : (y + 18);
+    if (opts.truncated) {
+      var ny = maxY + 8;
+      if (!measure) {
+        roundedRect(ctx, x, ny, maxW, EXPORT_NOTICE_H, 10);
+        ctx.fillStyle = '#3a2c14'; ctx.fill();
+        ctx.strokeStyle = '#6b5220'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#f0c36a'; ctx.font = font(23, false);
+        ctx.fillText('内容较长，已截断显示：完整内容请以页面为准，或分条导出。', x + 14, ny + 29);
+      }
+    }
+    if (!measure) {
+      ctx.strokeStyle = '#2b3e58'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, fy + 8); ctx.lineTo(x + maxW, fy + 8); ctx.stroke();
+      var dl = wrapLines(ctx, EXPORT_DISCLAIMER, maxW);
+      var tl = wrapLines(ctx, '生成时间：' + fmtTime(model.generatedAt) + ' · 油墩子助手', maxW);
+      ctx.fillStyle = '#7a8da6'; ctx.font = font(22, false);
+      var ty = fy + 36;
+      dl.forEach(function (l) { ctx.fillText(l, x, ty + 24); ty += 32; });
+      ty += 8;
+      tl.forEach(function (l) { ctx.fillText(l, x, ty + 24); ty += 32; });
+    }
+    return { height: fy + footerH, stopped: stopped, footerH: footerH };
   }
 
   function cvFont() { return '"PingFang SC","Microsoft YaHei",sans-serif'; }
@@ -2426,22 +3751,13 @@
     ctx.closePath();
   }
 
+  // 兼容旧调用：按真实测量折行并返回下一行基线 y。
   function wrapText(ctx, text, x, y, maxW, lineH) {
-    var chars = String(text).split('');
-    var line = '', fontStyle = ctx.font;
-    var m = ctx.measureText.bind(ctx);
-    for (var i = 0; i < chars.length; i++) {
-      if (m(line).width > maxW) break;
-      line += chars[i];
-    }
-    var maxLineChars = Math.max(16, Math.floor(maxW / (ctx.font.indexOf('bold') >= 0 ? 26 : 24)));
-    // 简化：按字符数折行（中文为主）
-    for (var j = 0; j < text.length; j += maxLineChars) {
-      ctx.fillText(text.substring(j, j + maxLineChars), x, y);
+    var lines = wrapLines(ctx, text, maxW);
+    for (var i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], x, y);
       y += lineH;
-      if (y >= 1700) break;
     }
-    void fontStyle;
     return y;
   }
 

@@ -293,8 +293,8 @@ class AiCastPageStaticContractTests(unittest.TestCase):
         self.assertIn('id="castSwitch"', h)
         self.assertIn('data-cast="liuyao"', h)
         self.assertIn('data-cast="qimen"', h)
-        self.assertIn("ai.js?v=20261228r17", h)
-        self.assertIn("ai.css?v=20261228r17", h)
+        self.assertIn("ai.js?v=20261228r18", h)
+        self.assertIn("ai.css?v=20261228r18", h)
         self.assertNotIn("ai.js?v=20261227r12", h)
         self.assertNotIn("ai.css?v=20261227r12", h)
         # 诊断/记录/设置页签仍保留给独立 /ai 页管理

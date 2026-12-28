@@ -88,6 +88,8 @@ _REJECT_MESSAGES = {
     "bad_evidence": "模型输出未通过校验：引用了不存在的证据，本次未生成解读。请重试或重新起盘。",
     "missing_conclusion": "模型输出未通过校验：未给出明确结论，本次未生成解读。请重试或重新起盘。",
     "output_guard": "模型输出未通过校验：包含日期、时间、联系方式或其他不允许的表述，本次未生成解读。请重试或重新起盘。",
+    "auto_execute": "模型输出未通过校验：声称已自动执行操作或改写盘面记录，本次未生成解读。请重试或重新起盘。",
+    "prompt_leak": "模型输出未通过校验：包含系统提示或凭证泄露风险，本次未生成解读。请重试或重新起盘。",
 }
 _REJECT_DEFAULT = "模型输出未通过校验，本次未生成解读。请重试或重新起盘。"
 
@@ -898,7 +900,9 @@ def _run_ai(core, diag, me, rec, conf):
     try:
         if module in ("liuyao", "qimen"):
             import divination_kit_adapter as divination_adapter
-            kit_ctx = divination_adapter.kit_ai_bundle(rec)
+            # 六爻/奇门初读：prompt 允许按盘面直断；校验只关闭语气/承诺禁词，
+            # 反编造（日期/百分比/盘外术语/HTML/联系方式等）仍由 kit validator 执行。
+            kit_ctx = divination_adapter.kit_ai_bundle(rec, direct=True)
             if not isinstance(kit_ctx, dict):
                 raise ValueError("empty kit context")
             messages = kit_ctx.get("messages")
@@ -947,12 +951,14 @@ def _run_ai(core, diag, me, rec, conf):
             if isinstance(cur, bool) or not isinstance(cur, int) or cur < core.MAX_OUTPUT_TOKENS:
                 cfg["max_output_tokens"] = core.MAX_OUTPUT_TOKENS
         # 本次请求副本超时：至少 120s（含择时 24 盘 prompt 与重试），不回写设置。
+        # 必须写 int：ai_core._merge_identity 只接受 int 的 timeout_sec，写 float 会被
+        # 忽略并回退默认 30s（线上曾因此约 30s 超时）。
         saved_timeout = cfg.get("timeout_sec")
         if isinstance(saved_timeout, bool) or not isinstance(saved_timeout, (int, float)):
             saved_timeout = 0
-        cfg["timeout_sec"] = min(
+        cfg["timeout_sec"] = int(min(
             max(float(saved_timeout), float(core.MAX_TIMEOUT_SEC)),
-            float(core.MAX_TIMEOUT_SEC))
+            float(core.MAX_TIMEOUT_SEC)))
         try:
             res = core.invoke_model(uid, resolved.get("source_uid") or uid, module,
                                     cfg, messages)
@@ -1009,7 +1015,7 @@ def _run_ai(core, diag, me, rec, conf):
             if kit_ctx is not None:
                 import divination_kit_adapter as divination_adapter
                 result = divination_adapter.kit_validate(
-                    rec, text, kit_ctx.get("payload"))
+                    rec, text, kit_ctx.get("payload"), content_mode="relaxed")
             else:
                 result = diag.validate_narrative(rec, text)
             if isinstance(result, tuple) and len(result) >= 3:
@@ -1244,12 +1250,14 @@ def _run_followup(core, diag, me, rec, question, chat_hist, conf):
             if isinstance(cur, bool) or not isinstance(cur, int) or cur < core.MAX_OUTPUT_TOKENS:
                 cfg["max_output_tokens"] = core.MAX_OUTPUT_TOKENS
         # 本次请求副本超时：至少 120s（含择时 24 盘 prompt 与重试），不回写设置。
+        # 必须写 int：ai_core._merge_identity 只接受 int 的 timeout_sec，写 float 会被
+        # 忽略并回退默认 30s（线上曾因此约 30s 超时）。
         saved_timeout = cfg.get("timeout_sec")
         if isinstance(saved_timeout, bool) or not isinstance(saved_timeout, (int, float)):
             saved_timeout = 0
-        cfg["timeout_sec"] = min(
+        cfg["timeout_sec"] = int(min(
             max(float(saved_timeout), float(core.MAX_TIMEOUT_SEC)),
-            float(core.MAX_TIMEOUT_SEC))
+            float(core.MAX_TIMEOUT_SEC)))
         try:
             res = core.invoke_model(uid, source_uid, module, cfg, messages)
         except Exception as exc:
@@ -1403,12 +1411,14 @@ def _run_divination_followup(core, me, rec, question, chat_snapshot, conf):
         cur = cfg.get("max_output_tokens")
         if isinstance(cur, bool) or not isinstance(cur, int) or cur < core.MAX_OUTPUT_TOKENS:
             cfg["max_output_tokens"] = core.MAX_OUTPUT_TOKENS
+    # 必须写 int：ai_core._merge_identity 只接受 int 的 timeout_sec，写 float 会被
+    # 忽略并回退默认 30s（线上曾因此约 30s 超时）。
     saved_timeout = cfg.get("timeout_sec")
     if isinstance(saved_timeout, bool) or not isinstance(saved_timeout, (int, float)):
         saved_timeout = 0
-    cfg["timeout_sec"] = min(
+    cfg["timeout_sec"] = int(min(
         max(float(saved_timeout), float(core.MAX_TIMEOUT_SEC)),
-        float(core.MAX_TIMEOUT_SEC))
+        float(core.MAX_TIMEOUT_SEC)))
     try:
         res = core.invoke_model(uid, source_uid, module, cfg, messages)
     except Exception as exc:

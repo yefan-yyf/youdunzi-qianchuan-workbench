@@ -82,8 +82,9 @@ class AiUiStaticTest(unittest.TestCase):
                       "手工录入行应按上爻→初爻渲染")
         self.assertIn("for (var i = defRows - 1; i >= 0; i--)", js,
                       "起卦台行应按上爻→初爻渲染")
-        self.assertIn("for (var i = 5; i >= 0; i--)", js,
-                      "六爻结果表格应按上爻→初爻渲染")
+        # R18：旧六爻表（.ly-table）已替换为卦象卡 `.ly-gua`，行序仍上爻→初爻。
+        self.assertIn("for (var i = m.rows.length - 1; i >= 0; i--)", js,
+                      "六爻卦象行应按上爻→初爻渲染")
 
     def test_tab_switch_sets_body_data_tab(self):
         self.assertIn("document.body.setAttribute('data-tab', name)", self.js)

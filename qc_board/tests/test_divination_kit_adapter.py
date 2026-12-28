@@ -779,9 +779,21 @@ class DivinationKitHttpTest(_HttpBase):
                       400, "bad_request")
 
     def test_http_liuyao_route_uses_kit_records_and_ai_payload(self):
+        # 六爻盘面的日辰会随时钟变化（23:00 换日柱），并影响六爻候选中命中的
+        # evidence 条数（如 2026-12-29 只有 E1..E5，2026-12-28 20:00 为 E1..E6）。
+        # 本测试断言固定的 6 条证据，故用固定 created_at 冻结日辰，避免跨日偶发失败。
+        fixed_created = "2026-12-28T20:00:00+08:00"
+        real_compute = adapter.compute_liuyao
+
+        def _compute_with_fixed_day(*args, **kwargs):
+            kwargs.setdefault("created_at", fixed_created)
+            return real_compute(*args, **kwargs)
+
         with mock.patch.object(kit, "cast_liuyao", wraps=kit.cast_liuyao) as kit_spy, \
                 mock.patch.object(adapter._legacy, "compute_liuyao",
-                                  wraps=adapter._legacy.compute_liuyao) as old_spy:
+                                  wraps=adapter._legacy.compute_liuyao) as old_spy, \
+                mock.patch.object(adapter, "compute_liuyao",
+                                  side_effect=_compute_with_fixed_day):
             j = self._ok(self._post("/api/divination/liuyao", {
                 "question": QUESTION, "method": "manual", "lines": LINES,
             }, cookie=self.primary))

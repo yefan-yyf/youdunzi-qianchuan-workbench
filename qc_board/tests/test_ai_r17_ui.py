@@ -147,15 +147,16 @@ class AiR17StaticTest(unittest.TestCase):
             self.assertIn(m, detail, m)
 
     def test_asset_versions_r17(self):
-        self.assertEqual(self.html.count("ai.css?v=20261228r17"), 1)
-        self.assertEqual(self.html.count("ai.js?v=20261228r17"), 1)
-        self.assertEqual(self.html.count("20261228r17"), 2)
-        self.assertNotIn("20261228r16", self.html)
+        # R18 起导出/UI 资源版本统一为 20261228r18
+        self.assertEqual(self.html.count("ai.css?v=20261228r18"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r18"), 1)
+        self.assertEqual(self.html.count("20261228r18"), 2)
+        self.assertNotIn("20261228r17", self.html)
         for name in ("test_ai_r12_ui.py", "test_ai_coin_ui.py", "test_ai_drawer_r9.py"):
             with open(os.path.join(HERE, name), encoding="utf-8") as f:
                 s = f.read()
-            self.assertNotIn("20261228r16", s, name)
-            self.assertIn("20261228r17", s, name)
+            self.assertNotIn("20261228r17", s, name)
+            self.assertIn("20261228r18", s, name)
 
     def test_css_scope_hint(self):
         self.assertIn(".fu-scope{", self.css)

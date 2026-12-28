@@ -392,7 +392,7 @@ class R16TimingHttpTest(T._HttpBase):
         rec = self._timing_rec()
         self._configure(enabled=("qimen",), extra={"timeout_sec": 20,
                                                    "max_output_tokens": 2048})
-        bundle = kit_adapter.kit_ai_bundle(rec)
+        bundle = kit_adapter.kit_ai_bundle(rec, direct=True)
         timing = bundle["payload"].get("timing")
         self.assertIsInstance(timing, dict)
         self.assertEqual(timing["mode"], "qimen_timing")
@@ -427,8 +427,10 @@ class R16TimingHttpTest(T._HttpBase):
         self.assertIn("择时模式", system)
         self.assertIn("首选", system)
         self.assertIn("备选", system)
-        self.assertIn("无法判断", system)
-        self.assertIn("不得推荐表外时段", system)
+        self.assertIn("可以如实说明无法确认", system)
+        self.assertIn("不得推荐与盘面无关的表外时段", system)
+        self.assertIn("按盘面与术数逻辑直断", system)
+        self.assertNotIn("不承诺效果", system)
         self.assertIn('"timing"', user)
         for c in timing["candidates"]:
             self.assertIn(c["label"], user)
@@ -458,48 +460,43 @@ class R16TimingHttpTest(T._HttpBase):
         self.assertNotIn("已降级", blob)
         return ai
 
-    def test_timing_rejections_never_fall_back_to_local(self):
+    def test_timing_relaxed_allows_dates_and_refusal_but_schema_still_rejected(self):
         rec = self._timing_rec()
         self._configure(enabled=("qimen",))
-        bundle = kit_adapter.kit_ai_bundle(rec)
+        bundle = kit_adapter.kit_ai_bundle(rec, direct=True)
         payload = bundle["payload"]
         c0, c1 = payload["timing"]["candidates"][0], payload["timing"]["candidates"][1]
 
-        # 1) 窗口外日期（窗口到 12/30 15:00；12/31 在窗外）
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, lead="首选：12月31日 11:00–13:00（午时）；备选：%s。" % c1["label"]))
-        self.assertEqual(ai["fallback_reason"], "output_guard")
-        self.assertIn("output_guard", ai["rejection_codes"])
+        # 用户口径：窗口外日期、表外钟点、更晚年份、无法判断/另起一卦等都属于
+        # 盘面/术数推导或表达自由，不再内容拒收（仍须合法 JSON + schema）。
+        cases = [
+            ("out_of_window", _timing_json(
+                payload, lead="首选：12月31日 11:00–13:00（午时）；备选：%s。" % c1["label"])),
+            ("non_candidate", _timing_json(
+                payload, extra="另推荐12月29日 22:00开播。")),
+            ("later_year", _timing_json(
+                payload, extra="也可以等到2027年1月1日再开播。")),
+            ("refusal", _timing_json(
+                payload, lead="目前无法判断具体时段，建议另起一卦后再看。")),
+            ("missing_backup", _timing_json(
+                payload, lead="首选：%s。" % c0["label"])),
+            ("same_candidate", _timing_json(
+                payload, lead="首选：%s；备选：%s。" % (c0["label"], c0["label"]))),
+        ]
+        for name, text in cases:
+            with self.subTest(case=name):
+                calls = []
+                with mock.patch.object(ai_core, "invoke_model",
+                                       side_effect=self._fake_invoke(calls=calls, text=text)):
+                    j = self._ok(self._interpret({"module": "qimen", "artifact_id": rec["id"]}))
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(j["ai_status"], "ok", (name, j["ai"].get("message")))
+                self.assertEqual(j["ai"]["narrative"]["source"], "ai_validated")
 
-        # 2) 非候选钟点（12/29 22:00 不在任何候选中选区间）
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, extra="另推荐12月29日 22:00开播。"))
-        self.assertEqual(ai["fallback_reason"], "output_guard")
-
-        # 3) 编造更晚年份
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, extra="也可以等到2027年1月1日再开播。"))
-        self.assertEqual(ai["fallback_reason"], "output_guard")
-
-        # 4) 说无法判断/另起一卦
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, lead="目前无法判断具体时段，建议另起一卦后再看。"))
-        self.assertEqual(ai["fallback_reason"], "missing_conclusion")
-
-        # 5) 缺备选
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, lead="首选：%s。" % c0["label"]))
-        self.assertEqual(ai["fallback_reason"], "missing_conclusion")
-
-        # 6) 首选与备选是同一个候选（不足 2 个不同候选）
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, lead="首选：%s；备选：%s。" % (c0["label"], c0["label"])))
-        self.assertEqual(ai["fallback_reason"], "missing_conclusion")
-
-        # 7) tips 不是 4 条仍拒收
-        ai = self._run_rejected(rec, bundle, _timing_json(
-            payload, tips=TIPS[:3]))
+        # 仍保留 schema/安全底线：tips 不是 4 条拒收，且不回落本地/不泄露。
+        ai = self._run_rejected(rec, bundle, _timing_json(payload, tips=TIPS[:3]))
         self.assertEqual(ai["fallback_reason"], "schema")
+        self.assertIn("schema", ai["rejection_codes"])
 
     def test_timing_cast_failure_is_failed_safe_message_no_model(self):
         rec = self._timing_rec()
