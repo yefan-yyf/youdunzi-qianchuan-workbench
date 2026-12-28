@@ -498,7 +498,8 @@ function makeEnv(opts) {
   const toasts = [];
   const calls = {
     renderLyResult: [], maybeAutoAI: [], renderKnots: 0, renderCastRows: 0,
-    updateLyNeed: [], updateLyGoLabel: 0, serviceBar: [], buildManualRows: 0
+    updateLyNeed: [], updateLyGoLabel: 0, serviceBar: [], buildManualRows: 0,
+    timerDelays: []
   };
   const ctrl = {
     autoEnd: cfg.autoEnd, reduced: !!cfg.reducedMotion, confirmAnswer: cfg.confirmAnswer,
@@ -604,7 +605,12 @@ function makeEnv(opts) {
 
   const sandbox = {
     console: console,
-    setTimeout: setTimeout,
+    // 记录产品代码计划中的 setTimeout 延迟，用它断言“三枚错开”是确定性的；
+    // 不用墙钟时间差（CI 慢 runner 上 4ms 的定时器会被抖动成 5.3ms 而误报）。
+    setTimeout: function (fn, ms) {
+      calls.timerDelays.push(ms);
+      return setTimeout(fn, ms);
+    },
     clearTimeout: clearTimeout,
     window: {
       matchMedia: function (q) {
@@ -760,13 +766,6 @@ async function scenarioAuto() {
   lines.forEach((g, k) => {
     if (!g.spins.length || !g.settles.length) { serial = false; serialProblems.push('L' + k + ' empty'); return; }
     const gFirst = Math.min.apply(null, g.spins.map((e) => e.t));
-    g.spins.forEach((e, i) => {
-      // 允许定时器抖动：第 i 枚相对首枚至少延后 i*stagger-2.5ms
-      if (e.t - gFirst < i * 4 - 2.5) {
-        serial = false;
-        serialProblems.push('L' + k + ' c' + i + ' stagger=' + (e.t - gFirst).toFixed(1));
-      }
-    });
     if (k > 0) {
       const prevLast = Math.max.apply(null, lines[k - 1].settles.map((e) => e.t));
       if (gFirst < prevLast) {
@@ -776,6 +775,16 @@ async function scenarioAuto() {
     }
   });
   check('auto: 逐爻串行（上一爻三枚全部落定后才起下一爻）+ 三枚错开', serial, serialProblems.join('; '));
+  // “三枚错开”改查计划延迟是否 0/4/8（stagger=4），不依赖墙钟：
+  // 每爻产品代码依次挂 [lySleep=6, start0=0, fallback0=84, start1=4, fallback1=88,
+  // start2=8, fallback2=92]；过滤掉 fallback 后应为 [6, 0, 4, 8]。
+  const lowDelays = env.calls.timerDelays.filter((d) => d < 20);
+  const scheduleProblems = [];
+  for (let k = 0; k < 6; k++) {
+    const got = lowDelays.slice(k * 4, k * 4 + 4).join(',');
+    if (got !== '6,0,4,8') scheduleProblems.push('L' + k + ' delays=' + got);
+  }
+  check('auto: 三枚起转计划错开（setTimeout 0 / 4 / 8ms）', scheduleProblems.length === 0, scheduleProblems.join('; '));
   check('auto: 共 18 次起转', spins(env).length === 18, spins(env).length);
   check('auto: 共 18 次落定', settles(env).length === 18, settles(env).length);
   const lastSettle = Math.max.apply(null, settles(env).map((e) => e.t));
