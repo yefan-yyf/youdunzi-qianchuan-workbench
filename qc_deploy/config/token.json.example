@@ -1,0 +1,9 @@
+{
+  "access_token": "",
+  "refresh_token": "从本机 qc_oauth/token.json 复制过来（30 天有效，每刷一次滚动续期）",
+  "expires_in": 86400,
+  "refresh_token_expires_in": 2592000,
+  "_obtained_at": 0,
+  "_app_id": "1000000000000020",
+  "_note": "_obtained_at 为 0 会让脚本第一轮立即刷新，并把新 token 写回本文件。"
+}

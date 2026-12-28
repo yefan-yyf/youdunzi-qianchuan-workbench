@@ -1,0 +1,15 @@
+{
+  "package": "lunar-javascript",
+  "version": "1.7.8",
+  "license": "MIT",
+  "source": "https://registry.npmjs.org/lunar-javascript/-/lunar-javascript-1.7.8.tgz",
+  "tarballSha256": "27170f0985dce4fd11c707235500560e4752bff4d5453335a967f5115c0b1cda",
+  "vendoredAt": "2026-12-27",
+  "note": "原样解包：lunar.js/LICENSE/package.json/README.md 与 npm tarball 内文件逐字节一致；本清单为额外新增，未改动包内文件。",
+  "files": {
+    "lunar.js": "84f0105dd1c0be1c39990a0f38084f857901b1368c787c70b5687c8afd02298a",
+    "LICENSE": "d9210caf1844dcf410095cea464b79800aad30dbd49df092076b9f0ddc015404",
+    "package.json": "a64451c54e32ae152493cb07c352c172d1c2830a6fbb9c71cf7416b1edcb73a5",
+    "README.md": "b1a8361192eb9266e55cdf0b311e0bebe2aae947773e977d9033c4f53df2f380"
+  }
+}

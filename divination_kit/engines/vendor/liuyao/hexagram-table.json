@@ -1,0 +1,4756 @@
+{
+  "schemaVersion": 1,
+  "note": "标准八宫六十四卦表。六亲按本卦所在宫五行；变卦六亲不取本表，需按本卦宫五行重算（见 REPORT）。",
+  "najia": {
+    "乾": {
+      "element": "金",
+      "inner": [
+        "甲子",
+        "甲寅",
+        "甲辰"
+      ],
+      "outer": [
+        "壬午",
+        "壬申",
+        "壬戌"
+      ]
+    },
+    "坤": {
+      "element": "土",
+      "inner": [
+        "乙未",
+        "乙巳",
+        "乙卯"
+      ],
+      "outer": [
+        "癸丑",
+        "癸亥",
+        "癸酉"
+      ]
+    },
+    "震": {
+      "element": "木",
+      "inner": [
+        "庚子",
+        "庚寅",
+        "庚辰"
+      ],
+      "outer": [
+        "庚午",
+        "庚申",
+        "庚戌"
+      ]
+    },
+    "巽": {
+      "element": "木",
+      "inner": [
+        "辛丑",
+        "辛亥",
+        "辛酉"
+      ],
+      "outer": [
+        "辛未",
+        "辛巳",
+        "辛卯"
+      ]
+    },
+    "坎": {
+      "element": "水",
+      "inner": [
+        "戊寅",
+        "戊辰",
+        "戊午"
+      ],
+      "outer": [
+        "戊申",
+        "戊戌",
+        "戊子"
+      ]
+    },
+    "离": {
+      "element": "火",
+      "inner": [
+        "己卯",
+        "己丑",
+        "己亥"
+      ],
+      "outer": [
+        "己酉",
+        "己未",
+        "己巳"
+      ]
+    },
+    "艮": {
+      "element": "土",
+      "inner": [
+        "丙辰",
+        "丙午",
+        "丙申"
+      ],
+      "outer": [
+        "丙戌",
+        "丙子",
+        "丙寅"
+      ]
+    },
+    "兑": {
+      "element": "金",
+      "inner": [
+        "丁巳",
+        "丁卯",
+        "丁丑"
+      ],
+      "outer": [
+        "丁亥",
+        "丁酉",
+        "丁未"
+      ]
+    }
+  },
+  "shiyingRule": [
+    {
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3
+    },
+    {
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4
+    },
+    {
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5
+    },
+    {
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6
+    },
+    {
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1
+    },
+    {
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2
+    },
+    {
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1
+    },
+    {
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6
+    }
+  ],
+  "palaces": [
+    {
+      "palace": "乾",
+      "element": "金",
+      "pureBits": "111111",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "乾为天",
+          "bits": "111111"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "天风姤",
+          "bits": "011111"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "天山遁",
+          "bits": "001111"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "天地否",
+          "bits": "000111"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "风地观",
+          "bits": "000011"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "山地剥",
+          "bits": "000001"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "火地晋",
+          "bits": "000101"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "火天大有",
+          "bits": "111101"
+        }
+      ]
+    },
+    {
+      "palace": "坎",
+      "element": "水",
+      "pureBits": "010010",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "坎为水",
+          "bits": "010010"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "水泽节",
+          "bits": "110010"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "水雷屯",
+          "bits": "100010"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "水火既济",
+          "bits": "101010"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "泽火革",
+          "bits": "101110"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "雷火丰",
+          "bits": "101100"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "地火明夷",
+          "bits": "101000"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "地水师",
+          "bits": "010000"
+        }
+      ]
+    },
+    {
+      "palace": "艮",
+      "element": "土",
+      "pureBits": "001001",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "艮为山",
+          "bits": "001001"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "山火贲",
+          "bits": "101001"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "山天大畜",
+          "bits": "111001"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "山泽损",
+          "bits": "110001"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "火泽睽",
+          "bits": "110101"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "天泽履",
+          "bits": "110111"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "风泽中孚",
+          "bits": "110011"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "风山渐",
+          "bits": "001011"
+        }
+      ]
+    },
+    {
+      "palace": "震",
+      "element": "木",
+      "pureBits": "100100",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "震为雷",
+          "bits": "100100"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "雷地豫",
+          "bits": "000100"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "雷水解",
+          "bits": "010100"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "雷风恒",
+          "bits": "011100"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "地风升",
+          "bits": "011000"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "水风井",
+          "bits": "011010"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "泽风大过",
+          "bits": "011110"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "泽雷随",
+          "bits": "100110"
+        }
+      ]
+    },
+    {
+      "palace": "巽",
+      "element": "木",
+      "pureBits": "011011",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "巽为风",
+          "bits": "011011"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "风天小畜",
+          "bits": "111011"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "风火家人",
+          "bits": "101011"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "风雷益",
+          "bits": "100011"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "天雷无妄",
+          "bits": "100111"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "火雷噬嗑",
+          "bits": "100101"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "山雷颐",
+          "bits": "100001"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "山风蛊",
+          "bits": "011001"
+        }
+      ]
+    },
+    {
+      "palace": "离",
+      "element": "火",
+      "pureBits": "101101",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "离为火",
+          "bits": "101101"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "火山旅",
+          "bits": "001101"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "火风鼎",
+          "bits": "011101"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "火水未济",
+          "bits": "010101"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "山水蒙",
+          "bits": "010001"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "风水涣",
+          "bits": "010011"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "天水讼",
+          "bits": "010111"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "天火同人",
+          "bits": "101111"
+        }
+      ]
+    },
+    {
+      "palace": "坤",
+      "element": "土",
+      "pureBits": "000000",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "坤为地",
+          "bits": "000000"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "地雷复",
+          "bits": "100000"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "地泽临",
+          "bits": "110000"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "地天泰",
+          "bits": "111000"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "雷天大壮",
+          "bits": "111100"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "泽天夬",
+          "bits": "111110"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "水天需",
+          "bits": "111010"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "水地比",
+          "bits": "000010"
+        }
+      ]
+    },
+    {
+      "palace": "兑",
+      "element": "金",
+      "pureBits": "110110",
+      "hexagrams": [
+        {
+          "stage": "本宫",
+          "shi": 6,
+          "ying": 3,
+          "name": "兑为泽",
+          "bits": "110110"
+        },
+        {
+          "stage": "一世",
+          "shi": 1,
+          "ying": 4,
+          "name": "泽水困",
+          "bits": "010110"
+        },
+        {
+          "stage": "二世",
+          "shi": 2,
+          "ying": 5,
+          "name": "泽地萃",
+          "bits": "000110"
+        },
+        {
+          "stage": "三世",
+          "shi": 3,
+          "ying": 6,
+          "name": "泽山咸",
+          "bits": "001110"
+        },
+        {
+          "stage": "四世",
+          "shi": 4,
+          "ying": 1,
+          "name": "水山蹇",
+          "bits": "001010"
+        },
+        {
+          "stage": "五世",
+          "shi": 5,
+          "ying": 2,
+          "name": "地山谦",
+          "bits": "001000"
+        },
+        {
+          "stage": "游魂",
+          "shi": 4,
+          "ying": 1,
+          "name": "雷山小过",
+          "bits": "001100"
+        },
+        {
+          "stage": "归魂",
+          "shi": 3,
+          "ying": 6,
+          "name": "雷泽归妹",
+          "bits": "110100"
+        }
+      ]
+    }
+  ],
+  "hexagrams": [
+    {
+      "name": "地雷复",
+      "bits": "100000",
+      "lowerTrigram": "震",
+      "upperTrigram": "坤",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "山雷颐",
+      "bits": "100001",
+      "lowerTrigram": "震",
+      "upperTrigram": "艮",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "水雷屯",
+      "bits": "100010",
+      "lowerTrigram": "震",
+      "upperTrigram": "坎",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "风雷益",
+      "bits": "100011",
+      "lowerTrigram": "震",
+      "upperTrigram": "巽",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "震为雷",
+      "bits": "100100",
+      "lowerTrigram": "震",
+      "upperTrigram": "震",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "火雷噬嗑",
+      "bits": "100101",
+      "lowerTrigram": "震",
+      "upperTrigram": "离",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "泽雷随",
+      "bits": "100110",
+      "lowerTrigram": "震",
+      "upperTrigram": "兑",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "天雷无妄",
+      "bits": "100111",
+      "lowerTrigram": "震",
+      "upperTrigram": "乾",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "庚",
+          "zhi": "子",
+          "ganzhi": "庚子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "庚",
+          "zhi": "寅",
+          "ganzhi": "庚寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "庚",
+          "zhi": "辰",
+          "ganzhi": "庚辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "地火明夷",
+      "bits": "101000",
+      "lowerTrigram": "离",
+      "upperTrigram": "坤",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "山火贲",
+      "bits": "101001",
+      "lowerTrigram": "离",
+      "upperTrigram": "艮",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "水火既济",
+      "bits": "101010",
+      "lowerTrigram": "离",
+      "upperTrigram": "坎",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "风火家人",
+      "bits": "101011",
+      "lowerTrigram": "离",
+      "upperTrigram": "巽",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "雷火丰",
+      "bits": "101100",
+      "lowerTrigram": "离",
+      "upperTrigram": "震",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "离为火",
+      "bits": "101101",
+      "lowerTrigram": "离",
+      "upperTrigram": "离",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "泽火革",
+      "bits": "101110",
+      "lowerTrigram": "离",
+      "upperTrigram": "兑",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "天火同人",
+      "bits": "101111",
+      "lowerTrigram": "离",
+      "upperTrigram": "乾",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "己",
+          "zhi": "卯",
+          "ganzhi": "己卯",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "己",
+          "zhi": "丑",
+          "ganzhi": "己丑",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "己",
+          "zhi": "亥",
+          "ganzhi": "己亥",
+          "wuxing": "水",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "地泽临",
+      "bits": "110000",
+      "lowerTrigram": "兑",
+      "upperTrigram": "坤",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "山泽损",
+      "bits": "110001",
+      "lowerTrigram": "兑",
+      "upperTrigram": "艮",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "水泽节",
+      "bits": "110010",
+      "lowerTrigram": "兑",
+      "upperTrigram": "坎",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "风泽中孚",
+      "bits": "110011",
+      "lowerTrigram": "兑",
+      "upperTrigram": "巽",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "雷泽归妹",
+      "bits": "110100",
+      "lowerTrigram": "兑",
+      "upperTrigram": "震",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "火泽睽",
+      "bits": "110101",
+      "lowerTrigram": "兑",
+      "upperTrigram": "离",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "兑为泽",
+      "bits": "110110",
+      "lowerTrigram": "兑",
+      "upperTrigram": "兑",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "天泽履",
+      "bits": "110111",
+      "lowerTrigram": "兑",
+      "upperTrigram": "乾",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丁",
+          "zhi": "巳",
+          "ganzhi": "丁巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丁",
+          "zhi": "卯",
+          "ganzhi": "丁卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丁",
+          "zhi": "丑",
+          "ganzhi": "丁丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "地天泰",
+      "bits": "111000",
+      "lowerTrigram": "乾",
+      "upperTrigram": "坤",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "山天大畜",
+      "bits": "111001",
+      "lowerTrigram": "乾",
+      "upperTrigram": "艮",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "水天需",
+      "bits": "111010",
+      "lowerTrigram": "乾",
+      "upperTrigram": "坎",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "风天小畜",
+      "bits": "111011",
+      "lowerTrigram": "乾",
+      "upperTrigram": "巽",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "雷天大壮",
+      "bits": "111100",
+      "lowerTrigram": "乾",
+      "upperTrigram": "震",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "火天大有",
+      "bits": "111101",
+      "lowerTrigram": "乾",
+      "upperTrigram": "离",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "泽天夬",
+      "bits": "111110",
+      "lowerTrigram": "乾",
+      "upperTrigram": "兑",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "乾为天",
+      "bits": "111111",
+      "lowerTrigram": "乾",
+      "upperTrigram": "乾",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "甲",
+          "zhi": "子",
+          "ganzhi": "甲子",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "甲",
+          "zhi": "寅",
+          "ganzhi": "甲寅",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "甲",
+          "zhi": "辰",
+          "ganzhi": "甲辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "天风姤",
+      "bits": "011111",
+      "lowerTrigram": "巽",
+      "upperTrigram": "乾",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "天山遁",
+      "bits": "001111",
+      "lowerTrigram": "艮",
+      "upperTrigram": "乾",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "天地否",
+      "bits": "000111",
+      "lowerTrigram": "坤",
+      "upperTrigram": "乾",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "风地观",
+      "bits": "000011",
+      "lowerTrigram": "坤",
+      "upperTrigram": "巽",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "山地剥",
+      "bits": "000001",
+      "lowerTrigram": "坤",
+      "upperTrigram": "艮",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "火地晋",
+      "bits": "000101",
+      "lowerTrigram": "坤",
+      "upperTrigram": "离",
+      "palace": "乾",
+      "palaceElement": "金",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "坎为水",
+      "bits": "010010",
+      "lowerTrigram": "坎",
+      "upperTrigram": "坎",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "地水师",
+      "bits": "010000",
+      "lowerTrigram": "坎",
+      "upperTrigram": "坤",
+      "palace": "坎",
+      "palaceElement": "水",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "艮为山",
+      "bits": "001001",
+      "lowerTrigram": "艮",
+      "upperTrigram": "艮",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "风山渐",
+      "bits": "001011",
+      "lowerTrigram": "艮",
+      "upperTrigram": "巽",
+      "palace": "艮",
+      "palaceElement": "土",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "雷地豫",
+      "bits": "000100",
+      "lowerTrigram": "坤",
+      "upperTrigram": "震",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "雷水解",
+      "bits": "010100",
+      "lowerTrigram": "坎",
+      "upperTrigram": "震",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "雷风恒",
+      "bits": "011100",
+      "lowerTrigram": "巽",
+      "upperTrigram": "震",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "地风升",
+      "bits": "011000",
+      "lowerTrigram": "巽",
+      "upperTrigram": "坤",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        }
+      ]
+    },
+    {
+      "name": "水风井",
+      "bits": "011010",
+      "lowerTrigram": "巽",
+      "upperTrigram": "坎",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "泽风大过",
+      "bits": "011110",
+      "lowerTrigram": "巽",
+      "upperTrigram": "兑",
+      "palace": "震",
+      "palaceElement": "木",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "巽为风",
+      "bits": "011011",
+      "lowerTrigram": "巽",
+      "upperTrigram": "巽",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "山风蛊",
+      "bits": "011001",
+      "lowerTrigram": "巽",
+      "upperTrigram": "艮",
+      "palace": "巽",
+      "palaceElement": "木",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "火山旅",
+      "bits": "001101",
+      "lowerTrigram": "艮",
+      "upperTrigram": "离",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "火风鼎",
+      "bits": "011101",
+      "lowerTrigram": "巽",
+      "upperTrigram": "离",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "辛",
+          "zhi": "丑",
+          "ganzhi": "辛丑",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 2,
+          "gan": "辛",
+          "zhi": "亥",
+          "ganzhi": "辛亥",
+          "wuxing": "水",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "辛",
+          "zhi": "酉",
+          "ganzhi": "辛酉",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "火水未济",
+      "bits": "010101",
+      "lowerTrigram": "坎",
+      "upperTrigram": "离",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "己",
+          "zhi": "酉",
+          "ganzhi": "己酉",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 5,
+          "gan": "己",
+          "zhi": "未",
+          "ganzhi": "己未",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "己",
+          "zhi": "巳",
+          "ganzhi": "己巳",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "山水蒙",
+      "bits": "010001",
+      "lowerTrigram": "坎",
+      "upperTrigram": "艮",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丙",
+          "zhi": "戌",
+          "ganzhi": "丙戌",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "丙",
+          "zhi": "子",
+          "ganzhi": "丙子",
+          "wuxing": "水",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 6,
+          "gan": "丙",
+          "zhi": "寅",
+          "ganzhi": "丙寅",
+          "wuxing": "木",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "风水涣",
+      "bits": "010011",
+      "lowerTrigram": "坎",
+      "upperTrigram": "巽",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "辛",
+          "zhi": "未",
+          "ganzhi": "辛未",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "辛",
+          "zhi": "巳",
+          "ganzhi": "辛巳",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "辛",
+          "zhi": "卯",
+          "ganzhi": "辛卯",
+          "wuxing": "木",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "天水讼",
+      "bits": "010111",
+      "lowerTrigram": "坎",
+      "upperTrigram": "乾",
+      "palace": "离",
+      "palaceElement": "火",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "壬",
+          "zhi": "午",
+          "ganzhi": "壬午",
+          "wuxing": "火",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "壬",
+          "zhi": "申",
+          "ganzhi": "壬申",
+          "wuxing": "金",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "壬",
+          "zhi": "戌",
+          "ganzhi": "壬戌",
+          "wuxing": "土",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "坤为地",
+      "bits": "000000",
+      "lowerTrigram": "坤",
+      "upperTrigram": "坤",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "本宫",
+      "shi": 6,
+      "ying": 3,
+      "liuChong": true,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "水地比",
+      "bits": "000010",
+      "lowerTrigram": "坤",
+      "upperTrigram": "坎",
+      "palace": "坤",
+      "palaceElement": "土",
+      "stage": "归魂",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "妻财"
+        }
+      ]
+    },
+    {
+      "name": "泽水困",
+      "bits": "010110",
+      "lowerTrigram": "坎",
+      "upperTrigram": "兑",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "一世",
+      "shi": 1,
+      "ying": 4,
+      "liuChong": false,
+      "liuHe": true,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "戊",
+          "zhi": "寅",
+          "ganzhi": "戊寅",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 2,
+          "gan": "戊",
+          "zhi": "辰",
+          "ganzhi": "戊辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 3,
+          "gan": "戊",
+          "zhi": "午",
+          "ganzhi": "戊午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "泽地萃",
+      "bits": "000110",
+      "lowerTrigram": "坤",
+      "upperTrigram": "兑",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "二世",
+      "shi": 2,
+      "ying": 5,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "乙",
+          "zhi": "未",
+          "ganzhi": "乙未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "乙",
+          "zhi": "巳",
+          "ganzhi": "乙巳",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "乙",
+          "zhi": "卯",
+          "ganzhi": "乙卯",
+          "wuxing": "木",
+          "liuqin": "妻财"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "泽山咸",
+      "bits": "001110",
+      "lowerTrigram": "艮",
+      "upperTrigram": "兑",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "三世",
+      "shi": 3,
+      "ying": 6,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "丁",
+          "zhi": "亥",
+          "ganzhi": "丁亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 5,
+          "gan": "丁",
+          "zhi": "酉",
+          "ganzhi": "丁酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "丁",
+          "zhi": "未",
+          "ganzhi": "丁未",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    },
+    {
+      "name": "水山蹇",
+      "bits": "001010",
+      "lowerTrigram": "艮",
+      "upperTrigram": "坎",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "四世",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "戊",
+          "zhi": "申",
+          "ganzhi": "戊申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 5,
+          "gan": "戊",
+          "zhi": "戌",
+          "ganzhi": "戊戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 6,
+          "gan": "戊",
+          "zhi": "子",
+          "ganzhi": "戊子",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        }
+      ]
+    },
+    {
+      "name": "地山谦",
+      "bits": "001000",
+      "lowerTrigram": "艮",
+      "upperTrigram": "坤",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "五世",
+      "shi": 5,
+      "ying": 2,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "癸",
+          "zhi": "丑",
+          "ganzhi": "癸丑",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 5,
+          "gan": "癸",
+          "zhi": "亥",
+          "ganzhi": "癸亥",
+          "wuxing": "水",
+          "liuqin": "子孙"
+        },
+        {
+          "position": 6,
+          "gan": "癸",
+          "zhi": "酉",
+          "ganzhi": "癸酉",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        }
+      ]
+    },
+    {
+      "name": "雷山小过",
+      "bits": "001100",
+      "lowerTrigram": "艮",
+      "upperTrigram": "震",
+      "palace": "兑",
+      "palaceElement": "金",
+      "stage": "游魂",
+      "shi": 4,
+      "ying": 1,
+      "liuChong": false,
+      "liuHe": false,
+      "liuqinBasis": "本卦宫五行",
+      "lines": [
+        {
+          "position": 1,
+          "gan": "丙",
+          "zhi": "辰",
+          "ganzhi": "丙辰",
+          "wuxing": "土",
+          "liuqin": "父母"
+        },
+        {
+          "position": 2,
+          "gan": "丙",
+          "zhi": "午",
+          "ganzhi": "丙午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 3,
+          "gan": "丙",
+          "zhi": "申",
+          "ganzhi": "丙申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 4,
+          "gan": "庚",
+          "zhi": "午",
+          "ganzhi": "庚午",
+          "wuxing": "火",
+          "liuqin": "官鬼"
+        },
+        {
+          "position": 5,
+          "gan": "庚",
+          "zhi": "申",
+          "ganzhi": "庚申",
+          "wuxing": "金",
+          "liuqin": "兄弟"
+        },
+        {
+          "position": 6,
+          "gan": "庚",
+          "zhi": "戌",
+          "ganzhi": "庚戌",
+          "wuxing": "土",
+          "liuqin": "父母"
+        }
+      ]
+    }
+  ]
+}

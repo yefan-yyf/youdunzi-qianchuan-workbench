@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>油墩子助手 · AI 工作台</title>
+<link rel="icon" href="/logo.png?v=20261219a" type="image/png">
+<link rel="apple-touch-icon" href="/logo.png?v=20261219a">
+<link rel="stylesheet" href="/ai.css?v=20261228r17">
+</head>
+<body data-tab="liuyao">
+<div class="page">
+
+  <!-- 顶栏 + 页签（embed 模式隐藏） -->
+  <div class="hero">
+    <header class="top">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/logo.png" alt="油墩子">
+        <span class="brand-name">油墩子千川投放助手</span>
+        <span class="brand-sub">AI 工作台 · 六爻 / 奇门 / 诊断</span>
+      </a>
+      <div class="top-right">
+        <span class="user-chip" id="userChip" title="当前身份">—</span>
+        <a class="btn ghost sm" href="/">返回看板</a>
+      </div>
+    </header>
+
+    <!-- 导航 -->
+    <nav class="tabs" id="tabs" aria-label="功能页签">
+      <button class="tab on" data-tab="liuyao" type="button">六爻</button>
+      <button class="tab" data-tab="qimen" type="button">奇门</button>
+      <button class="tab" data-tab="diag" type="button">诊断</button>
+      <button class="tab" data-tab="records" type="button">记录</button>
+      <button class="tab" data-tab="settings" type="button">AI 设置</button>
+    </nav>
+  </div>
+
+  <div class="notice-bar" id="serviceBar" hidden></div>
+
+  <main>
+
+    <!-- v3.9 R9：起卦上下文条。仅 view=cast 时显示（由 ai.js 按 URL/S.ctx 解开 hidden）；
+         embed cast 时同时承载紧凑的六爻/奇门切换，不暴露诊断/记录/设置页签。 -->
+    <div class="cast-ctx-bar" id="castCtxBar" hidden>
+      <div class="cast-ctx-main">
+        <span class="pill violet" id="castCtxKind">起卦上下文</span>
+        <span class="cast-ctx-title" id="castCtxTitle"></span>
+        <span class="cast-ctx-sub" id="castCtxSub"></span>
+      </div>
+      <div class="seg cast-switch" id="castSwitch" hidden role="tablist" aria-label="起卦方式">
+        <button type="button" class="seg-btn on" data-cast="liuyao" role="tab" aria-selected="true">六爻</button>
+        <button type="button" class="seg-btn" data-cast="qimen" role="tab" aria-selected="false">奇门</button>
+      </div>
+    </div>
+
+    <!-- ============ 六爻 ============ -->
+    <section class="panel" id="sec-liuyao" hidden>
+      <div class="panel-head">
+        <div class="title-block">
+          <h2>六爻起卦：<em>三种入口，逐爻可见</em></h2>
+          <p class="sub">自备硬币手工录入 / 逐爻点铜钱 / 一键摇六次逐爻落定 · 按初爻 → 上爻记录，显示时上爻在上 · 仅供内部参考，不构成投放建议</p>
+        </div>
+        <div class="title-aside">
+          <span class="pill ink">三种入口 · 同一份记录</span>
+          <span class="pill lime" id="lyHeadPill">已摇 <b id="lyHeadCount">0</b> / 6 爻 · 未满不排盘</span>
+        </div>
+      </div>
+
+      <div class="grid-cast" id="lyGrid">
+        <!-- 左列：问事与方式 +（出卦后）结果盘面 -->
+        <div class="cast-col-left">
+          <div class="card p-lg form-card">
+            <div class="form-title">
+              <span class="step-n">01</span>
+              <div>
+                <h3>选择问事与起卦方式</h3>
+                <p class="hint">三种入口 · 同一份记录；满六爻才成卦并锁定，重摇前会二次确认。</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lyQ">问什么事（1–300 字）</label>
+              <textarea id="lyQ" rows="3" maxlength="300" placeholder="例如：本周这个计划要不要提高出价冲量？"></textarea>
+              <p class="hint" id="lyQHint">0 / 300</p>
+            </div>
+
+            <div class="field">
+              <label>起卦方式</label>
+              <div class="seg" id="lyMode">
+                <button type="button" class="seg-btn on" data-mode="auto">一键摇六次</button>
+                <button type="button" class="seg-btn" data-mode="step">逐爻点铜钱</button>
+                <button type="button" class="seg-btn" data-mode="manual">手工录入</button>
+              </div>
+            </div>
+
+            <!-- 手工录入面板 -->
+            <div class="manual-panel" id="lyManual" hidden>
+              <p class="hint">自备硬币三枚：每行点选每枚的正反（字 / 背）。背 = 阳；0 背为老阴（动）、1 背为少阳、2 背为少阴、3 背为老阳（动）。也可直接点四象。录入按上爻在上、初爻在下排列，数据仍按初爻 → 上爻记录。</p>
+              <div id="lyManualRows"></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn lime lg" id="lyGo" type="button">开始摇卦</button>
+              <button class="btn ghost" id="lyReset" type="button" hidden>重摇（需确认）</button>
+            </div>
+            <p class="hint warn" id="lyNeed">尚未开始 · 满六爻才会排盘</p>
+          </div>
+
+          <!-- 六爻结果盘面（出卦后出现在表单下方左列；未出卦不占位） -->
+          <div id="lyResult" hidden></div>
+        </div>
+
+        <!-- 右列：起卦台（深色）+（出卦后）AI 解读卡 -->
+        <div class="cast-col-right">
+          <div class="dark card p-lg cast-panel">
+            <div class="d-head">
+              <span class="eyebrow">起卦台 · 六爻</span>
+              <span class="pill d-lime" id="lyCount">已摇 0 / 6 爻</span>
+            </div>
+            <div class="cast-big">
+              <span class="cast-big-label">已摇</span>
+              <em id="lyBigCount">0</em><span class="cast-big-of"> / 6 爻</span>
+              <span class="cast-state" id="lyState">尚未起卦</span>
+            </div>
+            <p class="d-tiny cast-big-note">逐爻落定：每写 1 爻即时可见；未满六爻只显示已摇爻，不排盘、不出卦名、不调用 AI。</p>
+            <div class="chain" id="lyChain"></div>
+
+            <div class="cast-body">
+              <div class="cast-left">
+                <div class="cast-panel-head">
+                  <p class="d-label">已摇之爻 · 上爻在上 / 初爻在下</p>
+                  <span class="pill d-grey" id="lyRowPill">0 爻已落定</span>
+                </div>
+                <div class="cast-rows" id="lyRows"></div>
+              </div>
+              <div class="cast-right">
+                <div class="cast-panel-head">
+                  <p class="d-label">铜钱 · 本次 3 枚</p>
+                  <span class="pill d-amber">墩子通宝</span>
+                </div>
+                <div class="coin-slots" id="coinSlots" role="group" aria-label="六爻铜钱 · 三枚（字为阴，背为阳）">
+                  <span class="coin-slot" data-face="front" role="img" aria-label="第1枚：字（正面）">
+                    <span class="coin-inner">
+                      <img class="coin-face coin-front" src="/api/ai/assets/liuyao-coin-front.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                      <img class="coin-face coin-back" src="/api/ai/assets/liuyao-coin-back.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                    </span>
+                  </span>
+                  <span class="coin-slot" data-face="front" role="img" aria-label="第2枚：字（正面）">
+                    <span class="coin-inner">
+                      <img class="coin-face coin-front" src="/api/ai/assets/liuyao-coin-front.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                      <img class="coin-face coin-back" src="/api/ai/assets/liuyao-coin-back.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                    </span>
+                  </span>
+                  <span class="coin-slot" data-face="front" role="img" aria-label="第3枚：字（正面）">
+                    <span class="coin-inner">
+                      <img class="coin-face coin-front" src="/api/ai/assets/liuyao-coin-front.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                      <img class="coin-face coin-back" src="/api/ai/assets/liuyao-coin-back.png" alt="" width="76" height="76" draggable="false" decoding="async">
+                    </span>
+                  </span>
+                </div>
+                <p class="d-tiny coin-note">墩子通宝 · 三枚一爻：正面「字」= 阴（0），背面双猫「背」= 阳（1）。</p>
+                <div class="d-mini">
+                  <p class="d-label">一键 6 连 · 逐爻</p>
+                  <div class="mini-nodes" id="lyMiniNodes"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-rule">
+              <p><b>规则：</b>字 = 阴，背 = 阳；0 背老阴 / 1 背少阳 / 2 背少阴 / 3 背老阳；按初爻 → 上爻逐爻写入，满六爻即成卦并锁定，不可更改；重摇需要二次确认，且会清空已摇之爻。随机数由服务端生成，页面只做展示。</p>
+            </div>
+          </div>
+
+          <!-- AI 解读卡（出卦后出现在右列起卦台下方，与左侧盘面并排） -->
+          <div id="lyAI" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 奇门 ============ -->
+    <section class="panel" id="sec-qimen" hidden>
+      <div class="panel-head">
+        <div class="title-block">
+          <h2>奇门遁甲：<em>规则引擎起局，AI 只翻译不改盘</em></h2>
+          <p class="sub">时家奇门 · 拆补法 / 置闰法 / 茅山法三法可选（默认拆补法） · 九宫格全部字段由规则引擎计算 · 仅供内部参考，不构成投放建议</p>
+        </div>
+        <div class="title-aside">
+          <span class="pill ink">时家转盘 · 定局法可选</span>
+          <span class="pill lime">盘面由规则引擎生成</span>
+        </div>
+      </div>
+      <div class="grid-cast qm-form" id="qmGrid">
+        <div class="cast-col-left">
+          <div class="card p-lg form-card">
+            <div class="form-title">
+              <span class="step-n">01</span>
+              <div>
+                <h3>起局信息</h3>
+                <p class="hint">填写问事与起盘时间；不填时间则用当前时间，23:00 起按子初换日。</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="qmQ">问什么事（1–300 字）</label>
+              <textarea id="qmQ" rows="3" maxlength="300" placeholder="例如：这个直播间晚场要不要上新素材？"></textarea>
+              <p class="hint" id="qmQHint">0 / 300</p>
+            </div>
+            <div class="field">
+              <label for="qmMethod">定局法</label>
+              <select class="sel" id="qmMethod">
+                <option value="chai_bu" selected>拆补法（默认）</option>
+                <option value="zhi_run">置闰法</option>
+                <option value="mao_shan">茅山法</option>
+              </select>
+              <p class="hint" id="qmMethodHint">只决定阴阳遁与局数；问题用于通用主题取用，最多读取前 200 字；专业盘解供参考。</p>
+            </div>
+            <div class="field">
+              <label for="qmDT">起盘时间（东八区）</label>
+              <input type="datetime-local" id="qmDT">
+              <p class="hint">不填则用当前时间；23:00 起按子初换日。</p>
+            </div>
+            <div class="form-actions">
+              <button class="btn lime lg" id="qmGo" type="button">起盘</button>
+            </div>
+          </div>
+
+          <!-- 奇门盘面（出盘后出现在左列；九宫格为视觉主角） -->
+          <div id="qmResult" hidden></div>
+        </div>
+        <div class="cast-col-right">
+          <div class="dark card p-lg qm-rule">
+            <span class="eyebrow">起局口径</span>
+            <ul class="d-list">
+              <li>时家转盘 · 定局法三选一：拆补法（默认）/ 置闰法 / 茅山法，只决定阴阳遁与局数</li>
+              <li>问题仅用于专业盘解的通用主题取用（最多读取前 200 字），不回显原文</li>
+              <li>北京时间（东八区），23:00 子初换日</li>
+              <li>中五宫无门神；天禽随天芮落宫（以盘面标注为准），值符/值使入中按固定流派寄坤二</li>
+              <li>九宫布局：巽离坤 / 震中兑 / 艮坎乾</li>
+              <li>AI 只读取盘面文案，不改宫位、不写入盘外字段</li>
+            </ul>
+          </div>
+          <!-- AI 解读卡（出盘后出现在右列起局口径卡下方） -->
+          <div id="qmAI" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 计划 / 账户诊断 ============ -->
+    <section class="panel" id="sec-diag" hidden>
+      <div class="embed-bar" id="embedBar" hidden></div>
+      <div class="panel-head">
+        <div class="title-block">
+          <h2>数据诊断：<em>只读快照 + 可选 AI 复盘</em></h2>
+          <p class="sub">只读的确定性诊断 + 可选 AI 复盘文案 · 不自动执行任何投放动作</p>
+        </div>
+        <div class="title-aside">
+          <span class="pill ink">只读不写</span>
+          <span class="pill lime">不自动执行</span>
+        </div>
+      </div>
+      <div class="grid-cast">
+        <div class="card p-lg form-card">
+          <div class="seg" id="diagType">
+            <button type="button" class="seg-btn on" data-dtype="plan">计划诊断</button>
+            <button type="button" class="seg-btn" data-dtype="account">账户诊断</button>
+          </div>
+          <div class="diag-fields">
+            <div class="field">
+              <label for="diagAdv">商家 ID（adv）</label>
+              <input type="text" id="diagAdv" inputmode="numeric" placeholder="数字，从看板计划页 / 账户页带入">
+              <p class="hint">可手动填入；从看板进入时会自动带出。</p>
+            </div>
+            <div class="field" id="diagAdField">
+              <label for="diagAdId">计划 ID（ad_id）</label>
+              <input type="text" id="diagAdId" inputmode="numeric" placeholder="计划诊断需要计划 ID">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn lime lg" id="diagGo" type="button">开始诊断</button>
+          </div>
+          <p class="hint">加载页面不会触发诊断或调用模型；点击「开始诊断」才会读取一次只读快照（不会触发实时刷新投放数据）。</p>
+        </div>
+        <div class="dark card p-lg">
+          <span class="eyebrow">两个入口 · 互不混排</span>
+          <ul class="d-list">
+            <li><b>数据诊断</b>：基于缓存只读数据，给出确定性分析与建议；不读取任何卦象，也不引用卦历记录。</li>
+            <li><b>卦象参考</b>：在「六爻 / 奇门」页查询，结果只进卦历，不参与数据诊断的证据。</li>
+            <li>诊断结果无执行按钮：只给普通跳转链接，绝不自动改计划。</li>
+          </ul>
+        </div>
+      </div>
+      <div id="diagResult" hidden></div>
+    </section>
+
+    <!-- ============ 记录 ============ -->
+    <section class="panel" id="sec-records" hidden>
+      <div class="panel-head">
+        <div class="title-block">
+          <h2>我的记录：<em>按身份隔离</em></h2>
+          <p class="sub">按身份隔离：主账号不在这里巡查子账号的记录 · 可按问事 / 卦名 / 账户 / 计划 / 直播间搜索，点开记录回看盘面、证据编号与 AI 解读</p>
+        </div>
+      </div>
+
+      <div class="card p-lg">
+        <div class="rec-toolbar">
+          <div class="tabs mini" id="recFilter">
+            <button class="tab on" data-kind="all" type="button">全部</button>
+            <button class="tab" data-kind="liuyao" type="button">六爻</button>
+            <button class="tab" data-kind="qimen" type="button">奇门</button>
+            <button class="tab" data-kind="plan" type="button">计划</button>
+            <button class="tab" data-kind="account" type="button">账户</button>
+          </div>
+          <div class="rec-actions">
+            <input class="inp" id="recQ" type="search" placeholder="搜索问事 / 卦名 / 账户 / 计划 / 直播间" aria-label="搜索">
+            <select class="sel" id="recTone" aria-label="倾向筛选">
+              <option value="">全部倾向</option>
+              <option value="bullish">偏有利</option>
+              <option value="neutral">中性</option>
+              <option value="cautious">需重点准备</option>
+            </select>
+            <select class="sel" id="recDays" aria-label="时间筛选">
+              <option value="">全部时间</option>
+              <option value="7">近 7 天</option>
+              <option value="30">近 30 天</option>
+            </select>
+            <button class="btn ghost sm" id="recManage" type="button">多选</button>
+          </div>
+        </div>
+
+        <div class="rec-multi" id="recMulti" hidden>
+          <span class="hint">已选 <b id="recSelCount">0</b> 条</span>
+          <button class="btn sm" id="recSelAll" type="button">全选当前</button>
+          <button class="btn sm danger-outline" id="recSelClear" type="button">取消选择</button>
+          <button class="btn sm lime" id="recExportSel" type="button">导出选中 PNG</button>
+          <button class="btn sm danger" id="recDelSel" type="button">删除选中</button>
+        </div>
+
+        <div class="rec-list" id="recList">
+          <div class="rec-empty">加载中…</div>
+        </div>
+        <div class="rec-more" id="recMore" hidden><button class="btn ghost sm" id="recLoadMore" type="button">加载更多</button></div>
+      </div>
+
+      <!-- 详情 -->
+      <div id="recDetail" hidden></div>
+    </section>
+
+    <!-- ============ AI 设置 ============ -->
+    <section class="panel" id="sec-settings" hidden>
+      <div class="grid-set">
+        <div class="card p-lg">
+          <div class="identity" id="identityBar"></div>
+
+          <div class="form-head">
+            <h3>模型接入</h3>
+            <p class="hint">OpenAI 兼容格式（POST {base_url}/chat/completions）；Key 只保存在服务器，页面无法回显。自有 Key 不设每日调用 / token 上限；自有 Key 解读自动使用 4096 tokens 输出预算，共享模型按下方「单次最多输出」上限设置。</p>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="stProvider">服务商</label>
+              <select class="sel" id="stProvider"></select>
+            </div>
+            <div class="field">
+              <label for="stAuth">鉴权方式</label>
+              <select class="sel" id="stAuth">
+                <option value="bearer">Bearer Token</option>
+                <option value="none">无鉴权（内网模型）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="stBase">Base URL</label>
+            <input class="inp" id="stBase" type="text" placeholder="https://api.example.com/v1">
+            <p class="hint">仅 https；http 仅允许本机 / 内网地址（另需服务端放行）。</p>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="stModel">模型名</label>
+              <input class="inp" id="stModel" type="text" placeholder="例如 gpt-4o-mini · 手工填写">
+            </div>
+            <div class="field">
+              <label for="stKey">API Key</label>
+              <input class="inp" id="stKey" type="password" autocomplete="new-password" placeholder="已保存，留空保持不变">
+              <p class="hint" id="stKeyHint">未保存 Key</p>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="stTimeout">请求超时（秒，5–60）</label>
+              <input class="inp" id="stTimeout" type="number" min="5" max="60" value="30">
+            </div>
+            <div class="field">
+              <label for="stMaxOut">单次最多输出 token（共享模型上限，1600–4096，默认 2048）</label>
+              <input class="inp" id="stMaxOut" type="number" min="1600" max="4096" step="128" value="2048">
+              <p class="hint">自有 Key 解读自动使用 4096；共享模型按此上限，建议 4096。范围 1600–4096，设置过低时共享模型可能截断输出；截断时可在解读卡点「重试 AI 解读」。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="stAllowLocal">
+              <span>允许使用本机 / 内网 http 模型地址</span>
+            </label>
+          </div>
+
+          <div class="mods">
+            <p class="d-label" style="color:var(--ink2)">模块开关（默认全关）</p>
+            <div class="mod-row">
+              <div class="mod-info"><b>六爻解读</b><span>把六爻盘面翻译成复盘文案</span></div>
+              <label class="switch"><input type="checkbox" data-mod="liuyao"><span></span></label>
+            </div>
+            <div class="mod-row">
+              <div class="mod-info"><b>奇门翻译</b><span>把奇门盘面翻译成补充文案</span></div>
+              <label class="switch"><input type="checkbox" data-mod="qimen"><span></span></label>
+            </div>
+            <div class="mod-row">
+              <div class="mod-info"><b>计划诊断</b><span>基于只读数据生成投放复盘建议</span></div>
+              <div class="mod-right">
+                <span class="hint">自动解读</span>
+                <label class="switch sm"><input type="checkbox" data-mod-auto="plan"><span></span></label>
+                <label class="switch"><input type="checkbox" data-mod="plan"><span></span></label>
+              </div>
+            </div>
+            <div class="mod-row">
+              <div class="mod-info"><b>账户诊断</b><span>账户维度只读复盘</span></div>
+              <div class="mod-right">
+                <span class="hint">自动解读</span>
+                <label class="switch sm"><input type="checkbox" data-mod-auto="account"><span></span></label>
+                <label class="switch"><input type="checkbox" data-mod="account"><span></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="ack" id="ackBox">
+            <label class="check">
+              <input type="checkbox" id="stAck">
+              <span>我已了解：打开模块后，服务端只会把当前身份权限内的必要字段发给模型服务商；模型服务按次计费，费用由我的模型服务商收取（子账号共享主账号配置时费用记在主账号，页面有明确标注）。</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn lime lg" id="stSaveTest" type="button">保存并测试连接</button>
+            <button class="btn ghost" id="stSave" type="button">仅保存</button>
+            <button class="btn ghost danger" id="stClearKey" type="button" hidden>清除 Key</button>
+          </div>
+          <div class="test-result" id="stTestResult"></div>
+          <div class="usage-line" id="stUsage"></div>
+        </div>
+
+        <!-- 右侧说明 -->
+        <div class="side-col">
+          <div class="card p-lg">
+            <p class="d-label" style="color:var(--ink2)">当前身份用哪把钥匙？</p>
+            <ol class="flow-list" id="srcFlow">
+              <li><b>我自己的配置</b> <span class="hint" id="srcOwn">使用中</span></li>
+              <li><b>主账号共享的 AI</b> <span class="hint" id="srcShared">未开启：需主账号打开允许，且你没有自己的配置</span></li>
+              <li><b>停用 / 仅本地</b> <span class="hint">未配置时 AI 功能保持关闭</span></li>
+            </ol>
+            <p class="never">不静默兜底：自己的 Key 失效、额度用完或超时，不会自动改用主账号 AI 再扣费。</p>
+          </div>
+
+          <div class="card p-lg" id="shareCard" hidden>
+            <p class="d-label" style="color:var(--ink2)">子账号共享（主账号）</p>
+            <p class="hint">逐账号允许使用主账号 AI 配置；子账号有自己的配置时自动用自己的，不会静默切到共享。</p>
+            <div id="shareList"></div>
+          </div>
+
+          <div class="card p-lg" id="subHintCard" hidden>
+            <p class="d-label" style="color:var(--ink2)">共享说明</p>
+            <p class="hint" id="subHintText">主账号可逐账号开启「允许使用主账号 AI」；开启后我这里的费用记录在主账号，页面会有明确标注。</p>
+          </div>
+
+          <div class="card p-lg">
+            <p class="d-label" style="color:var(--ink2)">安全边界</p>
+            <ul class="d-list light">
+              <li>子账号看不到主账号的 Key 与配置细节，主账号也看不到子账号的自配 Key</li>
+              <li>发送给模型的数据范围，不超过当前身份已有的数据权限</li>
+              <li>Key 永不回显、不写入日志 / 诊断包 / 公开仓库</li>
+            </ul>
+          </div>
+
+          <div class="card p-lg">
+            <p class="d-label" style="color:var(--ink2)">额度与计费口径</p>
+            <ul class="d-list light">
+              <li>自有 Key：不限调用次数与 token（页面上只展示今日累计）</li>
+              <li>主账号共享：按主账号当前生效的每日调用 / token 限额执行，额度用尽后不静默改用其他 Key</li>
+            <li>单次输出上限：自有 Key 解读自动使用 4096 tokens；共享模型按设置的上限（1600–4096，默认 2048，建议 4096）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>油墩子千川投放助手 · AI 工作台</span>
+    <span class="hint">仅供内部娱乐参考，不构成投放建议；AI 辅助文案不自动执行任何投放动作。</span>
+  </footer>
+</div>
+
+<!-- 通用模态 -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">确认</h3>
+      <button class="modal-x" id="modalX" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/ai.js?v=20261228r17" defer></script>
+</body>
+</html>

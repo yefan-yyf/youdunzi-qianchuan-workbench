@@ -1,0 +1,73 @@
+# macOS / 编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node（仅排盘引擎本地测试可能用到；仓库前端零构建）
+node_modules/
+.npm/
+npm-debug.log*
+
+# 运行 / 操作数据（含真实账户 ID 与经营数据，绝不入库）
+qc_board/board.json
+qc_board/board.json.bak*
+qc_board/feishu_pending.json
+qc_board/feishu_seen.json
+qc_board/feishu_demo.json
+qc_board/feishu_card_state.json
+qc_board/feishu_cmd_log.jsonl
+qc_board/create_*.json
+qc_board/ops_log.jsonl
+qc_board/monitor/
+qc_board/cache/
+qc_board/releases/
+qc_board/dist/
+qc_board/live_tail.json
+qc_deploy/cache/
+qc_deploy/logs/
+qc_deploy/config/*
+!qc_deploy/config/*.example
+
+# AI 运行状态：仓库根 ai_state/（默认）、旧布局与 kit 目录一并忽略
+ai_state/
+qc_board/ai_state/
+divination_kit/ai_state/
+
+# 密钥与凭据
+.env
+.env.*
+*.secret
+*.pem
+*.key
+token.json
+app.json
+feishu.json
+auth_code.json
+cookies.json
+cookie.json
+
+# 运行日志
+*.log
+*.log.*
+
+# 截图 / 导出脚本临时产物（docs/images 下正式截图保留）
+*.shot.png
+.screenshots-tmp/
+screenshots_tmp/
+shots_tmp/
+.screenshot-tmp/
+
+# 发布产物 / 临时
+releases/
+deliverables/
+.tmp_*/

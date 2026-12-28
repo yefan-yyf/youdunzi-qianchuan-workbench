@@ -1,0 +1,33 @@
+{
+  "package": "engines/vendor/liuyao",
+  "kind": "independent Liuyao (Jingfang Najia) rule engine + golden vectors (genericized for divination_kit)",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "frozen snapshot /tmp/youdunzi-final-audit-env-20261227/vendor/liuyao (2026-12-27)",
+  "vendoredAt": "2026-12-27",
+  "adaptedFor": "divination_kit",
+  "note": "hexagram-table.json and test-vectors.json are byte-identical to the snapshot. liuyao.mjs was modified only in heuristic wording/names/comments (see package HANDOFF.md); README.md, REPORT.md, NOTICE.md and LICENSE were adjusted to remove the original job-search context. test.mjs (upstream heuristic self-test) was dropped because it asserted job-specific labels; package tests replace it.",
+  "byteIdenticalToSnapshot": [
+    "hexagram-table.json",
+    "test-vectors.json"
+  ],
+  "modified": [
+    "liuyao.mjs",
+    "README.md",
+    "REPORT.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "removed": [
+    "test.mjs"
+  ],
+  "files": {
+    "LICENSE": "0bad4fc4da82378ad0de07cc764957c97208b051d02a41cc20f142578ea87772",
+    "NOTICE.md": "35da37006c304d0d7c5ffd5d948037e5773d01ff76467bdef65559075145aef0",
+    "README.md": "d1ca62e934c0ab074e56f55e0bf31d20a7881aea6eeeeb3782f5627b81a055b9",
+    "REPORT.md": "3a3c3fc5f66176faac4df5982ebc8c529f9475fca90f3b0dba6bb86c7109a807",
+    "hexagram-table.json": "12e058a881cccf853b3fd2eb746bff4996fcd5b2bacd84c9ebf8973945745d27",
+    "liuyao.mjs": "64de252f69bd87ab13894278b50df842ec29e178e029ac13a9d311762925fd1f",
+    "test-vectors.json": "e57b2caa1d8c85a2f74609654e1922565029d3698b6144d4e0c82a012ba80278"
+  }
+}

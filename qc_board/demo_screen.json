@@ -1,0 +1,302 @@
+{
+ "room_id": "9000000000000201",
+ "acct": "演示账户1",
+ "detail": {
+  "room_id": 9000000000000201,
+  "room_status": "LIVING",
+  "room_title": "演示达人A正在直播",
+  "start_time": "2026-12-06 09:00:03",
+  "end_time": "",
+  "aweme_id": 9000000000000101,
+  "aweme_name": "演示达人A",
+  "room_delivery": 1,
+  "room_cover": [
+   "/logo.png"
+  ],
+  "aweme_avatar": [
+   "/logo.png"
+  ]
+ },
+ "flow": {
+  "rows": [
+   {
+    "k": "live_pc_qian_chuan",
+    "label": "千川 PC",
+    "kind": "pay",
+    "value": 11818.86
+   },
+   {
+    "k": "live_xiao_dian_qian_chuan",
+    "label": "小店随心推",
+    "kind": "pay",
+    "value": 3023.23
+   },
+   {
+    "k": "ecom_ad_third_qc_brand",
+    "label": "千川品牌",
+    "kind": "pay",
+    "value": 1044.74
+   },
+   {
+    "k": "ecom_ad_third_qc_brand_other_bidding",
+    "label": "其他竞价",
+    "kind": "pay",
+    "value": 791.01
+   },
+   {
+    "k": "ecom_ad_third_qc_other_brand",
+    "label": "其他付费",
+    "kind": "pay",
+    "value": 376.79
+   },
+   {
+    "k": "homepage_hot",
+    "label": "推荐 feeds",
+    "kind": "free",
+    "value": 10843.17
+   },
+   {
+    "k": "live_merge",
+    "label": "直播广场",
+    "kind": "free",
+    "value": 3246.3
+   },
+   {
+    "k": "homepage_fresh",
+    "label": "同城 feeds",
+    "kind": "free",
+    "value": 1934.35
+   },
+   {
+    "k": "touxi_saas",
+    "label": "头条西瓜",
+    "kind": "free",
+    "value": 819.6
+   },
+   {
+    "k": "other_recommend_live",
+    "label": "其他推荐",
+    "kind": "free",
+    "value": 1191.03
+   },
+   {
+    "k": "homepage_follow",
+    "label": "关注 tab",
+    "kind": "free",
+    "value": 1409.34
+   },
+   {
+    "k": "video_to_live",
+    "label": "短视频引流",
+    "kind": "free",
+    "value": 1183.97
+   }
+  ],
+  "source": "AllEcomFlowSource"
+ },
+ "gmv_flow": {
+  "rows": [
+   {
+    "k": "live_pc_qian_chuan",
+    "label": "千川 PC",
+    "kind": "pay",
+    "value": 31866.93
+   },
+   {
+    "k": "live_xiao_dian_qian_chuan",
+    "label": "小店随心推",
+    "kind": "pay",
+    "value": 6708.67
+   },
+   {
+    "k": "ecom_ad_third_qc_brand",
+    "label": "千川品牌",
+    "kind": "pay",
+    "value": 2453.26
+   },
+   {
+    "k": "ecom_ad_third_qc_brand_other_bidding",
+    "label": "其他竞价",
+    "kind": "pay",
+    "value": 1783.93
+   },
+   {
+    "k": "ecom_ad_third_qc_other_brand",
+    "label": "其他付费",
+    "kind": "pay",
+    "value": 975.85
+   },
+   {
+    "k": "homepage_hot",
+    "label": "推荐 feeds",
+    "kind": "free",
+    "value": 22704.8
+   },
+   {
+    "k": "live_merge",
+    "label": "直播广场",
+    "kind": "free",
+    "value": 7689.52
+   },
+   {
+    "k": "homepage_fresh",
+    "label": "同城 feeds",
+    "kind": "free",
+    "value": 4152.35
+   },
+   {
+    "k": "touxi_saas",
+    "label": "头条西瓜",
+    "kind": "free",
+    "value": 1980.52
+   },
+   {
+    "k": "other_recommend_live",
+    "label": "其他推荐",
+    "kind": "free",
+    "value": 2888.93
+   },
+   {
+    "k": "homepage_follow",
+    "label": "关注 tab",
+    "kind": "free",
+    "value": 3786.58
+   },
+   {
+    "k": "video_to_live",
+    "label": "短视频引流",
+    "kind": "free",
+    "value": 2724.35
+   }
+  ],
+  "source": "AllEcomGmvSource"
+ },
+ "products": [
+  {
+   "product_id": "9000000000000301",
+   "title": "演示商品 · 组合装",
+   "img_url": "/logo.png",
+   "explain_status": "BEINGEXPLAIN",
+   "live_product_explain_cnt": 6,
+   "live_product_Inventory": 2480,
+   "live_product_price": 128.0,
+   "gpm": 145.95,
+   "click_pay_rate": 0.0034,
+   "live_cost_per_product": 495.6,
+   "luban_live_pay_order_gmv": 5619.1,
+   "luban_live_pay_order_count": 42,
+   "live_pay_order_roi_per_product": 5.27,
+   "live_order_refund_amount": 241.62,
+   "live_order_settle_amount_7d": 4944.81,
+   "live_order_settle_count_7d": 36,
+   "live_order_settle_count_rate_7d": 86.0,
+   "ad_live_order_settle_roi_per_product_7d": 4.95,
+   "ad_all_order_gmv_settle_rate_7d": 88.0,
+   "all_order_refund_amount_7d": 292.19,
+   "ad_order_gmv_refund_rate_7d": 5.2,
+   "ad_order_refund_rate_7d": 4.4
+  },
+  {
+   "product_id": "9000000000000302",
+   "title": "演示商品 · 单品装",
+   "img_url": "/logo.png",
+   "explain_status": "HASEXPLAIN",
+   "live_product_explain_cnt": 3,
+   "live_product_Inventory": 1860,
+   "live_product_price": 59.9,
+   "gpm": 46.44,
+   "click_pay_rate": 0.0027,
+   "live_cost_per_product": 394.8,
+   "luban_live_pay_order_gmv": 1787.99,
+   "luban_live_pay_order_count": 31,
+   "live_pay_order_roi_per_product": 3.86,
+   "live_order_refund_amount": 76.88,
+   "live_order_settle_amount_7d": 1573.43,
+   "live_order_settle_count_7d": 26,
+   "live_order_settle_count_rate_7d": 86.0,
+   "ad_live_order_settle_roi_per_product_7d": 3.63,
+   "ad_all_order_gmv_settle_rate_7d": 88.0,
+   "all_order_refund_amount_7d": 92.98,
+   "ad_order_gmv_refund_rate_7d": 5.2,
+   "ad_order_refund_rate_7d": 4.4
+  },
+  {
+   "product_id": "9000000000000303",
+   "title": "演示商品 · 尝鲜装",
+   "img_url": "/logo.png",
+   "explain_status": "UNEXPLAIN",
+   "live_product_explain_cnt": 0,
+   "live_product_Inventory": 3200,
+   "live_product_price": 19.9,
+   "gpm": 0.0,
+   "click_pay_rate": 0.0,
+   "live_cost_per_product": 176.4,
+   "luban_live_pay_order_gmv": 0.0,
+   "luban_live_pay_order_count": 0,
+   "live_pay_order_roi_per_product": 0.0,
+   "live_order_refund_amount": 0.0,
+   "live_order_settle_amount_7d": 0.0,
+   "live_order_settle_count_7d": 1,
+   "live_order_settle_count_rate_7d": 86.0,
+   "ad_live_order_settle_roi_per_product_7d": 0.0,
+   "ad_all_order_gmv_settle_rate_7d": 88.0,
+   "all_order_refund_amount_7d": 0.0,
+   "ad_order_gmv_refund_rate_7d": 5.2,
+   "ad_order_refund_rate_7d": 4.4
+  }
+ ],
+ "cost": {
+  "cost": 3509.6,
+  "gmv": 8247.56,
+  "net_gmv": 5855.77,
+  "net_orders": 35,
+  "pay_orders": 49,
+  "net_roi": 1.67,
+  "overall_cost": 3509.6,
+  "overall_roi": 2.35,
+  "basis": "uni"
+ },
+ "scene": "uni",
+ "unsupported": {},
+ "hourly": [
+  {
+   "stat_datetime": "2026-12-06 09:00:00",
+   "stat_cost": 518.4,
+   "total_pay_order_gmv_for_roi2": 1025.4,
+   "total_prepay_and_pay_order_roi2": 1.98
+  },
+  {
+   "stat_datetime": "2026-12-06 10:00:00",
+   "stat_cost": 837.26,
+   "total_pay_order_gmv_for_roi2": 2002.73,
+   "total_prepay_and_pay_order_roi2": 2.39
+  },
+  {
+   "stat_datetime": "2026-12-06 11:00:00",
+   "stat_cost": 709.71,
+   "total_pay_order_gmv_for_roi2": 1501.75,
+   "total_prepay_and_pay_order_roi2": 2.12
+  },
+  {
+   "stat_datetime": "2026-12-06 12:00:00",
+   "stat_cost": 582.17,
+   "total_pay_order_gmv_for_roi2": 1472.89,
+   "total_prepay_and_pay_order_roi2": 2.53
+  },
+  {
+   "stat_datetime": "2026-12-06 13:00:00",
+   "stat_cost": 901.03,
+   "total_pay_order_gmv_for_roi2": 2030.92,
+   "total_prepay_and_pay_order_roi2": 2.25
+  },
+  {
+   "stat_datetime": "2026-12-06 14:00:00",
+   "stat_cost": 773.49,
+   "total_pay_order_gmv_for_roi2": 1529.96,
+   "total_prepay_and_pay_order_roi2": 1.98
+  }
+ ],
+ "errors": [],
+ "at": "16:57:53",
+ "demo": true
+}

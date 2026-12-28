@@ -1,0 +1,1950 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>批量操作 · 油墩子千川投放助手</title>
+<link rel="icon" href="/logo.png?v=20261205c" type="image/png">
+<link rel="apple-touch-icon" href="/logo.png?v=20261205c">
+<style>
+:root{
+  --bg:#141416; --card:#1d1d21; --card2:#26262b; --line:#2a2a2f;
+  --t1:#f5f5f7; --t2:#b0b0b8; --t3:#7c7c84;
+  --blue:#0a84ff; --green:#22c55e; --red:#ff5d5d; --orange:#f5a524;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding:0 0 calc(88px + var(--safe-b))}
+a{color:inherit;text-decoration:none}
+/* v3.5.5 左侧图标窄轨 + 主区：默认 72px，hover/pinned → 240px */
+.shell{display:flex;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;flex:none;align-self:flex-start;
+  width:72px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:14px 10px;gap:2px;
+  transition:width 280ms cubic-bezier(.22,.61,.36,1),
+             box-shadow 280ms cubic-bezier(.22,.61,.36,1)}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar:hover,.sidebar.pinned{width:240px;box-shadow:10px 0 28px rgba(0,0,0,.26)}
+.ico{width:32px;height:32px;flex:none;display:grid;place-items:center;color:inherit}
+.ico svg{width:18px;height:18px;display:block}
+.lbl{opacity:0;transform:translateX(-4px);white-space:nowrap;overflow:hidden;
+  transition:opacity 180ms ease-out,transform 180ms ease-out;pointer-events:none}
+.sidebar:hover .lbl,.sidebar.pinned .lbl{opacity:1;transform:none;transition-delay:80ms;pointer-events:auto}
+.sidebar .brand{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:10px;
+  padding:0 2px;height:44px;flex:none;color:var(--t1)}
+.sidebar .brand .logo{width:32px;height:32px;border-radius:9px;display:block;flex:none}
+.side-pin{background:none;border:none;color:var(--t4);height:34px;padding:0 2px;cursor:pointer;
+  display:flex;align-items:center;gap:10px;border-radius:9px;font:500 12.5px var(--font-sans,sans-serif);
+  transition:color .15s,background .15s;margin-bottom:2px}
+.side-pin:hover{color:var(--t2);background:rgba(255,255,255,.04)}
+.side-pin.on{color:var(--blue)}
+.side-sep{height:1px;background:var(--line);margin:8px 2px;flex:none}
+/* v3.5.5 导航组：宽屏是纵向列（和原样一致），窄屏由下面的媒体查询改成横滚行 */
+.nav-row{display:flex;flex-direction:column;gap:2px;min-height:0;flex:none}
+.nav-item{display:flex;align-items:center;gap:10px;height:40px;padding:0 2px;border-radius:9px;
+  color:var(--t2);font-size:13.5px;text-decoration:none;transition:background .12s,color .12s;cursor:pointer;flex:none}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+.nav-item.on{background:rgba(10,132,255,.16);color:#fff}
+.nav-item.on .ico{color:var(--blue)}
+.side-foot{margin-top:auto;padding:12px 2px 2px;font-size:11px;color:var(--t3);border-top:1px solid var(--line);
+  height:34px;display:flex;align-items:center;flex:none}
+.main{flex:1;min-width:0}
+/* v3.5.5：批量操作不需要铺满整个屏幕宽度，表单类页面限宽 1180 居中更好读 */
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 40px}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(13,16,20,.92);
+  backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;gap:10px;height:52px}
+.back{font-size:13px;color:var(--t2);padding:6px 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--card2);white-space:nowrap}
+.top h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:left;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
+
+.accts{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.accts::-webkit-scrollbar{display:none}
+.acc{flex:0 0 auto;font-size:13px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--t2)}
+.acc.on{background:rgba(10,132,255,.14);border-color:rgba(10,132,255,.55);
+  color:#9fc2ff;font-weight:500}
+
+/* v3.5.1 二级/三级操作条 */
+#subnav{margin:0 0 14px;display:flex;flex-direction:row;gap:16px;flex-wrap:wrap}
+.subrow{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+.sublab{font-size:12px;color:var(--t3);min-width:56px}
+#subnav .seg{flex:1;max-width:none}
+#subnav .seg button{flex:1;text-align:center}
+
+/* v3.5.1 账户下拉 */
+.accbar{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.accbar label{font-size:12px;color:var(--t3);flex:none}
+.accbar select{flex:1;max-width:420px;background:var(--card);color:var(--t1);
+  border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px;outline:none}
+.accbar select:focus{border-color:var(--blue)}
+
+.tabs{display:flex;gap:6px;margin:12px 0;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:4px}
+.tab{flex:1;text-align:center;font-size:13px;padding:9px 0;border-radius:9px;color:var(--t2)}
+.tab.on{background:var(--blue);color:#fff;font-weight:600;
+  box-shadow:0 1px 6px rgba(10,132,255,.35)}
+.tab.dis{opacity:.38}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--t1);
+  display:flex;align-items:center;justify-content:space-between}
+.card h2 small{font-weight:400;color:var(--t3);font-size:11.5px}
+
+label.f{display:block;font-size:12px;color:var(--t3);margin:10px 0 6px}
+input[type=text],input[type=number],textarea,select{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--t1);font-size:14px;padding:11px 12px;outline:none;font-family:inherit;
+  -webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{min-height:104px;line-height:1.65;resize:vertical;font-size:13px}
+.hint{font-size:11.5px;color:var(--t3);margin-top:6px;line-height:1.6}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:2px}
+.seg button{flex:1;height:42px;background:transparent;border:0;color:var(--t3);
+  font-size:13.5px;font-family:inherit;cursor:pointer;transition:.15s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:rgba(10,132,255,.16);color:var(--blue);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 7px}
+.chips button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--t3);font-size:12px;font-family:inherit;cursor:pointer}
+.chips button.on{border-color:var(--blue);color:var(--blue);background:rgba(10,132,255,.12)}
+.row3{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:8px;align-items:center}
+.row3 select,.row3 input{padding:10px 10px;font-size:13.5px}
+.row3 .btn{padding:10px 14px;font-size:13px;white-space:nowrap}
+
+.btn{border:0;border-radius:11px;font-size:14px;font-weight:500;padding:12px 16px;
+  font-family:inherit;cursor:pointer;background:var(--card2);color:var(--t1);
+  border:1px solid var(--line)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{background:rgba(255,93,93,.14);border-color:rgba(255,93,93,.45);color:#ff9a9a}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45}
+.btn.block{width:100%;margin-top:12px}
+
+.awemes{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:11px;
+  background:var(--card2);margin-top:8px}
+.aw{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.aw:last-child{border-bottom:0}
+.aw .nm{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw .sid{font-size:11px;color:var(--t3);font-variant-numeric:tabular-nums}
+.aw input{width:18px;height:18px;accent-color:var(--blue);margin:0;flex:0 0 auto}
+.aw.off{opacity:.66}
+.aw .badge{font-size:11px;padding:2px 7px;border-radius:999px;flex:0 0 auto;background:rgba(88,199,133,.16);color:#58c785}
+.aw .fix{font-size:11px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--t2);cursor:pointer;flex:0 0 auto}
+.aw .fix:hover{border-color:#ff9f43;color:#ff9f43}
+.aw .fix:disabled{opacity:.6;cursor:default}
+.empty{padding:24px 12px;text-align:center;color:var(--t3);font-size:13px}
+
+.res{margin-top:10px}
+.ritem{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.ritem:last-child{border-bottom:0}
+.ritem .ic{flex:0 0 auto;font-size:13px;width:16px}
+.ritem .tx{flex:1;color:var(--t2);word-break:break-all;line-height:1.5}
+.ritem .tx b{color:var(--t1);font-weight:500}
+.ritem .ad{font-size:11px;color:var(--t3);font-variant-numeric:tabular-nums}
+
+.plist{max-height:min(52vh,520px);overflow:auto;border:1px solid var(--line);
+  border-radius:11px;background:var(--card2)}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl input{width:18px;height:18px;accent-color:var(--blue);margin:0;flex:0 0 auto}
+.pl .info{flex:1;min-width:0}
+.pl .n{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .m{font-size:11px;color:var(--t3);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.pl .on{color:var(--green)}
+.pl .off{color:var(--t3)}
+.selbar{display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--t3);margin:10px 0 0}
+.selbar b{color:var(--blue)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{flex:1;padding:11px 0;font-size:13px}
+
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;
+  display:none;align-items:flex-end;justify-content:center;padding:0}
+.mask.on{display:flex}
+.sheet{width:100%;max-width:720px;background:var(--card);border-radius:16px 16px 0 0;
+  padding:18px 16px calc(18px + var(--safe-b));max-height:84vh;overflow:auto;
+  border-top:1px solid var(--line)}
+.sheet h3{font-size:15px;margin:0 0 4px}
+.sheet .sub{font-size:12px;color:var(--t3);margin-bottom:12px}
+.sheet .body{font-size:13px;color:var(--t2);line-height:1.75;
+  background:var(--card2);border-radius:10px;padding:12px;max-height:44vh;overflow:auto}
+.sheet .body div{border-bottom:1px dashed rgba(255,255,255,.06);padding:4px 0}
+.sheet .body div:last-child{border-bottom:0}
+.sheet .row{display:flex;gap:10px;margin-top:14px}
+.sheet .row .btn{flex:1}
+
+.toast{position:fixed;left:50%;bottom:calc(28px + var(--safe-b));transform:translateX(-50%) translateY(20px);
+  background:rgba(30,36,45,.96);border:1px solid var(--line);color:var(--t1);
+  font-size:13px;padding:10px 16px;border-radius:10px;opacity:0;transition:.22s;
+  z-index:80;pointer-events:none;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.logbox{font-size:12px;color:var(--t3);line-height:1.9;
+  max-height:220px;overflow:auto;font-variant-numeric:tabular-nums}
+.logbox i{color:var(--t2);font-style:normal}
+.logbox .lrow+.lrow{margin-top:8px}
+.logbox .lpl{color:var(--t2);font-size:11.5px;line-height:1.7;
+  margin-top:2px;word-break:normal;overflow-wrap:anywhere}
+.logbox .lpl b{color:var(--blue);font-weight:400;font-size:11px;margin-left:3px}
+/* v3.5.5 侧边栏：小屏变顶部两行（品牌行 + 导航横滚行），窄轨规则不适用 */
+@media (max-width:900px){
+  .shell{flex-direction:column}
+  .sidebar{position:static;height:auto;width:100% !important;box-shadow:none !important;
+    display:block;padding:8px 12px;border-right:none;border-bottom:1px solid var(--line);
+    overflow:visible;background:var(--bg)}
+  .sidebar .brand{padding:0;font-size:13.5px;height:36px;gap:8px;justify-content:flex-start}
+  .sidebar .brand .logo{width:26px;height:26px;border-radius:8px}
+  /* 5 个导航项一行塞不下，收进一条可横滚的行（否则换行把头部撑到三行） */
+  .sidebar .nav-row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;
+    gap:2px;margin:4px 0 0;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sidebar .nav-row::-webkit-scrollbar{display:none}
+  .sidebar .nav-item{padding:0 8px;height:34px;font-size:12px;gap:4px;flex:none;white-space:nowrap;margin:0}
+  .sidebar .nav-item .ico{width:auto;height:auto}
+  .sidebar .nav-item .ico svg{width:16px;height:16px}
+  .sidebar .lbl{opacity:1;transform:none;pointer-events:auto}
+  .side-foot,.side-pin,.side-sep{display:none}
+  .main{width:100%}
+  .wrap{padding:0 14px 40px}
+  /* 顶部标题行：窄屏 h1 别被账户下拉挤成两行（"批量操/作"） */
+  .top .row{height:auto;min-height:46px;gap:8px;flex-wrap:nowrap}
+  .top h1{font-size:15px;white-space:nowrap;min-width:0}
+  .accbar{flex:0 1 auto;min-width:0}
+  .accbar select{max-width:100%}
+}
+@media (max-width:360px){
+  .top .accbar label{display:none}
+}
+</style>
+<style id="ui-theme">
+/* ===== v3.7.4 视觉体系：浅蓝灰底 × 深色区块 × 荧光黄绿强调 =====
+   纯样式增量：只覆写颜色/圆角/间距/字重与按钮居中，不改 DOM、JS、接口、权限或数据口径。 */
+:root{
+  --bg:#e9eef8; --card:#ffffff; --card2:#f1f4fa;
+  --line:rgba(20,28,45,.10); --line2:rgba(20,28,45,.07);
+  --t1:#151922; --t2:#3e4858; --t3:#5c6576; --t4:#5c6576;
+  --blue:#2f5bd3; --green:#15803d; --red:#b4232b; --orange:#a95413;
+  --ink:#20262a; --ink2:#2a3136; --lime:#d7f840; --lime-ink:#14181c;
+  --ui-wrap:1240px;
+}
+html,body{background:#e9eef8}
+body{
+  background-color:#e9eef8;
+  background-image:
+    radial-gradient(1200px 640px at 8% -10%, rgba(170,200,255,.55), transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, rgba(214,198,252,.36), transparent 58%),
+    linear-gradient(160deg,#ccd7eb 0%,#e3e7f5 34%,#eef2fa 72%,#f1f4fb 100%);
+  background-attachment:fixed;
+  color:var(--t1);
+  padding:0 0 calc(40px + var(--safe-b));
+  -webkit-font-smoothing:antialiased;
+}
+
+/* —— 深色侧栏（保留 72px 窄轨 / hover 展开 240px 的原交互） —— */
+.sidebar{
+  background:linear-gradient(180deg,#273035 0%,#1b2226 100%);
+  border-right:0;
+  margin:14px 0 14px 14px;
+  top:14px;
+  height:calc(100vh - 28px);
+  border-radius:24px;
+  padding:14px 10px;
+  box-shadow:0 16px 38px rgba(24,38,64,.16);
+}
+.sidebar:hover,.sidebar.pinned{box-shadow:0 22px 52px rgba(24,38,64,.24)}
+.sidebar .brand{color:#f4f7fb;font-weight:700;letter-spacing:.1px;height:46px;padding:0 10px;font-size:14px}
+.sidebar .brand .logo{box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.side-pin{color:#a3afbc;height:36px;padding:0 10px;border-radius:12px}
+.side-pin:hover{color:#fff;background:rgba(255,255,255,.08)}
+.side-pin.on{color:var(--lime)}
+.side-sep{background:rgba(255,255,255,.10);margin:8px 6px}
+.nav-row{gap:4px}
+.nav-item{height:42px;padding:0 10px;border-radius:14px;color:#b9c3ce;font-size:13.5px;font-weight:500}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.on,.nav-item.on:hover{background:var(--lime);color:#14181c;font-weight:700;box-shadow:0 6px 16px rgba(160,200,30,.18)}
+.nav-item.on .ico{color:#14181c}
+.side-foot{color:#9aa7b5;border-top-color:rgba(255,255,255,.10);padding:12px 10px 2px;height:36px}
+
+/* —— 页头：浅色玻璃 + 主标题荧光竖条 —— */
+.main{background:transparent}
+.top{background:rgba(238,242,250,.82);-webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid rgba(20,28,45,.08)}
+.top .wrap{padding-bottom:0}
+.top .row{height:64px;gap:14px}
+.top h1{font-size:20px;font-weight:700;letter-spacing:.3px;color:#151922;gap:10px}
+.top h1::before{content:"";flex:none;width:6px;height:22px;border-radius:999px;background:linear-gradient(180deg,#e4ff5c,#b8e22c);box-shadow:0 0 0 1px rgba(20,28,45,.28)}
+.back{font-size:12.5px;font-weight:600;color:var(--t1);background:#fff;border:1px solid rgba(20,28,45,.10);border-radius:999px;padding:8px 14px;box-shadow:0 3px 10px rgba(32,48,84,.06)}
+.back:hover{background:#f6f8fd;border-color:rgba(20,28,45,.22)}
+.accbar label{font-size:12px;color:var(--t3);font-weight:600}
+.accbar select{
+  background-color:#fff;color:var(--t1);border:1px solid rgba(20,28,45,.12);border-radius:999px;
+  padding:10px 36px 10px 16px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(32,48,84,.06);
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235c6576' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.accbar select:hover{border-color:rgba(20,28,45,.26)}
+.accbar select:focus{background-color:#fff;border-color:#20262a;box-shadow:0 0 0 3px rgba(32,38,42,.16)}
+
+.accts{padding:10px 0 2px}
+.acc{background:#fff;border-color:rgba(20,28,45,.10);color:var(--t2);font-weight:500}
+.acc.on{background:var(--lime);border-color:#c9e93a;color:#14181c;font-weight:700}
+
+/* —— 页签 / 二级操作条：白色轨道 + 荧光黄绿激活胶囊 —— */
+.wrap{max-width:var(--ui-wrap);margin:0 auto;padding:0 24px 44px}
+/* 现有 DOM 里「选择达人」卡之后的调计划 / 转乘方 / 日志卡位于 .wrap 之外（不能改结构）。
+   仅用 CSS 把它们对齐到与 .wrap 内容相同的栅格，不改任何节点或显示逻辑。 */
+.main > #p-adjust,
+.main > #p-tocf,
+.main > .card{
+  width:calc(100% - 48px);
+  max-width:calc(var(--ui-wrap) - 48px);
+  margin-left:auto;margin-right:auto;
+}
+.tabs{
+  display:flex;gap:8px;margin:16px 0;padding:6px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:999px;
+  box-shadow:0 10px 26px rgba(32,48,84,.07);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.tab{
+  flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:42px;padding:10px 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--t2);
+  cursor:pointer;user-select:none;transition:background .16s,color .16s,box-shadow .16s;
+}
+.tab:hover{background:rgba(255,255,255,.72);color:var(--t1)}
+.tab.on,.tab.on:hover{background:var(--lime);color:#14181c;font-weight:700;box-shadow:0 5px 14px rgba(140,170,25,.22)}
+.tab.dis{opacity:.55}
+
+#subnav{gap:14px;margin:0 0 16px;padding:12px 14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.subrow{gap:10px;min-width:220px}
+.sublab{font-size:12px;font-weight:600;color:var(--t3);min-width:56px}
+
+/* —— 卡片 —— */
+.card{
+  background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:24px;
+  padding:22px;margin-bottom:16px;box-shadow:0 18px 44px rgba(32,48,84,.08);
+}
+.card h2{font-size:16px;font-weight:700;margin:0 0 14px;color:var(--t1);letter-spacing:.1px;gap:10px;flex-wrap:wrap}
+.card h2 small{
+  font-weight:500;color:var(--t3);font-size:11.5px;line-height:1.5;
+  background:#f1f4fa;border:1px solid rgba(20,28,45,.06);border-radius:999px;padding:4px 10px;
+}
+#p-create{
+  background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:22px;margin-bottom:16px;
+  box-shadow:0 18px 44px rgba(32,48,84,.08);
+}
+#p-create > h2{font-size:16px;font-weight:700;margin:0 0 14px;color:var(--t1);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;letter-spacing:.1px}
+#p-create > h2 small{font-weight:500;font-size:11.5px;color:var(--t3);background:#f1f4fa;border-radius:999px;padding:4px 10px}
+#p-create > .card{background:#f5f7fc;border:1px solid rgba(20,28,45,.07);box-shadow:none;border-radius:20px;padding:18px;margin-bottom:0}
+#p-create > .card h2{font-size:15px;margin-bottom:12px}
+
+/* —— 表单 —— */
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--t2);margin:14px 0 7px;letter-spacing:.1px;line-height:1.55}
+label.f small{font-weight:400;font-size:11.5px;color:var(--t3) !important;margin-left:2px}
+input[type=text],input[type=number],textarea,select{
+  background:#eef2f9;border:1px solid rgba(20,28,45,.20);border-radius:14px;color:var(--t1);
+  font-size:14px;padding:12px 14px;box-shadow:none;
+  transition:border-color .15s,box-shadow .15s,background-color .15s;
+}
+input[type=text]::placeholder,input[type=number]::placeholder,textarea::placeholder{color:#5c6576;opacity:1}
+input[type=text]:hover,input[type=number]:hover,textarea:hover,select:hover{border-color:rgba(20,28,45,.38)}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{background:#fff;border-color:#20262a;box-shadow:0 0 0 3px rgba(32,38,42,.16);outline:none}
+input[type=text]:disabled,input[type=number]:disabled,textarea:disabled,select:disabled{opacity:.6;cursor:not-allowed}
+textarea{min-height:120px;line-height:1.75;font-size:13.5px;border-radius:16px}
+#auth-in{min-height:176px}
+.row2{gap:12px}
+.row3{grid-template-columns:104px minmax(0,1fr) auto;gap:8px}
+.row3 select,.row3 input{padding:11px 12px;font-size:13.5px;border-radius:12px}
+.row3 select{padding-right:28px;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235c6576' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.hint{font-size:12px;color:var(--t3);margin-top:8px;line-height:1.75}
+.hint b{color:var(--t2);font-weight:600}
+#c-name-hint{display:inline-block;background:#f1f4fa;border:1px solid rgba(20,28,45,.06);border-radius:999px;padding:6px 12px;margin-top:12px;color:var(--t2);font-size:12px}
+#c-live-warn{background:#fff7ec;border:1px solid #f2d8b4;border-radius:12px;padding:9px 12px;color:#8a4307 !important;line-height:1.7}
+#p-tocf .card > .hint[style*="color:var(--orange)"]{background:#fff7ec;border:1px solid #f2d8b4;border-radius:14px;padding:12px 14px;color:#8a4307 !important;line-height:1.8}
+#p-tocf .card > .hint[style*="color:var(--orange)"] b{color:#7a3605}
+
+/* —— 分段选择 / 快捷后缀 —— */
+.seg{
+  display:flex;gap:4px;background:#eef2f8;border:1px solid rgba(20,28,45,.08);border-radius:999px;
+  padding:4px;margin-top:2px;overflow:visible;
+}
+.seg button{
+  flex:1;height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;
+  color:var(--t2);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.seg button+button{border-left:0}
+.seg button:hover{color:var(--t1)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700;box-shadow:0 4px 10px rgba(20,28,45,.22)}
+.chips{gap:7px;margin:10px 0 9px}
+.chips button{
+  min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(20,28,45,.12);
+  background:#eef2f9;color:var(--t2);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,color .15s;
+}
+.chips button:hover{background:#fff;border-color:rgba(20,28,45,.28);color:var(--t1)}
+.chips button.on{background:var(--lime);border-color:#b8d92b;color:#14181c;font-weight:700}
+
+/* —— 按钮：inline-flex 居中（文字真正水平+垂直居中），胶囊形 —— */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;
+  border:1px solid rgba(20,28,45,.12);border-radius:999px;background:#eef2f9;color:var(--t1);
+  font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.35;padding:11px 18px;min-height:42px;
+  cursor:pointer;box-shadow:0 2px 6px rgba(32,48,84,.05);white-space:normal;
+  transition:background .15s,border-color .15s,box-shadow .15s,color .15s,transform .08s;
+}
+.btn:hover{background:#e6ebf4;border-color:rgba(20,28,45,.26);color:var(--t1)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid #20262a;outline-offset:2px}
+.btn.primary{
+  background:var(--lime);border-color:#a9c41c;color:#14181c;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(20,28,45,.14),0 6px 16px rgba(140,170,25,.24);
+}
+.btn.primary:hover{background:#e4ff5c;border-color:#94ae12;color:#14181c}
+.btn.danger{background:#fdecec;border-color:rgba(180,35,43,.32);color:#a51f27;box-shadow:none}
+.btn.danger:hover{background:#fbdcdc;border-color:rgba(180,35,43,.55);color:#8f1c23}
+.btn.ghost{background:transparent;border-color:rgba(20,28,45,.16);color:var(--t2);box-shadow:none}
+.btn.ghost:hover{background:#eef2f9;color:var(--t1)}
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.btn.primary:disabled,.btn.primary[disabled]{opacity:1;background:#e7ebf2;border-color:rgba(20,28,45,.08);color:#5c6576;box-shadow:none}
+.btn.block{display:flex;width:100%;margin-top:14px;min-height:48px;padding:13px 20px;font-size:15px;letter-spacing:.2px}
+.acts{gap:8px;margin-top:12px}
+.acts .btn{flex:1;min-width:0;padding:11px 8px;font-size:13px;min-height:44px}
+.row3 .btn{padding:11px 14px;font-size:13px;min-height:42px;white-space:nowrap}
+#aw-batch-go{background:#fff;border-color:rgba(20,28,45,.16)}
+#aw-batch-go:hover{background:#eef2f9}
+
+/* —— 选择达人列表 —— */
+.awemes{max-height:300px;border:1px solid rgba(20,28,45,.08);border-radius:16px;background:#f7f9fd;margin-top:10px}
+.aw{padding:12px 14px;border-bottom:1px solid rgba(20,28,45,.06);gap:10px;transition:background .12s}
+.aw:hover{background:#fff}
+.aw:last-child{border-bottom:0}
+.aw .nm{font-weight:600;font-size:13.5px;color:var(--t1)}
+.aw .sid{font-size:11.5px;color:var(--t3);background:#eef2f8;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.aw input,.pl input{width:18px;height:18px;accent-color:#2f5bd3;margin:0;flex:0 0 auto}
+.aw.off{opacity:.7}
+.aw .badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#e6f6ea;color:#166534;border:1px solid rgba(22,101,52,.12)}
+.aw .fix{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;min-height:30px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(20,28,45,.14);background:#fff;color:var(--t2);cursor:pointer;flex:0 0 auto}
+.aw .fix:hover{border-color:#b45309;color:#8a4307;background:#fff7ec}
+.aw .fix:disabled{opacity:.6;cursor:default}
+.empty{padding:28px 12px;text-align:center;color:var(--t3);font-size:13px}
+.awbatch{background:#f1f4fa;border:1px solid rgba(20,28,45,.07);border-radius:16px;padding:12px 12px 12px}
+.awbatch summary{font-weight:600;color:var(--blue) !important}
+.awbatch #aw-batch-in{margin-top:8px;min-height:80px;background:#fff}
+#p-tocf details{background:#f5f7fc;border:1px solid rgba(20,28,45,.07);border-radius:14px;padding:10px 12px}
+#p-tocf details summary{font-weight:600;color:var(--t2) !important}
+#p-tocf details input{margin-top:8px;background:#fff}
+
+/* —— 计划列表 & 转乘方行 —— */
+.plist{max-height:min(52vh,520px);border:1px solid rgba(20,28,45,.08);border-radius:16px;background:#f7f9fd}
+.pl{padding:11px 14px;border-bottom:1px solid rgba(20,28,45,.06);gap:10px;transition:background .12s}
+.pl:hover{background:#fff}
+.pl:last-child{border-bottom:0}
+.pl .n{font-size:13.5px;font-weight:600;color:var(--t1)}
+.pl .m{font-size:11.5px;color:var(--t3);margin-top:4px;gap:8px;line-height:1.5}
+.pl .on{color:#15803d;font-weight:600}
+.pl .off{color:var(--t3)}
+.plrow{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(20,28,45,.06);transition:background .12s}
+.plrow:hover{background:#fff}
+.plrow:last-child{border-bottom:0}
+.plrow input{width:18px;height:18px;accent-color:#2f5bd3;margin:1px 0 0 !important;margin-right:0 !important;flex:0 0 auto}
+.plrow[style*="opacity"]{opacity:.62 !important}
+.plrow .pl-main{flex:1;min-width:0}
+.plrow .pl-name{display:block;font-size:13.5px;font-weight:600;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plrow .pl-attr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:5px;font-size:11.5px;color:var(--t3);line-height:1.5;font-variant-numeric:tabular-nums}
+.plrow .pl-num{flex:0 0 auto;max-width:38%;font-size:11.5px;color:var(--t3);text-align:right;padding-top:1px;font-variant-numeric:tabular-nums}
+.plrow .pl-num .pl-meta{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plrow .muted{color:var(--t3);font-size:11.5px}
+.plrow .tag{flex:0 0 auto;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef2f8;color:#5c6576}
+.plrow .tag.on{background:#e6f6ea;color:#166534}
+.plrow .tag.off{background:#fff3e2;color:#8a4307}
+
+/* —— 已选计数（荧光小胶囊） —— */
+.selbar{font-size:12.5px;font-weight:500;color:var(--t3);margin:12px 0 0}
+.selbar b{display:inline-block;min-width:24px;text-align:center;background:var(--lime);color:#14181c;border-radius:999px;padding:1px 8px;margin:0 2px;font-size:12px;font-weight:700}
+#aw-clear,#pl-all,#cf-all{font-weight:600;cursor:pointer;padding:4px 2px;border-radius:6px}
+#aw-clear:hover,#pl-all:hover,#cf-all:hover{text-decoration:underline}
+
+/* —— 回执 / 结果 —— */
+.res{margin-top:12px}
+.res:not(:empty){background:#f5f7fc;border:1px solid rgba(20,28,45,.07);border-radius:16px;padding:4px 14px}
+#aw-batch-res:not(:empty){padding:10px 12px;line-height:1.8}
+.ritem{gap:10px;padding:10px 0;border-bottom:1px dashed rgba(20,28,45,.10);font-size:13px;line-height:1.6}
+.ritem:last-child{border-bottom:0}
+.ritem .ic{width:18px;font-size:13px;line-height:1.5;text-align:center}
+.ritem .tx{color:var(--t2);line-height:1.7}
+.ritem .tx b{color:var(--t1);font-weight:600}
+.ritem .ad{color:var(--t3);font-size:11.5px}
+.res [style*="#7fb3ff"],.toast [style*="#7fb3ff"]{color:#4a5a70 !important}
+
+/* —— 最近操作：深色区块（保留原日志 DOM / 文本 / 顺序） —— */
+.main > .card{
+  background:linear-gradient(160deg,#273035 0%,#1b2226 100%);
+  border-color:rgba(255,255,255,.07);
+  box-shadow:0 22px 48px rgba(16,24,36,.22);
+  color:#eef2f7;
+}
+.main > .card h2{color:#fff}
+.main > .card h2 small{background:transparent;border:0;padding:0}
+#log-all-wrap{color:#c9d3de !important;font-weight:500 !important}
+#log-all{accent-color:var(--lime) !important}
+.logbox{color:#b7c2ce;font-size:12.5px;line-height:1.9;max-height:250px;font-variant-numeric:tabular-nums;scrollbar-color:rgba(255,255,255,.22) transparent}
+.logbox i{color:#dbe3eb}
+.logbox .lrow+.lrow{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.logbox .lpl{color:#b7c2ce;font-size:11.5px;line-height:1.8}
+.logbox .lpl b{color:var(--lime);font-weight:600;font-size:11px;margin-left:3px}
+.logbox [style*="var(--green)"]{color:#8fe3a6 !important}
+.logbox [style*="var(--orange)"]{color:#ffc07a !important}
+.logbox [style*="var(--red)"]{color:#ff9d9d !important}
+.logbox [style*="var(--t3)"]{color:#9aa8b8 !important}
+
+/* —— 确认抽屉：深色，按钮仍一取消一确认 —— */
+.mask{background:rgba(10,16,24,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{
+  background:linear-gradient(165deg,#283136 0%,#1b2226 100%);border-top:1px solid rgba(255,255,255,.10);
+  border-radius:28px 28px 0 0;padding:22px 18px calc(20px + var(--safe-b));color:#eef2f7;
+  box-shadow:0 -24px 60px rgba(8,14,22,.36);
+}
+.sheet h3{font-size:18px;font-weight:700;color:#fff;margin:0 0 6px}
+.sheet .sub{font-size:12.5px;color:#b9c4d0;line-height:1.75;margin-bottom:14px}
+.sheet .body{background:#2c353a;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 14px;font-size:13px;color:#e4eaf1;line-height:1.8}
+.sheet .body div{border-bottom:1px dashed rgba(255,255,255,.10);padding:6px 0}
+.sheet .body b{color:#fff}
+.sheet .row{gap:10px;margin-top:16px}
+.sheet .row .btn{flex:1;min-height:46px;font-size:14px}
+.sheet .row .btn.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24);color:#f1f4f8;box-shadow:none}
+.sheet .row .btn.ghost:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff}
+.sheet [style*="var(--orange)"]{color:#ffc07a !important}
+.sheet [style*="var(--red)"]{color:#ff9d9d !important}
+.sheet [style*="var(--green)"]{color:#8fe3a6 !important}
+.sheet [style*="var(--t3)"]{color:#9aa8b8 !important}
+.sheet [style*="#7fb3ff"]{color:#c3d4ea !important}
+
+/* —— 轻提示：深色胶囊 —— */
+.toast{
+  background:var(--ink);border:1px solid rgba(255,255,255,.12);color:#f4f7fb;
+  font-size:13px;font-weight:500;line-height:1.6;padding:12px 18px;border-radius:16px;
+  box-shadow:0 14px 36px rgba(8,14,22,.32);max-width:min(88vw,520px);
+}
+.toast [style*="var(--red)"]{color:#ff9d9d !important}
+.toast [style*="var(--orange)"]{color:#ffc07a !important}
+.toast [style*="var(--green)"]{color:#8fe3a6 !important}
+.toast [style*="var(--t3)"]{color:#9aa8b8 !important}
+
+/* —— 页脚备案（现有 DOM 中它挂在 body 末尾，不在 .main 内） —— */
+.beian{
+  max-width:var(--ui-wrap);margin:18px auto 4px !important;padding:14px 24px 0 !important;
+  justify-content:center;align-items:center;gap:8px 14px !important;
+  border-top:1px solid rgba(20,28,45,.10) !important;
+  color:var(--t3) !important;font-size:12px !important;line-height:1.7;
+}
+.beian a{color:var(--t3) !important}
+.beian a:hover{color:var(--t1) !important}
+
+/* ================= 移动端 ================= */
+@media (max-width:900px){
+  body{background-attachment:scroll;padding-bottom:calc(28px + var(--safe-b))}
+  .sidebar{
+    width:auto !important;align-self:stretch;margin:12px 12px 0;top:auto;height:auto;
+    border-radius:22px;padding:10px 12px 8px;box-shadow:0 12px 28px rgba(24,38,64,.16) !important;
+  }
+  .sidebar .brand{height:36px;padding:2px 2px 0;font-size:13.5px;gap:8px}
+  .sidebar .brand .logo{width:26px;height:26px}
+  .sidebar .nav-row{margin-top:6px;gap:2px}
+  .sidebar .nav-item{height:34px;padding:0 8px;font-size:12px;gap:4px;border-radius:999px}
+  .sidebar .nav-item .ico{width:auto;height:22px}
+  .sidebar .nav-item .ico svg{width:16px;height:16px}
+  .top .wrap{padding:0 14px}
+  .top .row{height:auto;min-height:56px;gap:8px}
+  .top h1{font-size:17px;gap:8px;flex:0 0 auto;min-width:max-content}
+  .top h1::before{width:5px;height:18px}
+  .accbar select{font-size:16px;padding:8px 32px 8px 14px;background-position:right 12px center}
+  .accbar label{font-size:11.5px}
+  .wrap{max-width:100%;padding:0 14px 36px}
+  .main > #p-adjust,.main > #p-tocf,.main > .card{width:calc(100% - 28px);max-width:100%}
+  .tabs{margin:12px 0 14px;padding:5px;gap:4px}
+  .tab{min-height:40px;padding:8px 6px;font-size:13.5px}
+  #subnav{padding:10px 10px 8px;border-radius:18px;gap:8px}
+  .subrow{min-width:200px;gap:8px}
+  .sublab{min-width:52px;font-size:11.5px}
+  .card{padding:16px;border-radius:20px;margin-bottom:12px}
+  .card h2{font-size:15px;margin-bottom:12px}
+  #p-create{padding:16px;border-radius:20px;margin-bottom:12px}
+  #p-create > .card{padding:14px;border-radius:16px}
+  #p-create > .card h2{font-size:14.5px}
+  input[type=text],input[type=number],textarea,select{font-size:16px}
+  textarea{font-size:15px;line-height:1.7}
+  .row2{gap:10px}
+  .row3{grid-template-columns:minmax(0,1fr);gap:8px}
+  .row3 .btn{width:100%}
+  .row3 select,.row3 input{font-size:16px;padding:11px 12px}
+  .row3 select{padding-right:28px}
+  input[type=text],input[type=number],select{padding-top:11px;padding-bottom:11px}
+  .aw{padding:12px 12px;gap:8px}
+  .aw .nm{font-size:13px}
+  .aw .sid{padding:2px 5px}
+  .plrow{padding:11px 10px;gap:8px}
+  .plrow .pl-num{max-width:34%}
+  .sheet{border-radius:24px 24px 0 0;padding:20px 14px calc(18px + var(--safe-b))}
+  .beian{padding-left:14px !important;padding-right:14px !important}
+  .toast{bottom:calc(20px + var(--safe-b))}
+}
+@media (max-width:380px){
+  .card{padding:14px}
+  #p-create{padding:14px}
+  .aw{padding:11px 10px}
+  .aw .nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+  .plrow .pl-num{max-width:30%}
+}
+/* 小屏（含 390/360 手机）：导航整行换行，5 项与当前页高亮都留在首屏，不再横向藏住 */
+@media (max-width:460px){
+  .sidebar .nav-row{flex-wrap:wrap;overflow-x:visible;row-gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/"><img class="logo" src="/logo.png" alt="油墩子"><span class="lbl">油墩子千川投放助手</span></a>
+  <button class="side-pin" id="side-pin" title="固定展开"><span class="ico" id="pin-ico"></span><span class="lbl">固定展开</span></button>
+  <div class="nav-row">
+  <a class="nav-item" href="/" data-nav="home"><span class="ico" data-i="overview"></span><span class="lbl">整体看板</span></a>
+  <a class="nav-item" href="/?page=product" data-nav="product"><span class="ico" data-i="product"></span><span class="lbl">推商品</span></a>
+  <a class="nav-item" href="/?page=live" data-nav="live"><span class="ico" data-i="live"></span><span class="lbl">直播</span></a>
+  <div class="nav-item on"><span class="ico" data-i="ops"></span><span class="lbl">批量操作</span></div>
+  <a class="nav-item" href="/admin" data-nav="admin"><span class="ico" data-i="admin"></span><span class="lbl">账号设置</span></a>
+  </div>
+  <div class="side-foot"><span class="lbl">v3.7.3</span></div>
+</aside>
+<main class="main">
+<div class="top">
+  <div class="wrap">
+    <div class="row">
+      <h1>批量操作</h1>
+      <div class="accbar">
+        <label for="acc-sel">当前账户</label>
+        <select id="acc-sel"></select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- v3.5.1 三层结构：授权 / 推商品·推直播 → 乘方·全域 → 建计划·改计划(·转乘方) -->
+  <div class="tabs" id="tabs">
+    <div class="tab on" data-k="auth">授权达人</div>
+    <div class="tab" data-k="product">推商品</div>
+    <div class="tab" data-k="live">推直播</div>
+  </div>
+
+  <div id="subnav" style="display:none">
+    <div class="subrow">
+      <span class="sublab">投放方式</span>
+      <div class="seg" id="seg-scene">
+        <button type="button" data-s="cf">乘方</button>
+        <button type="button" data-s="uni" class="on">全域</button>
+      </div>
+    </div>
+    <div class="subrow">
+      <span class="sublab">操作</span>
+      <div class="seg" id="seg-act">
+        <button type="button" data-a="create" class="on">建计划</button>
+        <button type="button" data-a="adjust">改计划</button>
+        <button type="button" data-a="tocf" id="seg-tocf">转乘方</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 授权 -->
+  <div id="p-auth">
+    <div class="card">
+      <h2>粘贴达人信息 <small>每行一条 / 也可整列粘贴</small></h2>
+      <textarea id="auth-in" placeholder="① 一行一个达人（推荐）
+昵称	抖音号	合作码
+昵称	抖音号	合作码
+
+② 只粘两列：抖音号	合作码
+
+③ 从表格整列复制也认：先 N 行昵称、再 N 行抖音号、再 N 行合作码
+（自动按 3 列切开；只有两列时按 2 列切）
+
+分隔符：Tab、空格、逗号、顿号、分号都行"></textarea>
+      <div class="hint">昵称不填也行——抖音号 + 合作码对上就能提交，昵称之后自动识别。提交后达人在抖音端确认才会生效，列表里显示「待确认」属正常。</div>
+      <button class="btn primary block" id="auth-go">解析并提交授权</button>
+      <div class="res" id="auth-res"></div>
+    </div>
+  </div>
+
+  <!-- 建计划 -->
+  <div id="p-create" style="display:none">
+      <h2>计划参数 <small>所有达人行共用</small></h2>
+      <!-- 投放方式/投放目标由顶部外层 tab 决定，这里只显示当前选择 -->
+      <div class="seg" id="c-scene" style="display:none">
+        <button type="button" data-v="uni" class="on">全域推广</button>
+        <button type="button" data-v="cf">乘方</button>
+      </div>
+      <div class="hint" id="c-scene-hint"></div>
+      <div class="hint" id="c-live-warn" style="display:none;color:var(--orange)"></div>
+      <div id="c-goal-box" style="display:none">
+        <div class="seg" id="c-goal">
+          <button type="button" data-v="goods" class="on">商品</button>
+          <button type="button" data-v="live">直播</button>
+        </div>
+        <div class="hint" id="c-goal-hint"></div>
+      </div>
+      <label class="f" id="c-pid-lab">商品 ID</label>
+      <input type="text" id="c-pid" inputmode="numeric" placeholder="如 LONG_ID">
+      <div class="row2">
+        <div>
+          <label class="f">ROI 目标</label>
+          <input type="text" id="c-roi" inputmode="decimal" value="1.9">
+        </div>
+        <div>
+          <label class="f">日预算（元）</label>
+          <input type="text" id="c-budget" inputmode="numeric" value="2000">
+        </div>
+      </div>
+      <label class="f">计划名后缀 <small style="color:var(--t3)">在「账号设置 → 编辑账户」里可配默认值；这里可临时改</small></label>
+      <div class="seg" id="c-suf-on">
+        <button type="button" data-v="1" class="on">加后缀</button>
+        <button type="button" data-v="0">不加后缀</button>
+      </div>
+      <div id="c-suf-box">
+        <div class="chips" id="c-suf-chips"></div>
+        <input type="text" id="c-suf-in" placeholder="留空就不加后缀">
+      </div>
+      <div class="hint" id="c-name-hint">计划名：日期_达人昵称</div>
+    </div>
+
+    <div class="card">
+      <h2>选择达人 <small id="aw-count">—</small></h2>
+      <input type="text" id="aw-q" placeholder="搜昵称或抖音号（可一次粘多个，空格/逗号/换行分隔）">
+      <details class="awbatch" style="margin-top:10px">
+        <summary style="cursor:pointer;font-size:12px;color:var(--blue)">粘贴抖音号批量选（每行一个，可混空格/逗号）</summary>
+        <textarea id="aw-batch-in" placeholder="抖音号1
+抖音号2
+…" style="margin-top:8px;min-height:80px"></textarea>
+        <button class="btn" id="aw-batch-go" style="margin-top:8px">批量匹配勾选</button>
+        <div class="res" id="aw-batch-res"></div>
+      </details>
+      <div class="awemes" id="aw-list"><div class="empty">加载中…</div></div>
+      <div class="selbar"><span>已选 <b id="aw-sel">0</b> 个</span>
+        <span id="aw-clear" style="color:var(--blue)">清空</span></div>
+      <button class="btn primary block" id="c-go">确认要建的达人，批量建计划</button>
+      <div class="res" id="c-res"></div>
+    </div>
+  </div>
+
+  <!-- 调计划 -->
+  <div id="p-adjust" style="display:none">
+    <div class="card">
+      <h2>选择计划 <small id="pl-count">—</small></h2>
+      <input type="text" id="pl-q" placeholder="搜索计划名">
+      <div class="plist" id="pl-list"><div class="empty">加载中…</div></div>
+      <div class="selbar">
+        <span>已选 <b id="pl-sel">0</b> 条</span>
+        <span id="pl-all" style="color:var(--blue)">全选当前筛选</span>
+      </div>
+      <label class="f">新日预算（元）</label>
+      <input type="text" id="pl-budget" inputmode="numeric" placeholder="如 2000">
+      <div class="acts">
+        <button class="btn" id="pl-pause">暂停</button>
+        <button class="btn" id="pl-enable">开启</button>
+        <button class="btn primary" id="pl-budget-go">改预算</button>
+      </div>
+
+      <label class="f">改 ROI 出价</label>
+      <div class="row3">
+        <select id="roi-mode">
+          <option value="abs">绝对值</option>
+          <option value="pct">涨跌幅 %</option>
+          <option value="delta">加减值</option>
+        </select>
+        <input type="text" id="pl-roi" inputmode="decimal" placeholder="1.9 / 10 / -0.2">
+        <button class="btn primary" id="pl-roi-go">改 ROI</button>
+      </div>
+      <div class="hint">涨跌幅按计划<b style="color:var(--t2)">当前实时 ROI</b>计算（不用快照值）；
+        一次最多 10 条，平台限制。</div>
+      <div class="res" id="pl-res"></div>
+    </div>
+  </div>
+
+  <!-- 转乘方 -->
+  <div id="p-tocf" style="display:none">
+    <div class="card">
+      <h2>全域计划转乘方 <small>体检 → 预览 → 确认</small></h2>
+      <div class="hint" style="color:var(--orange);margin-bottom:10px">
+        <b>升级不可逆</b>：转成乘方后无法退回全域，且会终止该计划的小店随心推订单。<br>
+        乘方的综合 ROI 分母含预估达人佣金，和原来的 ROI 不是一回事，别直接照抄。
+      </div>
+      <label class="f">选择计划 <small style="color:var(--t3)">只列全域商品计划；已停用的不能升级</small></label>
+      <div class="plist" id="cf-list"><div class="empty">加载中…</div></div>
+      <div class="selbar">
+        <span>已选 <b id="cf-sel">0</b> 条</span>
+        <span id="cf-all" style="color:var(--blue)">全选可升级的</span>
+      </div>
+      <details style="margin:10px 0 4px">
+        <summary style="cursor:pointer;font-size:12px;color:var(--t3)">或者手填计划编号（会与勾选合并）</summary>
+        <input type="text" id="cf-ids" placeholder="如 300001 300002（空格或逗号分隔）" style="margin-top:8px">
+      </details>
+      <label class="f">目标综合 ROI <small style="color:var(--t3)">留空则沿用各计划现有 ROI 目标</small></label>
+      <input type="text" id="cf-roi" inputmode="decimal" placeholder="如 1.5">
+      <div class="acts">
+        <button class="btn primary" id="cf-check">体检</button>
+      </div>
+      <div class="hint">体检是只读的，会告诉你哪些能转、哪些被跳过以及原因。确认无误再执行。</div>
+      <div class="res" id="cf-check-res"></div>
+      <div class="acts" id="cf-exec-wrap" style="display:none">
+        <button class="btn primary" id="cf-exec">确认升级为乘方</button>
+      </div>
+      <div class="res" id="cf-res"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span id="log-title">最近操作</span>
+      <small><label id="log-all-wrap" style="display:none;color:var(--t3);font-weight:400">
+        <input type="checkbox" id="log-all" style="width:14px;height:14px;accent-color:var(--blue);vertical-align:-2px;margin-right:4px">全部账户</label>
+      </small></h2>
+    <div class="logbox" id="logbox">—</div>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet">
+    <h3 id="m-title">确认执行</h3>
+    <div class="sub" id="m-sub"></div>
+    <div class="body" id="m-body"></div>
+    <div class="row">
+      <button class="btn ghost" id="m-cancel">取消</button>
+      <button class="btn primary" id="m-ok">确认执行</button>
+    </div>
+  </div>
+</div>
+  <div class="beian" style="margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--t4);display:flex;gap:10px;flex-wrap:wrap">
+    <span>© 2026 油墩子千川投放助手</span>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => (v==null||v==='') ? '—' : Number(v).toLocaleString('zh-CN');
+
+const S = {
+  adv: 0, short: '', tab: 'auth', canWrite: false, perms: null, primary: false,
+  awemes: [], plans: [], selAw: new Set(), selPl: new Set(), log: [], liveAt: '',
+  authRes: [], createRes: [], adjustRes: [],
+  sufOn: 1, suffixes: [],
+  // v3.5.1 三层导航：kind（授权/推商品/推直播）→ scene（乘方/全域）→ act（建/改/转乘方）
+  accSuffix: '',        // 当前账户在「账号设置」里配的默认后缀
+  kind: 'auth',         // auth | product | live
+  scene: 'uni',         // uni=全域 / cf=乘方
+  goal: 'goods'         // goods=商品 / live=直播（由 kind 推导）
+};
+
+/* html=true 时按 HTML 渲染（批量授权结果里要标红「失败 N 个」） */
+function toast(msg, ms, html){
+  const t = $('#toast');
+  if(html) t.innerHTML = msg; else t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t.__h);
+  t.__h = setTimeout(()=>t.classList.remove('on'), ms || 2400);
+}
+
+/* 与后端 ops.clean_plan_name 对齐：去掉 emoji 和千川拒收的符号
+   千川建计划会报「存在特殊字符（如emoji表情）」，所以在预览阶段就显示真实计划名 */
+function cleanName(s){
+  return String(s || '')
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
+    .replace(/[|/\\*?"<>:\r\n\t]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function confirmCard(title, sub, lines, onOk){
+  $('#m-title').textContent = title;
+  $('#m-sub').textContent = sub || '';
+  $('#m-body').innerHTML = lines.map(x=>`<div>${x}</div>`).join('') || '<div>—</div>';
+  $('#mask').classList.add('on');
+  $('#m-ok').onclick = () => { $('#mask').classList.remove('on'); onOk(); };
+}
+$('#m-cancel').onclick = () => $('#mask').classList.remove('on');
+$('#mask').onclick = e => { if(e.target === $('#mask')) $('#mask').classList.remove('on'); };
+
+function today(){
+  return new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Shanghai'});
+}
+
+/* ---------- 一键全域转乘方（三段式：体检 → 预览 → 二次确认）---------- */
+let CF_PLAN = {items:[], can:[]};      // 体检结果，确认时要用
+let CF_LIST = [];                       // 可升级计划列表
+let CF_SEL = new Set();                 // 勾选的 ad_id
+
+async function loadCfList(){
+  const box = $('#cf-list');
+  if(!box) return;
+  box.innerHTML = '<div class="empty">加载中…</div>';
+  try{
+    const r = await fetch('/api/ops/to_cf_list', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv})
+    });
+    const j = await r.json();
+    if(!j.ok){ box.innerHTML = '<div class="empty">' + esc(j.error||'加载失败') + '</div>'; return; }
+    CF_LIST = j.list || [];
+    CF_SEL = new Set();
+    renderCfList();
+  }catch(e){
+    box.innerHTML = '<div class="empty">加载失败</div>';
+  }
+}
+
+function renderCfList(){
+  const box = $('#cf-list');
+  if(!box) return;
+  if(!CF_LIST.length){
+    box.innerHTML = '<div class="empty">该账户没有全域商品计划</div>';
+    $('#cf-sel').textContent = '0';
+    return;
+  }
+  box.innerHTML = CF_LIST.map((p,i)=>{
+    const dis = !p.can;
+    const on = CF_SEL.has(p.ad_id);
+    return `<div class="plrow" style="${dis?'opacity:.45':''}">
+      <input type="checkbox" data-cf="${esc(p.ad_id)}" ${on?'checked':''} ${dis?'disabled':''}
+             style="width:15px;height:15px;accent-color:var(--blue);margin-right:10px;flex:none">
+      <div class="pl-main">
+        <span class="pl-name">${esc(p.name)}</span>
+        <div class="pl-attr">
+          <span class="tag ${dis?'off':'on'}">${dis ? esc(p.why||'不可升级') : '可升级'}</span>
+          <span class="muted">ROI ${p.roi2_goal||'—'} · 预算 ${money(p.budget)}</span>
+        </div>
+      </div>
+      <div class="pl-num"><div class="pl-meta muted">${esc(p.ad_id)}</div></div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-cf]').forEach(c=>{
+    c.onchange = ()=>{
+      const id = c.dataset.cf;
+      if(c.checked) CF_SEL.add(id); else CF_SEL.delete(id);
+      $('#cf-sel').textContent = CF_SEL.size;
+    };
+  });
+  $('#cf-sel').textContent = CF_SEL.size;
+}
+
+$('#cf-all').onclick = ()=>{
+  const canIds = CF_LIST.filter(p=>p.can).map(p=>p.ad_id);
+  const allOn = canIds.every(id=>CF_SEL.has(id));
+  CF_SEL = new Set(allOn ? [] : canIds);
+  renderCfList();
+};
+
+async function cfCheck(){
+  // v3.5.6：勾选的计划优先（原来只认手填编号，勾了等于白勾）；
+  // 手填栏当补充，两边合并去重。
+  const typed = ($('#cf-ids').value || '').trim().split(/[\s,，]+/).filter(Boolean);
+  const picked = [...CF_SEL];
+  const ids = [...new Set([...picked, ...typed])];
+  const roi = parseFloat($('#cf-roi').value);
+  if(!ids.length){
+    toast(CF_LIST.length ? '先勾选计划（或手填编号）' : '先填计划编号');
+    return;
+  }
+  $('#cf-check').disabled = true; $('#cf-check').textContent = '体检中…';
+  $('#cf-check-res').innerHTML = ''; $('#cf-exec-wrap').style.display = 'none';
+  CF_PLAN = {items:[], can:[]};
+  try{
+    const r = await fetch('/api/ops/to_cf_check', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, ad_ids:ids, roi_goal:(roi>0?roi:null)})
+    });
+    const j = await r.json();
+    if(!j.ok){ toast(j.error || '体检失败'); return; }
+    CF_PLAN = {items:j.items||[], can:(j.items||[]).filter(x=>x.can)};
+    const can = CF_PLAN.can, skip = (j.items||[]).filter(x=>!x.can);
+    let h = `<div class="ritem"><span class="ic">${can.length?'✅':'⚠️'}</span>
+      <span class="tx"><b>可升级 ${can.length} 条，跳过 ${skip.length} 条</b>`;
+    if(can.length){
+      h += '<br><span class="ad">' + can.map(x=>
+        `${esc(x.name||x.ad_id)} · 当前 ROI ${x.roi2_goal} → 目标 ${x.roi2_goal}`).join('<br>') + '</span>';
+    }
+    if(skip.length){
+      h += '<br><span class="ad" style="color:var(--orange)">' +
+        skip.map(x=>`${esc(x.name||x.ad_id)}：${esc(x.skip_reason||'不可升级')}`).join('<br>') + '</span>';
+    }
+    h += '</span></div>';
+    $('#cf-check-res').innerHTML = h;
+    if(can.length) $('#cf-exec-wrap').style.display = '';
+  }catch(e){ toast('网络错误'); }
+  finally{ $('#cf-check').disabled = false; $('#cf-check').textContent = '体检'; }
+}
+
+$('#cf-check').onclick = cfCheck;
+
+$('#cf-exec').onclick = () => {
+  const can = CF_PLAN.can || [];
+  if(!can.length){ toast('没有可升级的计划'); return; }
+  const lines = can.map(x=>
+    `<b>${esc(x.name||x.ad_id)}</b> · ad_id ${esc(x.ad_id)} · 目标综合 ROI ${x.roi2_goal}`);
+  confirmCard('确认升级为乘方',
+    `将把 ${can.length} 条全域计划升级为乘方。<b style="color:var(--orange)">此操作不可逆</b>，无法退回全域，且会终止这些计划的小店随心推订单。乘方的综合 ROI 分母含预估达人佣金，ROI 口径与原来不同。`,
+    lines, () => cfExec(can));
+};
+
+async function cfExec(can){
+  $('#cf-exec').disabled = true; $('#cf-exec').textContent = '升级中…';
+  try{
+    const r = await fetch('/api/ops/to_cf', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, ad_id_list:can.map(x=>({ad_id:x.ad_id, roi2_goal:x.roi2_goal}))})
+    });
+    const j = await r.json();
+    if(!j.ok){ toast(j.error || '升级失败'); return; }
+    const rs = j.results || [];
+    $('#cf-res').innerHTML = rs.map(x=>
+      `<div class="ritem"><span class="ic">${x.flag?'✅':'❌'}</span>
+       <span class="tx"><b>${esc(x.ad_id)}</b>
+       <br><span class="ad">${x.flag ? '已升级为乘方' : ('失败：' + esc(x.msg||'') + (x.code?('（code '+x.code+'）'):''))}</span>
+       </span></div>`).join('');
+    const okN = rs.filter(x=>x.flag).length;
+    toast(`升级成功 ${okN} / ${rs.length}`);
+    $('#cf-exec-wrap').style.display = 'none';
+    $('#cf-check-res').innerHTML = '';
+  }catch(e){ toast('网络错误'); }
+  finally{ $('#cf-exec').disabled = false; $('#cf-exec').textContent = '确认升级为乘方'; }
+}
+
+/* ---------- 账户 ---------- */
+async function loadAccounts(){
+  const r = await fetch('/api/board').catch(()=>null);
+  if(!r || !r.ok){ toast('加载账户失败'); return; }
+  const j = await r.json();
+  const list = j.accounts || [];
+  if(!list.length){ toast('没有可见账户'); return; }
+  const sel = $('#acc-sel');
+  sel.innerHTML = list.map(a =>
+    `<option value="${a.adv}">${esc(a.short)}　${a.adv}</option>`).join('');
+  sel.onchange = () => {
+    const a = list.find(x => String(x.adv) === sel.value) || list[0];
+    S.adv = +a.adv;
+    S.short = a.short || a.alias || '';
+    S.selAw.clear(); S.selPl.clear();
+    // 切账户要清掉转乘方页的勾选和体检结果，否则会拿上个账户的计划去体检
+    CF_LIST = []; CF_SEL = new Set(); CF_PLAN = {items:[], can:[]};
+    loadState();
+    if(S.tab === 'tocf') loadCfList();
+  };
+  const qs = new URLSearchParams(location.search).get('adv');
+  const pick = list.find(a => String(a.adv) === qs) || list[0];
+  sel.value = String(pick.adv);
+  sel.onchange();
+}
+
+/* ---------- 状态 ---------- */
+async function loadState(){
+  if(!S.adv) return;
+  $('#aw-list').innerHTML = '<div class="empty">加载中…</div>';
+  $('#pl-list').innerHTML = '<div class="empty">加载中…</div>';
+  const r = await fetch('/api/ops/state?adv=' + S.adv);
+  const j = await r.json().catch(()=>({error:'解析失败'}));
+  if(j.error){ toast(j.error); return; }
+  S.canWrite = !!j.can_write;
+  S.perms = j.perms || { auth: S.canWrite, create: S.canWrite, adjust: S.canWrite };
+  S.awemes = j.awemes || [];
+  S.plans = j.plans || [];
+  S.primary = !!j.primary;
+  S.liveAt = j.live_at || '';
+  fillSuffixes(j.suffixes);
+  // v3.5.1：优先用账户自带的默认后缀（账号设置里配的），没有才回落到本地记忆
+  S.accSuffix = j.suffix || '';
+  restoreSuffix(S.adv);
+  if(j.aweme_err) toast('达人列表取数失败：' + j.aweme_err);
+  renderAwemes(); renderPlans(); renderLog(j.log || []);
+  markPerms();
+  if($('#log-all').checked) loadAllLogs();
+}
+
+/* 主账号：跨账户看全部操作记录 */
+async function loadAllLogs(){
+  try{
+    const u = $('#log-all').checked ? '/api/ops/log' : ('/api/ops/log?adv=' + S.adv);
+    const r = await fetch(u);
+    const j = await r.json();
+    renderLog(j.log || (j.error ? [] : []));
+  }catch(e){ toast('记录加载失败'); }
+}
+$('#log-all').onchange = loadAllLogs;
+
+/* 按权限禁用按钮 + 标灰无权限的 Tab */
+function markPerms(){
+  const p = S.perms || {};
+  $('#auth-go').disabled = !p.auth;
+  $('#c-go').disabled = !p.create;
+  ['#pl-pause','#pl-enable','#pl-budget-go','#pl-roi-go'].forEach(s=>{ $(s).disabled = !p.adjust; });
+  [...document.querySelectorAll('.tab')].forEach(x=>{
+    // 转乘方归「调计划」权限
+    const pk = x.dataset.t === 'tocf' ? 'adjust' : x.dataset.t;
+    const ok = !!p[pk];
+    x.classList.toggle('dis', !ok);
+    x.title = ok ? '' : '当前账号没有这项权限';
+  });
+  // 当前 tab 是否还有权限（转乘方看 adjust）
+  // 当前所在面板是否还有权限（转乘方/改计划看 adjust，建计划看 create，授权看 auth）
+  const curKey = (S.tab === 'tocf' || S.tab === 'adjust') ? 'adjust'
+               : (S.tab === 'create' ? 'create' : 'auth');
+  const cur = (S.perms || {})[curKey];
+  if(!cur){
+    if(p.auth) setNav('auth','uni','create');
+    else if(p.create) setNav('product','uni','create');
+    else if(p.adjust) setNav('product','uni','adjust');
+    else toast('当前账号没有批量操作权限，只能查看');
+  }
+}
+
+/* ---------- 授权 ---------- */
+/* v3.5.6 解析加「自动拆列」：
+   常见三种粘法都要能吃进去
+   ① 一行一个达人：  昵称 抖音号 合作码（空格/Tab/逗号分隔）
+   ② 只粘两列：      抖音号 合作码
+   ③ 从表格整列复制：先 N 行昵称、再 N 行抖音号、再 N 行合作码（每行只有一个词）
+   ③ 原来完全解析不出来（每行只有一个词 → 被 filter 掉，提示「没解析出有效行」）。
+   现在先看「是不是每行都只有一个词、总行数是 3 或 2 的整数倍」，是就按列切。
+*/
+function authTokens(line){
+  // 只按「分隔符」切，不按单个空格切 —— 昵称里有空格（"小 杨 拾 好 物"）时
+  // 按空格切会把昵称拆碎。整行只有空格分隔的情况在解析时再兜底。
+  const s = String(line || '').replace(/\u3000/g, ' ').trim();
+  let t = s.split(/[\t,，;；|、]+/).map(x => x.trim()).filter(Boolean);
+  if(t.length >= 2) return t;
+  // 没命中任何标点：再按「2 个以上空格」或「单空格」退一步切（纯空格分隔的粘法）
+  t = s.split(/\s{2,}/).filter(Boolean);
+  if(t.length >= 2) return t;
+  return s.split(/\s+/).filter(Boolean);
+}
+
+function parseAuth(){
+  const raw = $('#auth-in').value.trim();
+  if(!raw) return [];
+  const lines = raw.split(/\n+/).map(s => s.replace(/\u3000/g, ' ').trim()).filter(Boolean);
+  const toks = lines.map(authTokens);
+
+  // ③ 整列粘贴：每行只有一个词，且总行数能被 2 或 3 整除 → 按列切开
+  const allSingle = toks.every(t => t.length === 1);
+  if(allSingle && lines.length >= 2){
+    const one = toks.map(t => t[0]);
+    if(lines.length % 3 === 0){
+      const n = lines.length / 3;
+      // 校验切出来的三组是否「像」三列：中间那组应多为数字/字母号，最后一组应多为纯数字
+      const mid = one.slice(n, 2 * n), last = one.slice(2 * n);
+      const likeId = mid.filter(x => /^[0-9A-Za-z_.\-]{3,}$/.test(x)).length;
+      const likeCode = last.filter(x => /^\d{5,}$/.test(x)).length;
+      if(likeId >= n * 0.6 && likeCode >= n * 0.6){
+        return one.slice(0, n).map((nm, i) => ({
+          name: nm, show_id: mid[i] || '', code: last[i] || ''
+        })).filter(x => x.show_id && x.code);
+      }
+    }
+    if(lines.length % 2 === 0){
+      const n = lines.length / 2;
+      const first = one.slice(0, n), second = one.slice(n);
+      const likeId = first.filter(x => /^[0-9A-Za-z_.\-]{3,}$/.test(x)).length;
+      const likeCode = second.filter(x => /^\d{5,}$/.test(x)).length;
+      if(likeId >= n * 0.6 && likeCode >= n * 0.6){
+        return first.map((id, i) => ({ name: '', show_id: id, code: second[i] || '' }))
+                    .filter(x => x.show_id && x.code);
+      }
+    }
+  }
+
+  // ①② 一行一个达人
+  return toks.map(p => {
+    if(p.length >= 3){
+      // 昵称 抖音号 合作码（昵称里允许有空格：取最后两个当抖音号/合作码）
+      return { name: p.slice(0, p.length - 2).join(' '),
+               show_id: p[p.length - 2] || '', code: p[p.length - 1] || '' };
+    }
+    if(p.length === 2) return { name: '', show_id: p[0], code: p[1] };
+    return { name: '', show_id: '', code: '' };
+  }).filter(x => x.show_id && x.code);
+}
+
+$('#auth-go').onclick = () => {
+  const items = parseAuth();
+  if(!items.length){ toast('没解析出有效行，检查格式'); return; }
+  // 抖音号可以是数字或字母自定义号（如 misa_sy），合作码必须纯数字
+  const bad = items.filter(x => !/^[0-9A-Za-z_.\-]{3,}$/.test(x.show_id) || !/^\d{5,}$/.test(x.code));
+  const lines = items.map(x =>
+    `<b>${esc(x.name||'（无昵称）')}</b> · 抖音号 ${esc(x.show_id)} · 合作码 ${esc(x.code)}` +
+    (bad.includes(x) ? ' <span style="color:var(--red)">格式可疑</span>' : ''));
+  confirmCard(`向「${S.short}」提交 ${items.length} 个达人授权`,
+    '一次提交会连做两步：① 抖音号授权（180 天）② 全域·商品投放授权申请。发出即完成，之后等达人在抖音端点同意。',
+    lines, () => doAuth(items, bad.length));
+};
+
+async function doAuth(items, nBad){
+  $('#auth-go').disabled = true; $('#auth-go').textContent = '提交中…';
+  $('#auth-res').innerHTML = '';
+  try{
+    const r = await fetch('/api/ops/auth', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, items})
+    });
+    const j = await r.json();
+    if(!j.ok){ toast(j.error || '提交失败'); return; }
+    S.authRes = j.result || [];
+    renderAuthRes();
+    // 以前只报「成功 N 个」，用户看到有失败也以为全成功了。现在三个数都报出来。
+    const nAll  = S.authRes.length;
+    const nDup  = S.authRes.filter(x => x.ok && x.dup).length;
+    const nNew  = S.authRes.filter(x => x.ok && !x.dup).length;
+    const nBad  = S.authRes.filter(x => !x.ok).length;
+    const uniN  = S.authRes.filter(x => x.uni_ok).length;
+    const uniBad= S.authRes.filter(x => x.ok && x.uni_ok === false).length;
+    const head  = nBad
+      ? `完成：① 新提交 ${nNew} · 已授权过 ${nDup} · <b style="color:var(--red)">失败 ${nBad}</b>`
+      : `完成：① 新提交 ${nNew}${nDup ? ' · 已授权过 ' + nDup : ''} · 全部成功`;
+    toast(head + ` · ② 全域申请 ${uniN}/${nAll}` + (uniBad ? `（${uniBad} 个未通过）` : ''),
+          nBad || uniBad ? 5000 : 2600, true);
+    loadState();
+  }catch(e){ toast('网络错误'); }
+  finally{
+    $('#auth-go').disabled = false; $('#auth-go').textContent = '解析并提交授权';
+  }
+}
+
+function renderAuthRes(){
+  if(!S.authRes.length){ $('#auth-res').innerHTML = ''; return; }
+  $('#auth-res').innerHTML = S.authRes.map(x => {
+    // 图标语义：✅ 本次新提交成功 / 🔁 此前已授权（跳过重复） / ❌ 失败
+    const ic = !x.ok ? '❌' : (x.dup ? '🔁' : '✅');
+    let l1 = '① 抖音号授权：' + esc(x.msg || (x.ok ? '已发出' : '失败'));
+    if(x.ok && x.end_date && !x.dup) l1 += ' · 至 ' + esc(x.end_date);
+    let l2 = '';
+    if(x.ok){
+      const g = (x.goal === 'LIVE_PROM_GOODS') ? '直播全域' : '商品全域';
+      const rep = x.uni_ok && /已申请过/.test(x.uni_msg || '');
+      l2 = '② ' + g + '授权：' + (x.uni_ok
+        ? (rep ? '已申请过（平台已记录）' : '已发出') + (x.aweme_id ? '（抖音号 id ' + esc(x.aweme_id) + '）' : '')
+        : '<span style="color:var(--red)">' + esc(x.uni_msg || '未发出') + '</span>');
+    }
+    return `<div class="ritem"><span class="ic">${ic}</span>
+      <span class="tx"><b>${esc(x.name)}</b> · ${esc(x.show_id)}
+      <br><span class="ad">${l1}</span>
+      ${l2 ? '<br><span class="ad">' + l2 + '</span>' : ''}</span></div>`;
+  }).join('');
+}
+
+/* ---------- 建计划 ---------- */
+/* 把用户粘贴的一坨文本拆成若干个抖音号 / 昵称关键词。
+   用户习惯直接把一堆号（甚至带 @、全角空格、换行）丢进搜索框，之前整串当一个
+   关键词做 includes，必然一个都匹配不到。这里统一拆词，搜索框和批量面板都复用。 */
+function awTokens(raw){
+  return String(raw || '')
+    .split(/[\s,，、;；|/]+/)
+    .map(x => x.trim().replace(/^@+/, '').replace(/^抖音号[:：]?/, '').trim())
+    .filter(x => x && x !== '抖音号');
+}
+/* 单个关键词是否命中一个达人（昵称 / 抖音号 / 数字 aweme_id 都能搜） */
+function awHit(a, t){
+  const q = t.toLowerCase();
+  return String(a.name || '').toLowerCase().includes(q)
+      || String(a.show_id || '').toLowerCase().includes(q)
+      || String(a.aweme_id || '').includes(q);
+}
+
+function renderAwemes(){
+  const toks = awTokens($('#aw-q').value);
+  // 多词 = OR：粘一堆号进来，命中任意一个就显示（原来整串当一个词，必空）
+  const list = toks.length
+    ? S.awemes.filter(a => toks.some(t => awHit(a, t)))
+    : S.awemes;
+  const okN = S.awemes.filter(a => a.uni_auth).length;
+  const missN = S.awemes.length - okN;
+  $('#aw-count').textContent = missN
+    ? `${okN} 个可建 · 另有 ${missN} 个缺全域授权`
+    : `${okN} 个可建计划`;
+  if(!list.length){
+    $('#aw-list').innerHTML = `<div class="empty">${S.awemes.length
+      ? `没有匹配的达人（搜了 ${toks.length} 个词）`
+      : '这个账户还没有已授权的抖音号'}</div>`;
+    return;
+  }
+  $('#aw-list').innerHTML = list.slice(0, 500).map(a => `
+    <label class="aw${a.uni_auth ? '' : ' off'}">
+      <input type="checkbox" data-aw="${esc(a.aweme_id)}" ${(a.uni_auth && S.selAw.has(a.aweme_id))?'checked':''} ${a.uni_auth?'':'disabled'}>
+      <span class="nm">${esc(a.name || a.show_id)}</span>
+      <span class="sid">${esc(a.show_id)}</span>
+      ${a.uni_auth ? '<span class="badge">可建</span>'
+                   : `<button type="button" class="fix" data-uni="${esc(a.aweme_id)}">补全域授权</button>`}
+    </label>`).join('');
+  [...document.querySelectorAll('#aw-list input')].forEach(el=>{
+    el.onchange = () => {
+      const id = el.dataset.aw;
+      el.checked ? S.selAw.add(id) : S.selAw.delete(id);
+      $('#aw-sel').textContent = S.selAw.size;
+    };
+  });
+  $('#aw-sel').textContent = S.selAw.size;
+}
+$('#aw-q').oninput = renderAwemes;
+$('#aw-clear').onclick = () => { S.selAw.clear(); renderAwemes(); };
+$('#aw-batch-go').onclick = () => {
+  const raw = $('#aw-batch-in').value.trim();
+  if(!raw){ toast('先粘贴抖音号'); return; }
+  const uniq = [...new Set(awTokens(raw))];
+  let ok = 0; const noauth = []; const miss = []; const fuzzy = [];
+  uniq.forEach(sid => {
+    // 先精确比抖音号，再比数字 aweme_id（用户可能贴的是主页链接里那段纯数字），
+    // 最后才退到昵称包含（同名/改名的情况）
+    let a = S.awemes.find(x => String(x.show_id) === sid)
+         || S.awemes.find(x => String(x.aweme_id) === sid);
+    if(!a){
+      const cands = S.awemes.filter(x => awHit(x, sid));
+      if(cands.length === 1){ a = cands[0]; fuzzy.push(sid); }
+      else if(cands.length > 1){
+        // 多个同名：全部勾掉，让用户自己取消不要的
+        cands.filter(x => x.uni_auth).forEach(x => { S.selAw.add(x.aweme_id); ok++; });
+        fuzzy.push(sid + '(命中' + cands.length + ')');
+        return;
+      }
+    }
+    if(a && a.uni_auth){ S.selAw.add(a.aweme_id); ok++; }
+    else if(a){ noauth.push(sid); }
+    else { miss.push(sid); }
+  });
+  renderAwemes();
+  const parts = [`匹配到 <b style="color:var(--green)">${ok}</b> 个已勾选`];
+  if(fuzzy.length) parts.push(`<span style="color:var(--t3)">${fuzzy.length} 个按昵称匹配</span>`);
+  if(noauth.length) parts.push(`<span style="color:var(--orange)">${noauth.length} 个缺全域授权：${noauth.slice(0,5).map(esc).join('、')}</span>`);
+  if(miss.length) parts.push(`<span style="color:var(--red)">${miss.length} 个未找到：${miss.slice(0,5).map(esc).join('、')}</span>`);
+  $('#aw-batch-res').innerHTML = parts.join(' · ');
+  if(ok) toast(`批量匹配到 ${ok} 个达人`);
+  else toast(miss.length ? '没匹配到任何达人，检查抖音号' : '匹配到了但都没有全域授权');
+};
+
+/* 补第二步「全域投放授权」：只做了抖音号授权的号，单号补授权 */
+$('#aw-list').addEventListener('click', async (e)=>{
+  const b = e.target.closest('[data-uni]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if(!S.perms || !S.perms.auth){ toast('当前账号没有「授权达人」权限'); return; }
+  const id = b.dataset.uni;
+  b.disabled = true; b.textContent = '提交中…';
+  try{
+    const r = await fetch('/api/ops/uni_auth', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, aweme_ids:[id]})
+    });
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || '提交失败');
+    const v = (j.result || {})[String(id)] || (j.result || {})[id];
+    const ok = Array.isArray(v) ? !!v[0] : !!(v && v.ok);
+    toast(ok ? '已提交全域投放授权，平台生效后刷新即可' :
+               ('平台未通过：' + ((Array.isArray(v) && v[1]) || '未知原因')));
+    if(ok) setTimeout(loadState, 1500);
+  }catch(err){
+    toast(err.message || '提交失败');
+  }finally{
+    b.disabled = false; b.textContent = '补全域授权';
+  }
+});
+
+function suffix(){
+  if(S.sufOn !== 1) return '';
+  let s = ($('#c-suf-in').value || '').trim();
+  if(!s) return '';
+  if(!/^[_\-.]/.test(s)) s = '_' + s;
+  return s;
+}
+function fillSuffixes(list){
+  S.suffixes = (list && list.length) ? list : [];   // v3.5.1：不再有内置默认后缀
+  const inp = $('#c-suf-in');
+  if(!inp.value.trim()) inp.value = S.suffixes[0];
+  const box = $('#c-suf-chips');
+  box.innerHTML = S.suffixes.map(s =>
+    `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  [...box.querySelectorAll('button')].forEach(b=>{
+    b.onclick = () => { inp.value = b.dataset.s; markChip(); refreshNameHint(); };
+  });
+  markChip();
+  refreshNameHint();
+}
+function markChip(){
+  const v = ($('#c-suf-in').value || '').trim();
+  [...document.querySelectorAll('#c-suf-chips button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.s === v));
+}
+function refreshNameHint(){
+  const s = suffix();
+  $('#c-name-hint').textContent = s
+    ? `计划名：日期_达人昵称${s}`
+    : '计划名：日期_达人昵称（不加后缀）';
+  $('#c-suf-box').style.display = S.sufOn === 1 ? '' : 'none';
+  [...document.querySelectorAll('#c-suf-on button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.v === String(S.sufOn)));
+}
+$('#c-suf-on').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  S.sufOn = Number(b.dataset.v);
+  refreshNameHint(); saveSuffix();
+};
+
+/* 投放方式：全域推广 vs 乘方。两者是**独立接口**，参数不同：
+   乘方只支持控成本（没有放量），抖音号在 aweme_uid 里。
+   选了乘方要提示清楚，避免以为只是"换个投放类型"。 */
+const SCENE_HINT = {
+  uni: '全域推广：常规投放，支持放量与智能优惠券。',
+  cf: '乘方：智能营销，只支持控成本（不能放量）；同商品同达人已有计划会报互斥。'
+};
+const SCENE_HINT_LIVE = {
+  uni: '全域·直播：按抖音号投直播间（抖音号必填），只支持控成本，不支持放量。',
+  cf: '乘方·直播：按抖音号投直播间，不支持放量；与全域直播同号互斥。'
+};
+const GOAL_HINT = {
+  goods: '乘方商品：按商品投短视频，需要商品 ID。',
+  live:  '乘方直播：按抖音号投直播间，不需要商品 ID，素材取该号下的视频。'
+};
+/* v3.7.4：全域直播建计划已接入（uni_aweme/ad/create/ + LIVE_PROM_GOODS）。
+   直播在**全域和乘方下都免商品 ID**，所以这里只看 goal，不再限定 cf。 */
+function isLiveGoal(){ return S.goal === 'live'; }
+
+function refreshScene(){
+  S.scene = S.scene === 'cf' ? 'cf' : 'uni';
+  [...document.querySelectorAll('#c-scene button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.v === S.scene));
+  const hh = (S.goal === 'live')
+    ? (SCENE_HINT_LIVE[S.scene] || '')
+    : (SCENE_HINT[S.scene] || '');
+  $('#c-scene-hint').textContent = hh;
+
+  // 投放目标由外层 tab 决定，内层选择器一直隐藏（v3.5.1）
+  const gbox = $('#c-goal-box');
+  if(gbox) gbox.style.display = 'none';
+  [...document.querySelectorAll('#c-goal button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.v === S.goal));
+  const gh = $('#c-goal-hint');
+  if(gh) gh.textContent = GOAL_HINT[S.goal] || '';
+
+  // 直播不需要商品 ID（全域 / 乘方都一样）
+  const live = isLiveGoal();
+  const plab = $('#c-pid-lab');
+  if(plab) plab.style.display = live ? 'none' : '';
+  const pin = $('#c-pid');
+  if(pin) pin.style.display = live ? 'none' : '';
+
+  // v3.7.4：全域直播建计划已接入，这里不再是「暂未接入」的告警，
+  // 改成如实说明两种直播接口的硬约束（抖音号必填、不支持放量）。
+  const warn = $('#c-live-warn');
+  if(warn){
+    if(live && S.scene === 'uni'){
+      warn.style.display = '';
+      warn.textContent = '全域·直播：抖音号必填（按号投直播间），只支持控成本、不支持放量；'
+        + '与乘方直播同号互斥，已存在同号直播计划会报错。';
+    }else if(live && S.scene === 'cf'){
+      warn.style.display = '';
+      warn.textContent = '乘方·直播：按抖音号投直播间，不支持放量；与全域直播同号互斥。';
+    }else{
+      warn.style.display = 'none';
+    }
+  }
+  const go = $('#c-go');
+  // v3.7.4：全域直播已可建，不再按场景禁用；但要守住「建计划」权限
+  // （markPerms() 也会设这个，这里跟着走，别把权限判断覆盖掉）
+  if(go) go.disabled = !((S.perms || {}).create);
+
+  const btn = $('#c-go');
+  if(btn){
+    const w = live ? (S.scene === 'cf' ? '乘方直播计划' : '全域直播计划')
+      : (S.scene === 'cf' ? '乘方计划' : '计划');
+    btn.textContent = `确认要建的达人，批量建${w}`;
+  }
+}
+$('#c-goal').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  S.goal = (b.dataset.v === 'live') ? 'live' : 'goods';
+  refreshScene();
+};
+$('#c-scene').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  S.scene = b.dataset.v;
+  refreshScene();
+};
+$('#c-suf-in').oninput = () => { markChip(); refreshNameHint(); saveSuffix(); };
+
+/* 每个账户记住自己上次用的后缀，切回来不用重选 */
+const SUF_KEY = 'qc_suf_v1';
+function sufStore(){
+  try{ return JSON.parse(localStorage.getItem(SUF_KEY) || '{}') || {}; }
+  catch(e){ return {}; }
+}
+function restoreSuffix(adv){
+  const st = sufStore()[String(adv)];
+  // 优先级：本地记忆（用户手动改过）→ 账户设置里配的默认后缀 → 空（不加）
+  const accSfx = (S.accSuffix || '').trim();
+  if(st){
+    S.sufOn = st.on ? 1 : 0;
+    $('#c-suf-in').value = st.val || '';
+  }else if(accSfx){
+    S.sufOn = 1;
+    $('#c-suf-in').value = accSfx;
+  }else{
+    // 账户没配默认后缀、本地也没记忆 → 默认「不加后缀」，不再硬塞内置后缀
+    S.sufOn = 0;
+    $('#c-suf-in').value = '';
+  }
+  markChip(); refreshNameHint();
+}
+function saveSuffix(){
+  if(!S.adv) return;
+  const st = sufStore();
+  st[String(S.adv)] = { on: S.sufOn === 1, val: ($('#c-suf-in').value || '').trim() };
+  try{ localStorage.setItem(SUF_KEY, JSON.stringify(st)); }catch(e){}
+}
+refreshNameHint();
+
+$('#c-go').onclick = () => {
+  const live = isLiveGoal();
+  const pid = live ? '' : ($('#c-pid').value || '').trim();
+  const roi = parseFloat($('#c-roi').value);
+  const budget = parseInt($('#c-budget').value, 10);
+  if(!live && !/^\d{6,}$/.test(pid)){ toast('商品 ID 填错了'); return; }
+  if(!(roi > 0)){ toast('ROI 目标不合法'); return; }
+  if(!(budget >= 300)){ toast('千川日预算最低 300'); return; }
+  if(!S.selAw.size){ toast('先勾选达人'); return; }
+  const d = today();
+  const suf = suffix();
+  const items = [...S.selAw].map(id => {
+    // 踩过的坑：selAw 里的 id 来自 checkbox 的 dataset（**永远是字符串**），
+    // 而接口返回的 aweme_id 可能是数字。用 === 严格相等会匹配不到 → a={} →
+    // 计划名拼成「2026-12-04_undefined」。这里统一转字符串比，再兜到 aweme_id 本身。
+    const sid = String(id);
+    const a = S.awemes.find(x => String(x.aweme_id) === sid)
+           || S.awemes.find(x => String(x.show_id) === sid)
+           || {};
+    // 名字三级兜底：昵称 → 抖音号 → aweme_id。绝不允许出现 undefined 这串字母
+    const nm = String(a.name || '').trim() || String(a.show_id || '').trim() || sid;
+    return { name: nm, aweme_id: sid, roi, budget, plan_name: `${d}_${nm}${suf}` };
+  });
+  const lines = items.map(x =>
+    `<b>${esc(cleanName(x.plan_name))}</b> · ROI ${x.roi} · 预算 ${money(x.budget)} 元 · 不停投`);
+  const isCf = S.scene === 'cf';
+  // v3.7.4：直播分「全域直播 / 乘方直播」两种，硬约束不同，提示必须分开写
+  const extra = live
+    ? (isCf
+      ? '【乘方直播】按抖音号投直播间，不需要商品 ID；不支持放量；与全域直播同号互斥（同号只能有一个直播计划）。'
+      : '【全域直播】按抖音号投直播间，抖音号必填，不需要商品 ID；只支持控成本、不支持放量；与乘方直播同号互斥。')
+    : (isCf
+      ? '【乘方计划】只支持控成本，不能放量；同商品同达人已有计划会报互斥，需先暂停或删除旧计划。'
+      : '');
+  const what = live ? (isCf ? '乘方直播计划' : '全域直播计划')
+    : (isCf ? '乘方计划' : '计划');
+  confirmCard(`在「${S.short}」建 ${items.length} 条${what}`,
+    `${live ? '' : '商品 ' + pid + '，'}建完即为启用状态（会立刻开始消耗）。${extra}计划名的表情符号会自动去掉，素材会自动挂上该达人${live ? '的视频' : '挂了本商品的视频'}。`, lines,
+    () => doCreate(pid, items));
+};
+
+async function doCreate(pid, items){
+  $('#c-go').disabled = true; $('#c-go').textContent = '建计划中…';
+  $('#c-res').innerHTML = '';
+  try{
+    const r = await fetch('/api/ops/create', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, product_id:pid, items, scene:S.scene, marketing_goal: isLiveGoal() ? 'LIVE_PROM_GOODS' : 'VIDEO_PROM_GOODS'})
+    });
+    const j = await r.json();
+    if(!j.ok){ toast(j.error || '建计划失败'); return; }
+    S.createRes = j.result || [];
+    renderCreateRes();
+    const okN = S.createRes.filter(x=>x.ok).length;
+    toast(`建好 ${okN} 条 / 共 ${S.createRes.length}`);
+  }catch(e){ toast('网络错误'); }
+  finally{
+    // v3.7.4：按钮文案按当前场景复原（原来固定写「计划」，直播场景会变成误导）
+    $('#c-go').disabled = false;
+    refreshScene();
+  }
+}
+
+function renderCreateRes(){
+  if(!S.createRes.length){ $('#c-res').innerHTML = ''; return; }
+  $('#c-res').innerHTML = S.createRes.map(x => {
+    let sub;
+    if(!x.ok){
+      sub = esc(x.msg || '失败');
+    }else{
+      const vn = (x.video_count == null) ? '' : ` · 素材 ${x.video_count} 条`;
+      const mt = x.mount_msg ? `（${esc(x.mount_msg)}）` : '';
+      sub = 'ad_id ' + esc(x.ad_id) + ' · 已启用' + vn + mt;
+    }
+    const fix = x.name_cleaned
+      ? ' <span style="font-size:11px;color:#7fb3ff;font-weight:400">（已自动去掉特殊字符）</span>'
+      : '';
+    return `<div class="ritem"><span class="ic">${x.ok?'✅':'❌'}</span>
+      <span class="tx"><b>${esc(x.plan_name || x.name)}</b>${fix}
+      <br><span class="ad">${sub}</span></span></div>`;
+  }).join('');
+}
+
+/* ---------- 调计划 ---------- */
+function renderPlans(){
+  const q = ($('#pl-q').value || '').trim().toLowerCase();
+  const list = S.plans.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
+  list.sort((a,b) => (b.t_cost||0) - (a.t_cost||0));   // 今天在花钱的排前面
+  $('#pl-count').textContent = `${S.plans.length} 条计划` +
+    (S.liveAt ? `　实时 ${S.liveAt}` : '');
+  if(!list.length){
+    $('#pl-list').innerHTML = '<div class="empty">没有匹配的计划</div>';
+    return;
+  }
+  $('#pl-list').innerHTML = list.slice(0, 300).map(p => {
+    const hasT = p.t_cost != null;
+    const tline = hasT
+      ? `<span style="color:${(p.t_cost||0)>0?'var(--t2)':'var(--t3)'}">今日 ${money(p.t_cost)}</span>
+         <span style="color:var(--t3)">成交 ${money(p.t_gmv)}</span>
+         <span style="color:${(p.t_roi||0)>0?'var(--orange)':'var(--t3)'}">今日ROI ${p.t_cost>0?(p.t_roi||0).toFixed(2):'—'}</span>`
+      : '';
+    return `
+    <label class="pl">
+      <input type="checkbox" data-ad="${esc(p.ad_id)}" ${S.selPl.has(p.ad_id)?'checked':''}>
+      <span class="info">
+        <span class="n">${esc(p.name)}</span>
+        <span class="m">
+          <span class="${p.opt==='ENABLE'?'on':'off'}">${p.opt==='ENABLE'?'投放中':(p.opt==='DISABLE'?'已暂停':(p.opt||'—'))}</span>
+          <span>预算 ${money(p.budget)}</span>
+          <span>ROI ${p.roi==null?'—':p.roi}</span>
+        </span>
+        <span class="m">${tline}</span>
+      </span>
+    </label>`;
+  }).join('');
+  [...document.querySelectorAll('#pl-list input')].forEach(el=>{
+    el.onchange = () => {
+      el.checked ? S.selPl.add(el.dataset.ad) : S.selPl.delete(el.dataset.ad);
+      $('#pl-sel').textContent = S.selPl.size;
+    };
+  });
+  $('#pl-sel').textContent = S.selPl.size;
+}
+$('#pl-q').oninput = renderPlans;
+$('#pl-all').onclick = () => {
+  const q = ($('#pl-q').value || '').trim().toLowerCase();
+  S.plans.filter(p => !q || p.name.toLowerCase().includes(q))
+         .slice(0, 300).forEach(p => S.selPl.add(p.ad_id));
+  renderPlans();
+};
+
+function selNames(){
+  return [...S.selPl].map(id => {
+    const p = S.plans.find(x => x.ad_id === id) || {};
+    return p;
+  });
+}
+
+function doAdjust(action){
+  if(!S.selPl.size){ toast('先勾选计划'); return; }
+  const cap = action === 'roi' ? 10 : 50;
+  if(S.selPl.size > cap){ toast('一次最多 ' + cap + ' 条'); return; }
+  let budget = null, mode = null, value = null;
+  if(action === 'budget'){
+    budget = parseInt($('#pl-budget').value, 10);
+    if(!(budget > 0)){ toast('填新预算'); return; }
+  }
+  if(action === 'roi'){
+    mode = $('#roi-mode').value;
+    const raw = ($('#pl-roi').value || '').trim().replace(/％/g,'%');
+    value = parseFloat(raw.replace('%',''));
+    if(isNaN(value)){ toast('填 ROI 数值'); return; }
+    if(mode === 'abs' && !(value > 0)){ toast('ROI 目标要大于 0'); return; }
+    if(mode === 'pct' && Math.abs(value) > 200){ toast('涨跌幅太大，确认下'); return; }
+  }
+  const ps = selNames();
+  const modeTxt = {abs:'改为', pct:'按现值 ±', delta:'按现值 ±'}[mode] || '';
+  const rule = action !== 'roi' ? '' :
+    (mode === 'abs' ? `把 ROI 改成 ${value}`
+                    : (mode === 'pct' ? `每条 ROI ${value>=0?'涨':'降'} ${Math.abs(value)}%`
+                                      : `每条 ROI ${value>=0?'加':'减'} ${Math.abs(value)}`));
+  const title = action === 'budget' ? `把这 ${ps.length} 条改成预算 ${money(budget)} 元`
+    : action === 'roi' ? `改这 ${ps.length} 条的 ROI：${rule}`
+    : (action === 'pause' ? `暂停这 ${ps.length} 条计划` : `开启这 ${ps.length} 条计划`);
+  const lines = ps.map(p => {
+    if(action === 'budget')
+      return `<b>${esc(p.name)}</b> · 预算 ${money(p.budget)} → ${money(budget)}`;
+    if(action === 'roi'){
+      const cur = (p.roi == null) ? null : Number(p.roi);
+      const tgt = cur == null ? null :
+        (mode === 'abs' ? value : (mode === 'pct' ? cur*(1+value/100) : cur+value));
+      return `<b>${esc(p.name)}</b> · ROI ${cur==null?'—':cur.toFixed(2)} → ${
+        tgt==null?'—':tgt.toFixed(2)}`;
+    }
+    return `<b>${esc(p.name)}</b> · 当前 ${p.opt==='ENABLE'?'投放中':'已暂停'}`;
+  });
+  const sub = action === 'roi'
+    ? `账户「${S.short}」· 按实时回读的现值计算，执行后逐条校验`
+    : `账户「${S.short}」· 会立刻生效`;
+  confirmCard(title, sub, lines, () => {
+    runAdjust(action, budget, mode, value);
+  });
+}
+
+async function runAdjust(action, budget, mode, value){
+  const btns = ['#pl-pause','#pl-enable','#pl-budget-go','#pl-roi-go'];
+  btns.forEach(s=>$(s).disabled = true);
+  try{
+    const r = await fetch('/api/ops/adjust', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adv:S.adv, ad_ids:[...S.selPl], action, budget,
+                            mode, value})
+    });
+    const j = await r.json();
+    if(!j.ok){ toast(j.error || '执行失败'); return; }
+    const x = j.result || {};
+    if(action === 'roi'){
+      const rows = (x.plan || []).map(p => {
+        if(p.err) return `<div class="ritem"><span class="ic">⏭</span>
+          <span class="tx"><b>${esc(String(p.ad_id).slice(-6))}</b> ${esc(p.err)}</span></div>`;
+        const ok = p.verified;
+        const cur = p.cur==null?'—':Number(p.cur).toFixed(2);
+        const aft = p.after==null?Number(p.target).toFixed(2):Number(p.after).toFixed(2);
+        return `<div class="ritem"><span class="ic">${ok?'✅':'❌'}</span>
+          <span class="tx"><b>${esc(String(p.ad_id).slice(-6))}</b>　ROI ${cur} → ${aft}
+          <span class="ad">${ok?'已回读确认':'未生效'}</span></span></div>`;
+      }).join('');
+      $('#pl-res').innerHTML = `<div class="ritem"><span class="ic">${x.ok?'✅':'❌'}</span>
+        <span class="tx"><b>${esc(x.desc||'')}</b>
+        <span class="ad">${x.done||0} 条生效</span></span></div>` + rows;
+      toast(x.ok ? `已改 ${x.done} 条` : '改 ROI 失败：' + (x.msg||''));
+    }else{
+      $('#pl-res').innerHTML = `<div class="ritem">
+        <span class="ic">${x.ok?'✅':'❌'}</span>
+        <span class="tx"><b>${esc(x.desc || '')}</b>
+        <br><span class="ad">${x.ok ? (x.failed && x.failed.length ? '失败 ' + x.failed.length + ' 条' : '全部生效')
+          : esc(x.msg || '失败')}</span></span></div>`;
+      toast(x.ok ? '已执行' : '执行失败：' + (x.msg || ''));
+    }
+    S.selPl.clear();
+  }catch(e){ toast('网络错误'); }
+  finally{ btns.forEach(s=>$(s).disabled = !S.canWrite); loadState(); }
+}
+
+$('#pl-pause').onclick = () => doAdjust('pause');
+$('#pl-enable').onclick = () => doAdjust('enable');
+$('#pl-budget-go').onclick = () => doAdjust('budget');
+$('#pl-roi-go').onclick = () => doAdjust('roi');
+
+/* ---------- 日志 ---------- */
+const KIND2TAB = { auth:'auth', create:'create', adjust:'adjust', roi:'adjust' };
+const TAB2NAME = { auth:'授权达人', create:'建计划', adjust:'调计划' };
+
+function renderLog(rows){
+  if(rows) S.log = rows;
+  S.log = S.log || [];
+  const tid = S.tab;
+  const list = S.log.filter(r => (KIND2TAB[r.kind] || r.kind) === tid);
+  $('#log-title').textContent = TAB2NAME[tid] + '记录';
+  const allWrap = $('#log-all-wrap');
+  allWrap.style.display = S.primary ? '' : 'none';
+  if(!list.length){
+    $('#logbox').textContent = `暂无${TAB2NAME[tid]}记录`;
+    return;
+  }
+  $('#logbox').innerHTML = list.map(r => {
+    const bad = (r.fail || 0) > 0 || r.code !== 0;
+    const names = (r.plans || []).filter(p => p && (p.name || p.id))
+      .map(p => p.name || ('…' + String(p.id).slice(-6)));
+    const head = `${esc((r.ts||'').slice(5,16))} · ${esc(r.acct||'')} · ${esc(r.detail||'')} ` +
+      `<span style="color:${bad?'var(--orange)':'var(--green)'}">` +
+      `${r.ok||0} 成功${r.fail?` / ${r.fail} 失败`:''}</span>` +
+      `${r.who?`<span style="color:var(--t3)"> · ${esc(r.who)}</span>`:''}`;
+    let pl = '';
+    if(names.length && names.length <= 3){
+      pl = `<div class="lpl">计划：${esc(names.join('、'))}</div>`;
+    } else if(names.length){
+      pl = `<div class="lpl" data-more="1">` +
+           `<span class="lshort">计划：${esc(names.slice(0,3).join('、'))} 等 ${names.length} 条` +
+           `<b>（展开）</b></span>` +
+           `<span class="lfull" hidden>计划：${esc(names.join('、'))}</span></div>`;
+    }
+    return `<div class="lrow"><div>${head}</div>${pl}</div>`;
+  }).join('');
+
+  [...$('#logbox').querySelectorAll('.lpl[data-more]')].forEach(el=>{
+    const s = el.querySelector('.lshort'), f = el.querySelector('.lfull');
+    el.style.cursor = 'pointer';
+    el.onclick = () => { s.hidden = !s.hidden; f.hidden = !f.hidden; };
+  });
+}
+
+/* ---------- tabs ---------- */
+/* v3.5.1 三层导航
+   kind=auth            → 授权面板
+   kind=product/live    → 二级（乘方/全域）+ 三级（建计划/改计划/·转乘方）
+   转乘方只有「推商品 × 全域」才有（乘方没有转乘方、直播也走不了这个接口） */
+function navKey(){ return S.kind === 'auth' ? 'auth' : S.act; }
+
+function setNav(kind, scene, act){
+  S.kind = ['auth','product','live'].includes(kind) ? kind : 'auth';
+  S.scene = (scene === 'cf') ? 'cf' : 'uni';
+  S.act = ['create','adjust','tocf'].includes(act) ? act : 'create';
+  S.goal = (S.kind === 'live') ? 'live' : 'goods';
+
+  // 转乘方只有 推商品 × 全域 才有
+  const canTocf = (S.kind === 'product' && S.scene === 'uni');
+  if(S.act === 'tocf' && !canTocf) S.act = 'create';
+
+  // 一级 tab
+  [...document.querySelectorAll('#tabs .tab')].forEach(x=>
+    x.classList.toggle('on', x.dataset.k === S.kind));
+  // 二级/三级
+  const sub = $('#subnav');
+  if(sub) sub.style.display = (S.kind === 'auth') ? 'none' : '';
+  [...document.querySelectorAll('#seg-scene button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.s === S.scene));
+  [...document.querySelectorAll('#seg-act button')].forEach(b=>
+    b.classList.toggle('on', b.dataset.a === S.act));
+  const tb = $('#seg-tocf');
+  if(tb) tb.style.display = canTocf ? '' : 'none';
+  // 面板
+  const key = navKey();
+  ['auth','create','adjust','tocf'].forEach(t=>{
+    const el = $('#p-' + t);
+    if(el) el.style.display = (t === key) ? '' : 'none';
+  });
+
+  // 建计划面板要跟着 (scene, goal) 走
+  if(key === 'create') refreshScene();
+  // 改计划：直播的列表来源不同，给提示（暂未接入）
+  if(key === 'adjust') markAdjustScope();
+  // 转乘方懒加载
+  if(key === 'tocf') setTimeout(loadCfList, 50);
+
+  S.tab = key;               // 兼容旧代码里读 S.tab 的地方
+  renderLog();
+}
+
+/* 改计划面板：商品计划用现有列表；直播暂未接入列表（接口有，但计划列表要按
+   marketing_goal=LIVE_PROM_GOODS 拉，这块还没做，先明确告知别让人误操作） */
+function markAdjustScope(){
+  const el = $('#pl-list');
+  if(!el) return;
+  if(S.goal === 'live'){
+    el.innerHTML = '<div class="empty">' + (S.scene === 'cf' ? '乘方' : '全域')
+      + '直播计划的批量调整还没接入（接口已确认可用，缺计划列表）。<br>'
+      + '现在可以先到千川后台调；下一版补上。</div>';
+  }
+}
+$('#tabs').onclick = e => {
+  const el = e.target.closest('.tab'); if(!el) return;
+  const k = el.dataset.k;
+  // 授权要 auth 权限；推商品/推直播要 create 或 adjust 任一（进去再看三级权限）
+  const ok = (k === 'auth')
+    ? (S.perms || {}).auth
+    : ((S.perms || {}).create || (S.perms || {}).adjust);
+  if(S.perms && !ok){
+    toast('当前账号没有「' + el.textContent.trim() + '」权限，找主账号开');
+    return;
+  }
+  setNav(k, S.scene, S.act);
+};
+
+$('#seg-scene').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  setNav(S.kind, b.dataset.s, S.act);
+};
+$('#seg-act').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const need = (b.dataset.a === 'create') ? 'create' : 'adjust';
+  if(S.perms && !S.perms[need]){
+    toast('当前账号没有「' + (need === 'create' ? '建计划' : '调计划') + '」权限');
+    return;
+  }
+  setNav(S.kind, S.scene, b.dataset.a);
+};
+
+// 初始化：支持 ?tab=auth|create|adjust|tocf&kind=product|live&scene=cf
+(function initNav(){
+  const q = new URLSearchParams(location.search);
+  const qt = (q.get('tab') || '').toLowerCase();
+  const qk = (q.get('kind') || '').toLowerCase();
+  const qs = (q.get('scene') || '').toLowerCase();
+  let kind = ['product','live'].includes(qk) ? qk : (qt === 'auth' ? 'auth' : 'product');
+  let act = ['create','adjust','tocf'].includes(qt) ? qt : 'create';
+  if(kind === 'auth' && qt !== 'auth') kind = 'product';
+  setNav(kind, qs === 'cf' ? 'cf' : 'uni', act);
+})();
+
+loadAccounts();
+
+
+// v3.5.5 侧边栏图标 + 折叠展开（与主页同一套）
+(function(){
+  const S = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const M = {
+    overview: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+    product: '<path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4"/><path d="M12 11.5v9"/>',
+    live: '<rect x="2.5" y="6" width="14" height="12" rx="2.2"/><path d="M16.5 10.5l4-2.2v7.4l-4-2.2z"/>',
+    ops: '<path d="M4 7h7M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5M13 17h7"/><circle cx="11" cy="17" r="2"/>',
+    admin: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20.5c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
+  };
+  document.querySelectorAll('.ico[data-i]').forEach(el=>{ const k = el.dataset.i; if(M[k]) el.innerHTML = S(M[k]); });
+
+  const sb = document.getElementById('sidebar'), pin = document.getElementById('side-pin');
+  if(!sb || !pin) return;
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 4h6M10 4v6L7.5 14h9L14 10V4"/><path d="M12 14v6"/></svg>';
+  const UNPIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 4h6M10 4v6L7.5 14h9L14 10V4"/><path d="M12 14v6"/><path d="M4 20L20 4" stroke-width="1.4" opacity=".55"/></svg>';
+  const setPin = on => {
+    sb.classList.toggle('pinned', on);
+    pin.classList.toggle('on', on);
+    document.getElementById('pin-ico').innerHTML = on ? PIN : UNPIN;
+    pin.querySelector('.lbl').textContent = on ? '已固定展开' : '固定展开';
+    try{ localStorage.setItem('qc_side_pin', on ? '1':'0'); }catch(e){}
+  };
+  setPin((()=>{ try{ return localStorage.getItem('qc_side_pin')==='1'; }catch(e){ return false; } })());
+  pin.onclick = e => { e.stopPropagation(); setPin(!sb.classList.contains('pinned')); };
+})();
+</script>
+
+<script>
+/* v3.6.3 演示模式：导航链接自动补 demo 参数。
+   原来「整体看板 / 推商品 / 直播 / 账号设置 / 批量操作」是写死的地址，
+   点一下就丢掉 ?demo=，落到真实登录态页面上，把客户名/达人昵称/抖音号全露出来。
+   服务端还有 qcd cookie 兜底（参数丢了会被拉回演示），这里是双保险。 */
+(function(){
+  try{
+    var M=new URLSearchParams(location.search).get('demo');
+    if(M!=='1'&&M!=='sub')return;
+    var K=new URLSearchParams(location.search).get('k')||'';
+    var q='demo='+M+(K?'&k='+encodeURIComponent(K):'');
+    document.querySelectorAll('a[data-nav]').forEach(function(a){
+      var t=a.getAttribute('data-nav'), href='/';
+      if(t==='product')href='/?page=product';
+      else if(t==='live')href='/?page=live';
+      else if(t==='admin')href='/admin';
+      a.setAttribute('href', href+(href.indexOf('?')<0?'?':'&')+q);
+    });
+    var opsBtn=document.getElementById('hdr-ops');
+    if(opsBtn)opsBtn.setAttribute('href','/ops?'+q);
+    var adminItem=document.getElementById('menu-admin');
+    if(adminItem)adminItem.dataset.demoHref='/admin?'+q;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

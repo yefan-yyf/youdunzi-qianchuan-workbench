@@ -1,0 +1,44 @@
+{
+  "name": "qimen-dunjia",
+  "version": "3.1.0+2cfdd1a",
+  "license": "MIT",
+  "upstream": {
+    "repository": "https://github.com/arc119226/qimen_dunjia",
+    "commit": "2cfdd1a4e09fa5613f65723c841c607b8a2a4eab",
+    "commit_date": "2026-10-30",
+    "package_version": "3.1.0",
+    "note": "package.json version stays 3.1.0; pinned to main@2cfdd1a (newer than npm 3.1.0, per research REPORT.md §2)."
+  },
+  "source_tarball": {
+    "path": "/tmp/youdunzi-oracle-research/qimen/tarballs/qimen_dunjia-main.tar.gz",
+    "note": "研究阶段缓存，不属于交付；sha256 见 REPORT.md §2."
+  },
+  "files": [
+    {
+      "path": "qimen.standalone.min.js",
+      "bytes": 408569,
+      "sha256": "662668cdf75bfb432c385f21985887a08b679b378d918d8fce43ce01fdd7ecc5"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1061,
+      "sha256": "755492b998c35531be98e6af2f8f0ec8ff11281568b3d3a319d43f246f998147"
+    },
+    {
+      "path": "THIRD-PARTY-LICENSES.txt",
+      "bytes": 1526,
+      "sha256": "e8fb34fdc7674ea66598eba0b4bc70520046609798d4cec8aba3a1070d8b9136"
+    }
+  ],
+  "vendored_docs": [
+    "VENDORING.md",
+    "INTEGRITY.json"
+  ],
+  "notes": [
+    "Files are byte-for-byte copies from upstream main@2cfdd1a; none modified.",
+    "qimen.standalone.min.js embeds lunar-javascript 1.7.7 (MIT); THIRD-PARTY-LICENSES.txt retained as required for standalone redistribution.",
+    "The project's four pillars / solar terms use vendor/lunar-javascript 1.7.8 (separate instances), not the embedded 1.7.7.",
+    "Upstream 105/105 tests pass per research REPORT.md §2/§6/§9; not re-run by this task.",
+    "test.js / patterns.js / auto charting entry points are not vendored; only the kernel is used with explicit pillars + ju + yin/yang."
+  ]
+}

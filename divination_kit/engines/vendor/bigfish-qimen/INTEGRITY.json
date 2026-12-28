@@ -1,0 +1,59 @@
+{
+  "name": "bigfishmarquis-qimen",
+  "version": "1.0.0",
+  "license": "MIT",
+  "upstream": {
+    "repository": "https://github.com/perfhelf/bigfishmarquis-qimen",
+    "commit": "6112b3937d7fcaa2ab0a34aec2a52f74e2effe6c",
+    "package_version": "1.0.0",
+    "tag": null,
+    "note": "上游无 tag/release；固定 main@6112b39（package.json version 1.0.0）。"
+  },
+  "upstream_files": [
+    {
+      "path": "src/engines/chaibuquju.ts",
+      "bytes": 5518,
+      "sha256": "265426ed0ab1ad9614d938d7e0cf675a7a744622fda092dbf63894157dbd7e02"
+    },
+    {
+      "path": "src/engines/maoshan.ts",
+      "bytes": 2735,
+      "sha256": "da74acdbef5592e32a968b1455f2858694ac6ea6a9224919f9b0a61de08e7865"
+    }
+  ],
+  "license_files": [
+    {
+      "path": "LICENSE",
+      "bytes": 1080,
+      "sha256": "2d226077757b257cddca3685f4c565d3f060fb63004a903e99299f9b3aab066b"
+    }
+  ],
+  "generated": {
+    "path": "dist/bigfish-chaibu.cjs",
+    "bytes": 9364,
+    "sha256": "751455122347314e8c8a7bf773f4381fb05a934c7b2a41a152085fafa14a8954",
+    "artifact": "dist/bigfish-chaibu.cjs",
+    "builder": "build.cjs",
+    "generator": "Node v24.22.3 module.stripTypeScriptTypes",
+    "exports": [
+      "chaiBuJu",
+      "chaiBuJuByGanZhi",
+      "isYangDunTerm"
+    ],
+    "note": "TypeScript types stripped and each module wrapped in its own function scope; algorithm unchanged; byte-for-byte reproducible by `node vendor/bigfish-qimen/build.cjs`."
+  },
+  "build_script": {
+    "path": "build.cjs",
+    "bytes": 2919,
+    "sha256": "3232e920d11342b77c1a73c915140cee0186bb13206da72c20a7f0276157a836"
+  },
+  "vendored_docs": [
+    "VENDORING.md",
+    "INTEGRITY.json"
+  ],
+  "notes": [
+    "Only the two engine modules used for chai-bu ju determination (plus LICENSE) are vendored; other upstream files (shiJiaGenerate, rijia.ts requiring lunar-typescript, demos) are not.",
+    "Upstream has no tests; project tests are in tests/test_oracle_qimen_engine.py.",
+    "chaiBuJuByGanZhi is called with the prev JieQi name, sect2 un-shifted day pillar, and hour 0..23; hour>=23 makes bigfish advance the day itself (equivalent to sect1 23:00 zi-hour day switch)."
+  ]
+}

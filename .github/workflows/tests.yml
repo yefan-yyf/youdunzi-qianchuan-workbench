@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    # Python 3.9 is available in actions/python-versions for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    env:
+      # 测试全部离线：不启动浏览器、不访问真实千川 / 飞书 / 模型服务
+      QC_SKIP_CHROME: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # 玄学排盘引擎需要 Node.js 18+；显式安装 Node 20，避免依赖 runner 预装版本
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check qc_board/web/ai.js
+          node --check qc_board/web/pet.js
+
+      - name: Run qc_board unit tests
+        run: python -m unittest discover -s qc_board/tests
+
+      - name: Run divination_kit unit tests
+        run: python -m unittest discover -s divination_kit/tests

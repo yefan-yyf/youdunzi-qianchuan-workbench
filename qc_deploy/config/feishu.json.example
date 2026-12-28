@@ -1,0 +1,6 @@
+{
+  "app_id": "填这里：飞书应用 App ID（cli_ 开头）",
+  "app_secret": "填这里：飞书开放平台 → 你的应用 → 凭证与基础信息 → App Secret",
+  "open_id": "填这里：你本人的飞书 open_id",
+  "_note": "open_id 与 app_id 绑定：同一个应用下你的 open_id 固定不变；换应用要重新获取。"
+}
