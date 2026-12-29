@@ -72,14 +72,14 @@ systemctl enable --now qc-board 2>/dev/null || systemctl start qc-board
   echo "0 10 * * 1 cd $APP/board && python3 daily_report.py --week >> $APP/logs/weekly.log 2>&1" ) | crontab -
 cat <<MSG
 
-============ 装好了，还剩 5 个文件要填 ============
+============ 装好了，还需要填写 4 个文件 ============
 出问题先跑：sudo bash $APP/diag.sh   （解压目录删了也能跑）
 1. $APP/qc/app.json        千川开放平台应用 ID / Secret
 2. $APP/qc/token.json      千川授权 refresh_token
 3. $APP/config/feishu.json 飞书应用凭据 + 你的 open_id
-4. $APP/board/board.json   看板登录密码
-5. $APP/config/accounts.json  账户清单
+4. $APP/config/accounts.json  账户清单
 
+看板登录密码无需手改 board.json：首次打开看板时按页面提示设置（至少 8 位），设置后自动进入。
 填完重启：systemctl restart qc-board
 打开看板：http://<服务器IP>:$PORT/
 飞书双向指令（可选）：飞书开放平台→事件订阅→回调地址填 http://<服务器IP>:$PORT/feishu/event

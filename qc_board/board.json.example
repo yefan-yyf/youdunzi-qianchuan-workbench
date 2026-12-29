@@ -1,5 +1,5 @@
 {
-  "password": "<请改成你自己的登录密码>",
+  "password": "",
   "port": 8899,
   "owner_name": "主账号"
 }

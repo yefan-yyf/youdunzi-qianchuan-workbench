@@ -62,13 +62,13 @@ systemctl daemon-reload
 systemctl enable --now qc-board 2>/dev/null || systemctl start qc-board
 cat <<MSG
 
-============ 装好了，还剩 4 个文件要填 ============
+============ 装好了，还需要填写 3 个文件 ============
 出问题先跑：sudo bash $APP/diag.sh   （解压目录删了也能跑）
 1. $APP/qc/app.json        千川开放平台应用 ID / Secret
 2. $APP/qc/token.json      千川授权 refresh_token
-3. $APP/board/board.json   看板登录密码
-4. $APP/config/accounts.json  账户清单
+3. $APP/config/accounts.json  账户清单
 
+看板登录密码无需手改 board.json：首次打开看板时按页面提示设置（至少 8 位），设置后自动进入。
 填完重启：systemctl restart qc-board
 打开看板：http://<服务器IP>:$PORT/
 详细步骤见本目录《安装说明.md》

@@ -93,7 +93,7 @@ sudo bash install.sh
 ```
 
 脚本会自动：创建安装目录（默认 `/opt/qc_monitor`）、拷贝程序、注册并启动 `qc-board` systemd 服务、跑品牌校验。
-装完提示「还剩 4 个文件要填」。
+装完提示「还需要填写 3 个文件」（看板密码首次打开网页时设置，无需手改）。
 
 > 改端口：`sudo QC_BOARD_PORT=8080 bash install.sh`
 > 改安装目录：`sudo QC_APP=/usr/local/qc bash install.sh`
@@ -114,14 +114,15 @@ sudo bash diag.sh
 
 ---
 
-## 四、填写配置（4 个文件）
+## 四、填写配置（3 个文件）
 
 | 文件 | 路径 | 填什么 |
 |---|---|---|
 | 千川应用凭据 | `/opt/qc_monitor/qc/app.json` | 千川 `app_id` + `secret` |
 | 千川授权 token | `/opt/qc_monitor/qc/token.json` | 千川 `refresh_token` |
-| 看板账号 | `/opt/qc_monitor/board/board.json` | 看板登录密码（主账号 + 子账号） |
 | 账户清单 | `/opt/qc_monitor/config/accounts.json` | 要盯的千川广告主账户 |
+
+> 看板登录密码不需要手改：首次打开 `http://<服务器IP>/` 时，页面会进入「首次设置」，设置至少 8 位的访问密码后自动进入看板。请部署后尽快完成设置，避免他人抢先设置主密码。
 
 `accounts.json` 字段说明：
 
@@ -148,7 +149,7 @@ sudo systemctl restart qc-board
 systemctl status qc-board
 ```
 
-浏览器打开 `http://<服务器IP>/`，输入 `board.json` 里的密码即可看到看板。
+浏览器打开 `http://<服务器IP>/`，首次使用会进入「首次设置」页，设置访问密码后即可看到看板；之后打开会要求输入这个密码登录。
 
 ---
 

@@ -13,6 +13,7 @@ import time
 import hmac
 import hashlib
 import secrets
+import html as _html
 import zipfile
 import threading
 import datetime
@@ -3075,6 +3076,28 @@ def _ensure_uids(conf):
     return changed
 
 
+# 公开仓库示例配置里的占位密码（以及旧版部署残留的占位串）。这些都不是真实密码，
+# 一律视为「还没设置」：首次打开进入设置密码页，而不是拿占位串去登录。
+_PW_PLACEHOLDER_MARKERS = ("填这里", "请改成你自己的登录密码")
+
+
+def _is_placeholder_password(pw):
+    s = str(pw or "").strip()
+    return (not s) or any(m in s for m in _PW_PLACEHOLDER_MARKERS)
+
+
+def _pw_eq(a, b):
+    """常量时间比较密码。用 bytes 比较，支持中文等非 ASCII 密码
+    （hmac.compare_digest 对 str 只接受 ASCII，遇到中文会 TypeError）。"""
+    return hmac.compare_digest(
+        str(a or "").encode("utf-8"), str(b or "").encode("utf-8"))
+
+
+def _needs_setup(conf):
+    """主账号还没有可用密码 → 需要首次设置。"""
+    return not any(u.get("primary") for u in _users(conf))
+
+
 def _users(conf):
     """可登录的账号：主账号（scope=None，看全部）+ 子账号（scope 为账户白名单，空列表＝看不到）"""
     _ensure_uids(conf)          # 内存兜底：缺少 uid 的旧配置这里也会有稳定 uid
@@ -3086,7 +3109,7 @@ def _users(conf):
         pv = max(0, int(conf.get("pw_ver") or 0))
     except Exception:
         pv = 0
-    if mp:
+    if not _is_placeholder_password(mp):
         out.append({"name": conf.get("owner_name") or "主账号", "password": mp,
                     "uid": "primary",
                     "pw_ver": pv,
@@ -3114,14 +3137,14 @@ def _users(conf):
 
 def _find_user(pw, conf):
     for u in _users(conf):
-        if hmac.compare_digest(pw, u["password"]):
+        if _pw_eq(pw, u["password"]):
             return u
     return None
 
 
 def _user_by_token(tok, conf):
     for u in _users(conf):
-        if hmac.compare_digest(tok, _token(u["password"], u.get("pw_ver") or 0)):
+        if _pw_eq(tok, _token(u["password"], u.get("pw_ver") or 0)):
             return u
     return None
 
@@ -4250,6 +4273,9 @@ class Handler(BaseHTTPRequestHandler):
                                   '<div class="err">密码不对</div>' if bad else "")
         self._send(200, html, "text/html; charset=utf-8")
 
+    def _setup_page(self, err=""):
+        self._send(200, _setup_html(err), "text/html; charset=utf-8")
+
     def _can_write(self, me, act=None):
         """写操作：主账号全权；子账号按 ops 逐项开关；同时需服务端显式开启
         （本机开发实例默认关闭，避免 token 轮换互踢）"""
@@ -4822,7 +4848,22 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 self._send(404, "Not Found", "text/plain; charset=utf-8")
             return
+        if path == "/setup":
+            if not _needs_setup(_conf()):
+                self.send_response(302)
+                self.send_header("Location", "/login")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._setup_page()
+            return
         if path == "/login":
+            if _needs_setup(_conf()):
+                self.send_response(302)
+                self.send_header("Location", "/setup")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self._login_page()
             return
         if path == "/feishu/event":
@@ -6583,7 +6624,7 @@ class Handler(BaseHTTPRequestHandler):
             conf = _conf()
             cur = str(conf.get("password") or "")
             # ① 先校验旧密码：防"偷到一个 cookie 就能改密码"
-            if not old or not hmac.compare_digest(old, cur):
+            if not old or not _pw_eq(old, cur):
                 self._send(400, json.dumps({"ok": False, "error": "旧密码不对"},
                                            ensure_ascii=False))
                 time.sleep(0.6)      # 轻微延迟，压一下在线暴力试旧密码
@@ -6599,7 +6640,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             # ③ 不能撞上任何子账号密码：_find_user 是遍历比对，撞了会登成错误的身份
             for su in (conf.get("users") or []):
-                if su.get("password") and hmac.compare_digest(new, su["password"]):
+                if su.get("password") and _pw_eq(new, su["password"]):
                     self._send(400, json.dumps(
                         {"ok": False, "error": "不能与子账号「%s」的密码相同" % (su.get("name") or "")},
                         ensure_ascii=False))
@@ -6844,8 +6885,65 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": True, "result": res}, ensure_ascii=False))
             return
 
+        if u.path == "/setup":
+            conf = _conf()
+            if not _needs_setup(conf):
+                self.send_response(302)
+                self.send_header("Location", "/login")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(n).decode("utf-8", "ignore") if n > 0 else ""
+            form = parse_qs(raw)
+            pw = (form.get("password") or [""])[0].strip()
+            pw2 = (form.get("password2") or [""])[0].strip()
+            err = ""
+            if len(pw) < 8:
+                err = "密码至少 8 位"
+            elif pw != pw2:
+                err = "两次输入的密码不一致"
+            else:
+                for su in (conf.get("users") or []):
+                    sp = su.get("password") or ""
+                    if sp and not _is_placeholder_password(sp) and _pw_eq(pw, sp):
+                        err = "不能与子账号「%s」的密码相同" % (su.get("name") or "子账号")
+                        break
+            if err:
+                self._setup_page(err)
+                return
+            conf["password"] = pw
+            if not str(conf.get("owner_name") or "").strip():
+                conf["owner_name"] = "主账号"
+            try:
+                _save_conf(conf)
+            except Exception as e:
+                self._setup_page("保存配置失败，请检查 board.json 写权限：%s" % str(e)[:120])
+                return
+            try:
+                qc_ops.log("password", "-", "", "首次设置主账号密码",
+                           {"code": 0, "message": ""}, n_ok=1,
+                           who=conf.get("owner_name") or "主账号")
+            except Exception:
+                pass
+            pv = max(0, int(conf.get("pw_ver") or 0))
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.send_header("Set-Cookie", self._cookie_for(pw, pv))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         if u.path != "/login":
             self._send(404, "{}")
+            return
+
+        # 还没设置主密码时，/login 不显示登录页，直接去首次设置
+        if _needs_setup(_conf()):
+            self.send_response(302)
+            self.send_header("Location", "/setup")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
 
         # 暴力破解防护：同一来源连续失败过多直接拒绝
@@ -7028,6 +7126,28 @@ body{align-items:flex-start;padding-top:20px;padding-bottom:96px}
 </body></html>"""
 
 
+def _setup_html(err=""):
+    """首次部署设置密码页：复用登录页的样式/宠物/页脚，只换标题、说明和表单。"""
+    html = LOGIN_HTML
+    html = html.replace("<title>登录 · 油墩子千川投放助手</title>",
+                        "<title>首次设置 · 油墩子千川投放助手</title>", 1)
+    html = html.replace('action="/login"', 'action="/setup"', 1)
+    html = html.replace('<p class="sub">请输入访问密码</p>',
+                        '<p class="sub">首次使用，请设置访问密码</p>', 1)
+    old_input = ('  <input type="password" name="password" placeholder="密码" '
+                 'autofocus autocomplete="current-password">')
+    new_input = ('  <input type="password" name="password" placeholder="设置密码（至少 8 位）" '
+                 'autofocus autocomplete="new-password">\n'
+                 '  <input type="password" name="password2" placeholder="再输入一次密码" '
+                 'autocomplete="new-password" style="margin-top:12px">')
+    html = html.replace(old_input, new_input, 1)
+    html = html.replace('<button type="submit">进入</button>',
+                        '<button type="submit">设置并进入</button>', 1)
+    err_html = ('<div class="err">%s</div>' % _html.escape(str(err))) if err else ""
+    html = html.replace("{{ERR}}", err_html, 1)
+    return html
+
+
 def main():
     _brand_guard()
     if len(sys.argv) > 1 and sys.argv[1] == "--refresh-plans":
@@ -7037,13 +7157,11 @@ def main():
             print("%-10s %s 条" % (c.get("short") or c["adv"], n))
         return
     conf = _conf()
-    if "填这里" in str(conf.get("password") or ""):
-        sys.exit("✗ 主账号密码还是示例占位串『填这里…』——请先改 %s 里的 password 再启动。"
-                 % CONF_PATH)
     port = int(os.environ.get("QC_BOARD_PORT") or conf.get("port") or 8899)
     host = os.environ.get("QC_BOARD_HOST") or "0.0.0.0"
-    if not _users(conf):
-        print("⚠️  未设置密码（board.json 里 password 为空），任何拿到地址的人都能看")
+    if _needs_setup(conf):
+        print("⚠️  尚未设置访问密码：首次打开页面会显示『首次设置』，设置后即可使用。")
+        print("    请部署后尽快打开完成设置，避免他人抢先设置主密码。")
     else:
         for u in _users(conf):
             sc = "全部账户" if not u["scope"] else "%d 个账户" % len(u["scope"])
