@@ -203,7 +203,7 @@ if(plrow) plrow.onclick = function(){ openPlan(this.dataset.ad, this.dataset.adv
 </script>
 <script>__PROBE__</script>
 </body></html>'''
-    return (document
+    rendered = (document
             .replace("__CSS__", css)
             .replace("__EXTRA_CSS__", extra_css)
             .replace("__SIDEBAR__", sidebar)
@@ -220,6 +220,13 @@ if(plrow) plrow.onclick = function(){ openPlan(this.dataset.ad, this.dataset.adv
             .replace("__SCREEN_INIT__", screen_init)
             .replace("__HELPERS__", _PROBE_HELPERS)
             .replace("__PROBE__", probe_js))
+    # file:// 夹具里没有 web 根目录：把 /logo.png 指向仓内真实文件。
+    # 否则缺图会触发 `onerror="this.src='/logo.png'"` 自赋值死循环，
+    # 每次重试都发一条 Network.requestWillBeSent，页面静置几分钟即可把
+    # _Chrome.events 撑到十几 GB，拖死后续 Chromium 用例（R20 全量时复现）。
+    logo_uri = (ROOT / "web" / "logo.png").as_uri()
+    rendered = rendered.replace('"/logo.png?v=20261205c"', '"%s"' % logo_uri)
+    return rendered.replace("/logo.png", logo_uri)
 
 
 _PROBE_HELPERS = r'''

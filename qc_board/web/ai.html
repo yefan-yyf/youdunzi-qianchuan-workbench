@@ -7,7 +7,7 @@
 <title>油墩子助手 · AI 工作台</title>
 <link rel="icon" href="/logo.png?v=20261219a" type="image/png">
 <link rel="apple-touch-icon" href="/logo.png?v=20261219a">
-<link rel="stylesheet" href="/ai.css?v=20261228r19">
+<link rel="stylesheet" href="/ai.css?v=20261228r20">
 </head>
 <body data-tab="liuyao">
 <div class="page">
@@ -249,8 +249,8 @@
       <div class="embed-bar" id="embedBar" hidden></div>
       <div class="panel-head">
         <div class="title-block">
-          <h2>数据诊断：<em>只读快照 + 可选 AI 复盘</em></h2>
-          <p class="sub">只读的确定性诊断 + 可选 AI 复盘文案 · 不自动执行任何投放动作</p>
+          <h2 id="diagTitle">数据诊断：<em>只读快照 + 可选 AI 复盘</em></h2>
+          <p class="sub" id="diagSub">只读的确定性诊断 + 可选 AI 复盘文案 · 不自动执行任何投放动作</p>
         </div>
         <div class="title-aside">
           <span class="pill ink">只读不写</span>
@@ -263,6 +263,7 @@
             <button type="button" class="seg-btn on" data-dtype="plan">计划诊断</button>
             <button type="button" class="seg-btn" data-dtype="account">账户诊断</button>
           </div>
+          <div class="diag-room-ctx" id="diagRoomCtx" hidden></div>
           <div class="diag-fields">
             <div class="field">
               <label for="diagAdv">商家 ID（adv）</label>
@@ -277,7 +278,7 @@
           <div class="form-actions">
             <button class="btn lime lg" id="diagGo" type="button">开始诊断</button>
           </div>
-          <p class="hint">加载页面不会触发诊断或调用模型；点击「开始诊断」才会读取一次只读快照（不会触发实时刷新投放数据）。</p>
+          <p class="hint" id="diagHint">加载页面不会触发诊断或调用模型；点击「开始诊断」才会读取一次只读快照（不会触发实时刷新投放数据）。</p>
         </div>
         <div class="dark card p-lg">
           <span class="eyebrow">两个入口 · 互不混排</span>
@@ -516,6 +517,6 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/ai.js?v=20261228r19" defer></script>
+<script src="/ai.js?v=20261228r20" defer></script>
 </body>
 </html>

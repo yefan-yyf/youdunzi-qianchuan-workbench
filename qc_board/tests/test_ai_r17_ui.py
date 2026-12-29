@@ -147,16 +147,16 @@ class AiR17StaticTest(unittest.TestCase):
             self.assertIn(m, detail, m)
 
     def test_asset_versions_r17(self):
-        # R19 起导出/UI 资源版本统一为 20261228r19（R18 导出 + 铜钱修复）
-        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("20261228r19"), 2)
+        # R20 起导出/UI 资源版本统一为 20261228r20（R18 导出 + R19 铜钱 + R20 直播单场上下文）
+        self.assertEqual(self.html.count("ai.css?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("20261228r20"), 2)
         self.assertNotIn("20261228r17", self.html)
         for name in ("test_ai_r12_ui.py", "test_ai_coin_ui.py", "test_ai_drawer_r9.py"):
             with open(os.path.join(HERE, name), encoding="utf-8") as f:
                 s = f.read()
             self.assertNotIn("20261228r17", s, name)
-            self.assertIn("20261228r19", s, name)
+            self.assertIn("20261228r20", s, name)
 
     def test_css_scope_hint(self):
         self.assertIn(".fu-scope{", self.css)
@@ -862,6 +862,7 @@ def _build_r17_harness(js):
         r12._branch(js, "  function normSections(display) {", "  function interpret(module, rec, containerId) {")
         + r12._branch(js, "  function interpret(module, rec, containerId) {", "  /* ============================ 六爻结果渲染"),
         r12._branch(js, "  function dgCast() {", "  // plan/account 未开启"),
+        r12._branch(js, "  function diagGoLabel() {", "  function syncDiagType() {"),
         r12._branch(js, "  function castCtxId(v) {", "  function castContextPayload() {"),
         r12._branch(js, "  function parseURL() {", "  // 内嵌模式的状态条"),
         r12._branch(js, "  function drawCardPNG(rec) {", "  var PROVIDERS = ["),

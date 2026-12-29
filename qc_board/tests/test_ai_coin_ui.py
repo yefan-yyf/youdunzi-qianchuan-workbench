@@ -308,8 +308,8 @@ class CoinUiStaticTest(unittest.TestCase):
         self.assertNotIn("占位", region)
         # R15：弹窗工作台适配（narrative/记录/证据/追问）后资源版本升到 r15；
         # 仍必须恰好引用一次新版本，且不能残留旧版本串导致浏览器缓存混用。
-        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("ai.css?v=20261228r20"), 1)
         self.assertEqual(self.html.count("ai.js?v=20261227r12"), 0)
         self.assertEqual(self.html.count("ai.css?v=20261227r12"), 0)
 

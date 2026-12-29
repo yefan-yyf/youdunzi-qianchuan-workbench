@@ -78,8 +78,8 @@ class ExportUiStaticTest(unittest.TestCase):
         self.assertIn("else if (kind === 'qimen') model.board = exportQimenBoard(rec);", card)
 
     def test_html_version_r19(self):
-        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("ai.css?v=20261228r20"), 1)
 
     def test_liuyao_gua_page_uses_new_board_not_old_table(self):
         ly = _js(self.js, "  function renderLuyaoBody(rec) {", "  // R16：结果卡/记录详情只跳过")
@@ -163,6 +163,7 @@ def _build_export_harness(js):
         r12._branch(js, "  function normSections(display) {", "  function interpret(module, rec, containerId) {"),
         r12._branch(js, "  var POS_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];", "  function buildManualRows() {"),
         r12._branch(js, "  function dgCast() {", "  // plan/account 未开启"),
+        r12._branch(js, "  function diagGoLabel() {", "  function syncDiagType() {"),
         r12._branch(js, "  function castCtxId(v) {", "  function castContextPayload() {"),
         r12._branch(js, "  function parseURL() {", "  // 内嵌模式的状态条"),
         r12._branch(js, "  function drawCardPNG(rec) {", "  var PROVIDERS = ["),

@@ -71,9 +71,9 @@ class AiR12StaticTest(unittest.TestCase):
     # ---- 入口与既有布局 ----
     def test_ai_html_versions_bumped_and_layout_kept(self):
         # R16：静态版本号同步升级（AI 失败/拒收/旧 local_fallback 不再展示本地规则文案）
-        self.assertEqual(self.html.count("ai.css?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("ai.js?v=20261228r19"), 1)
-        self.assertEqual(self.html.count("20261228r19"), 2)
+        self.assertEqual(self.html.count("ai.css?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("ai.js?v=20261228r20"), 1)
+        self.assertEqual(self.html.count("20261228r20"), 2)
         for i in ("sec-liuyao", "sec-qimen", "sec-diag", "sec-records", "sec-settings",
                   "lyResult", "qmResult", "lyAI", "qmAI", "castCtxBar",
                   "diagResult", "diagAdv", "diagAdId", "diagGo", "diagType", "embedBar"):
@@ -958,9 +958,9 @@ _HARNESS_TMPL = r'''
     });
     await tick();
     r.roomAccount = snap();
-    // 2. 计划诊断：即使 URL 有直播间也不带直播字段，标签仍“计划诊断”
+    // 2. R20：URL 有直播间时，即使 S.dg.type 是 plan 也强制走 account 并带直播上下文
     setup(room, 'plan', '1001', '999', function (path, opts) {
-      return Promise.resolve({ record: { id: 'rec-plan-9', kind: 'plan', subject: opts.body.target, artifact: { display: { kind: 'plan', kind_label: '计划诊断', title: '计划复盘', sections: [] } }, ai_status: 'ok', ai: { status: 'ok', narrative: { summary: '计划摘要', observations: ['点击率 1.8%'], next_steps: [], caveat: '', source: 'ai_validated' } } } });
+      return Promise.resolve({ record: { id: 'rec-plan-9', kind: 'account', subject: opts.body.target, artifact: { display: { kind: 'account', kind_label: '直播诊断', title: '直播复盘', sections: [] } }, ai_status: 'ok', ai: { status: 'ok', narrative: { summary: '直播摘要', observations: ['点击率 1.8%'], next_steps: [], caveat: '', source: 'ai_validated' } } } });
     });
     await tick();
     r.planWithRoomCtx = snap();
@@ -982,8 +982,8 @@ _HARNESS_TMPL = r'''
     });
     await tick();
     r.roomNonNumeric = snap();
-    // 6. 缺 ad_id 的计划诊断：不发请求
-    setup(room, 'plan', '1001', '', function () { return Promise.resolve({}); });
+    // 6. 缺 ad_id 的计划诊断：不发请求（R20：roomMode 会强制 account，这里用非直播计划验证）
+    setup(null, 'plan', '1001', '', function () { return Promise.resolve({}); });
     await tick();
     r.planNoAdId = snap();
     // 7. 缺 adv：不发请求
@@ -1259,6 +1259,7 @@ def _build_harness(js):
         _branch(js, "  function $(sel, root) {", "  function api(path, opts) {"),
         _branch(js, "  function normSections(display) {", "  function interpret(module, rec, containerId) {"),
         _branch(js, "  function dgCast() {", "  // plan/account 未开启"),
+        _branch(js, "  function diagGoLabel() {", "  function syncDiagType() {"),
         _branch(js, "  function castCtxId(v) {", "  function castContextPayload() {"),
         _branch(js, "  function parseURL() {", "  // 内嵌模式的状态条"),
         _branch(js, "  function drawCardPNG(rec) {", "  var PROVIDERS = ["),
@@ -1279,6 +1280,7 @@ def _build_interpret_harness(js):
         _branch(js, "  function normSections(display) {", "  function interpret(module, rec, containerId) {")
         + _branch(js, "  function interpret(module, rec, containerId) {", "  /* ============================ 六爻结果渲染"),
         _branch(js, "  function dgCast() {", "  // plan/account 未开启"),
+        _branch(js, "  function diagGoLabel() {", "  function syncDiagType() {"),
         _branch(js, "  function castCtxId(v) {", "  function castContextPayload() {"),
         _branch(js, "  function parseURL() {", "  // 内嵌模式的状态条"),
         _branch(js, "  function drawCardPNG(rec) {", "  var PROVIDERS = ["),
@@ -1339,7 +1341,8 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertEqual(k["accountNoRoom"], "账户诊断")
         self.assertEqual(k["roomLegacy"], "直播诊断")
         self.assertEqual(k["roomNew"], "直播诊断")
-        self.assertEqual(k["roomLegacyNoKind"], "直播诊断")
+        # R20：直播诊断判定收窄为 kind==='account'；无 kind 的记录不再误判为直播诊断
+        self.assertEqual(k["roomLegacyNoKind"], "记录")
         self.assertEqual(k["roomArtifactSubject"], "直播诊断")
         self.assertEqual(k["oldLiuyaoWithDisplayLabel"], "六爻")
         self.assertEqual(k["unknown"], "记录")
@@ -1726,7 +1729,9 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertEqual(ecr["tab"], "liuyao")
         self.assertEqual(ecr["urlDtype"], "account")
         self.assertEqual(ecr["room"]["room_id"], "2002")
-        self.assertEqual(ecr["ctx"], {"module": "account", "adv": "1001", "name": "roomA", "acct": ""})
+        # R20：直播单场起卦的 S.ctx 带上 room 字段（ctx_name 取直播间名称）
+        self.assertEqual(ecr["ctx"], {"module": "account", "adv": "1001", "name": "roomA", "acct": "",
+                                      "room_id": "2002", "day": "", "show_id": ""})
         self.assertEqual(ecr["body"], ["embed", "cast-embed"])
         self.assertEqual(ecr["ctxApplied"], 1)
 
@@ -1735,7 +1740,8 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertEqual(cr["body"], [])
         self.assertEqual(cr["urlDtype"], "account")
         self.assertEqual(cr["room"]["room_id"], "2002")
-        self.assertEqual(cr["ctx"], {"module": "account", "adv": "1001", "name": "", "acct": ""})
+        self.assertEqual(cr["ctx"], {"module": "account", "adv": "1001", "name": "", "acct": "",
+                                     "room_id": "2002", "day": "", "show_id": ""})
         self.assertEqual(cr["embed"], {"on": False, "modal": False, "autorun": False, "started": False})
         self.assertEqual(cr["ctxApplied"], 1)
 
@@ -1853,7 +1859,7 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertEqual(r["toasts"], [{"msg": "诊断完成", "type": "ok"}])
         self.assertFalse(r["busy"])
         self.assertFalse(r["goDisabled"])
-        self.assertEqual(r["goText"], "开始诊断")
+        self.assertEqual(r["goText"], "诊断本场直播")
 
         rn = d["roomNonNumeric"]
         self.assertEqual(rn["calls"][0]["opts"]["body"], {"module": "account", "target": {"adv": "1001", "room_id": "room-abc", "day": "2026-12-27", "show_id": "show_9", "ctx_name": "直播间A"}})
@@ -1865,11 +1871,12 @@ class AiR12BehaviorTest(unittest.TestCase):
         self.assertIn("直播诊断", lg["html"])
         self.assertNotIn("账户诊断", lg["html"])
 
+        # R20：roomMode 下强制走 account 并带直播上下文（旧 plan-with-room 行为已由需求替换）
         p = d["planWithRoomCtx"]
-        self.assertEqual(p["calls"][0]["opts"]["body"], {"module": "plan", "target": {"adv": "1001", "ad_id": "999"}})
-        self.assertIn("计划诊断", p["html"])
-        self.assertNotIn("直播诊断", p["html"])
-        self.assertNotIn("room_id", p["html"])
+        self.assertEqual(p["calls"][0]["opts"]["body"], {"module": "account", "target": {"adv": "1001", "room_id": "2002", "day": "2026-12-27", "show_id": "show_9", "ctx_name": "直播间A"}})
+        self.assertIn("直播诊断", p["html"])
+        self.assertNotIn("计划诊断", p["html"])
+        self.assertNotIn("账户诊断", p["html"])
 
         a = d["accountNoRoom"]
         self.assertEqual(a["calls"][0]["opts"]["body"], {"module": "account", "target": {"adv": "1001"}})

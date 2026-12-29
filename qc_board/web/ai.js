@@ -226,7 +226,20 @@
       return { module: 'plan', adv: castCtxId(S.ctx.adv), ad_id: castCtxId(S.ctx.ad_id) };
     }
     if (S.ctx.module === 'account') {
-      return { module: 'account', adv: castCtxId(S.ctx.adv) };
+      var ctx = { module: 'account', adv: castCtxId(S.ctx.adv) };
+      // R20：直播间入口起卦时随 context 发送本场直播字段（仅当带有效 room_id）。
+      // room_id/day/show_id 保持字符串（19 位 ID 不进 Number）；ctx_name 只展示追溯，截到 60 字。
+      var rid = castCtxId(S.ctx.room_id);
+      if (rid) {
+        ctx.room_id = rid;
+        var rday = castCtxId(S.ctx.day);
+        if (rday) ctx.day = rday;
+        var rshow = castCtxId(S.ctx.show_id);
+        if (rshow) ctx.show_id = rshow;
+        var rname = castCtxId(S.ctx.name);
+        if (rname) ctx.ctx_name = rname.slice(0, 60);
+      }
+      return ctx;
     }
     return null;
   }
@@ -1644,8 +1657,11 @@
   function isLiuYao(rec) { return String(rec.kind || (rec.artifact && rec.artifact.kind) || '') === 'liuyao'; }
   function isQiMen(rec) { return String(rec.kind || (rec.artifact && rec.artifact.kind) || '') === 'qimen'; }
   // R12：直播诊断复用 account 模块；旧记录无 artifact.display.kind_label 时用 subject.room_id 兜底。
+  // R20：只有 account 记录才可能是直播诊断；带直播间 subject 的六爻/奇门起卦记录仍是六爻/奇门。
   function isRoomRecord(rec) {
     if (!rec) return false;
+    var k = String(rec.kind || (rec.artifact && rec.artifact.kind) || '');
+    if (k !== 'account') return false;
     var subj = rec.subject || (rec.artifact && rec.artifact.subject) || {};
     var disp = (rec.artifact && rec.artifact.display) || {};
     return !!(subj && subj.room_id) || String(disp.kind_label || '') === '直播诊断';
@@ -2426,6 +2442,8 @@
 
   function dgCast() {
     if (S.dg.busy) return;
+    // R20：直播间入口固定走 account（复用直播诊断），不因旧状态落入计划诊断。
+    if (S.room && S.room.room_id) S.dg.type = 'account';
     var adv = $('#diagAdv').value.trim();
     if (!adv) { toast('请填写商家 ID（adv）', 'err'); $('#diagAdv').focus(); return; }
     S.dg.adv = adv;
@@ -2444,7 +2462,7 @@
     api('/api/ai/interpret', { method: 'POST', body: { module: S.dg.type, target: target } }).then(function (j) {
       S.dg.busy = false;
       $('#diagGo').disabled = false;
-      $('#diagGo').textContent = '开始诊断';
+      $('#diagGo').textContent = diagGoLabel();
       var rec = j && (j.record || j.data || j);
       // 防御：plan/account 关闭时服务端可能不建记录（record_id 为 null 且无 record）
       if (!rec || !rec.artifact) {
@@ -2460,7 +2478,7 @@
     }).catch(function (e) {
       S.dg.busy = false;
       $('#diagGo').disabled = false;
-      $('#diagGo').textContent = '开始诊断';
+      $('#diagGo').textContent = diagGoLabel();
       maybeServiceBar(e);
       // 数据不可用等业务错误直接在结果区展示，而不是只弹 toast
       renderDiagError(e);
@@ -2602,10 +2620,20 @@
     var subj = (rec.subject && typeof rec.subject === 'object') ? rec.subject
       : ((art.subject && typeof art.subject === 'object') ? art.subject : null);
     if (!subj) return '';
-    if ((kind === 'liuyao' || kind === 'qimen') && subj.adv != null) {
-      return (subj.ad_id != null ? '计划 ' + subj.ad_id + ' · ' : '') + '账户 ' + subj.adv;
+    if (kind === 'liuyao' || kind === 'qimen') {
+      // R20：带 room subject 的起卦记录仍显示直播间归属；普通账户/计划起卦保持旧文案。
+      var hasRoom = subj.room_id != null && subj.room_id !== '';
+      if (!hasRoom && subj.adv == null) return '';
+      var bits = [];
+      if (hasRoom) {
+        if (subj.ctx_name) bits.push(String(subj.ctx_name));
+        bits.push('直播间 ' + subj.room_id);
+        if (subj.day) bits.push(String(subj.day));
+      }
+      if (subj.ad_id != null) bits.push('计划 ' + subj.ad_id);
+      if (subj.adv != null && subj.adv !== '') bits.push('账户 ' + subj.adv);
+      return bits.join(' · ');
     }
-    if (kind === 'liuyao' || kind === 'qimen') return '';
     var bits = [];
     if (subj.ctx_name) {
       bits.push(String(subj.ctx_name));
@@ -4483,12 +4511,58 @@
     });
   }
 
+  // R20：直播间入口的「直播诊断」标题/按钮文案（非 room 保持旧文案）。
+  function diagGoLabel() {
+    return (S.room && S.room.room_id) ? '诊断本场直播' : '开始诊断';
+  }
   function syncDiagType() {
+    var roomMode = !!(S.room && S.room.room_id);
+    if (roomMode) {
+      // 直播诊断复用 account 模块：隐藏计划/账户切换与计划字段，adv 只读避免改掉 room 目标。
+      S.dg.type = 'account';
+      var typeSeg = $('#diagType');
+      if (typeSeg) { typeSeg.hidden = true; typeSeg.style.display = 'none'; }
+      var adField = $('#diagAdField');
+      if (adField) { adField.hidden = true; adField.style.display = 'none'; }
+      var advEl = $('#diagAdv');
+      if (advEl) advEl.readOnly = true;
+      var titleEl = $('#diagTitle');
+      if (titleEl) titleEl.innerHTML = '直播诊断：<em>本场实时快照 + 可选 AI 复盘</em>';
+      var subEl = $('#diagSub');
+      if (subEl) subEl.textContent = '只读本场直播实时快照 + 可选 AI 复盘文案 · 不自动执行任何投放动作';
+      var ctxEl = $('#diagRoomCtx');
+      if (ctxEl) {
+        var rmName = (S.room && S.room.name) ? String(S.room.name) : '直播间';
+        var rmDay = (S.room && S.room.day) ? String(S.room.day) : '';
+        // 只用 textContent 写入（直播名称/日期可能含用户输入），不拼 innerHTML。
+        ctxEl.textContent = '本场直播：' + rmName + (rmDay ? ' · ' + rmDay : '') + ' · 只读本场实时快照';
+        ctxEl.hidden = false;
+      }
+      var goEl = $('#diagGo');
+      if (goEl) goEl.textContent = '诊断本场直播';
+      var hintEl = $('#diagHint');
+      if (hintEl) hintEl.textContent = '加载页面不会触发诊断或调用模型；点击「诊断本场直播」才会读取一次只读本场实时快照（不会触发实时刷新投放数据）。';
+      $$('#diagType .seg-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-dtype') === S.dg.type); });
+      return;
+    }
     $$('#diagType .seg-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-dtype') === S.dg.type); });
+    var typeSeg2 = $('#diagType');
+    if (typeSeg2) { typeSeg2.hidden = false; typeSeg2.style.display = ''; }
     $('#diagAdField').hidden = S.dg.type !== 'plan';
     // 账户模式可以不带 ad_id
-    var adv = $('#diagAdv').value.trim();
     $('#diagAdField').style.display = S.dg.type === 'plan' ? '' : 'none';
+    var advEl2 = $('#diagAdv');
+    if (advEl2) advEl2.readOnly = false;
+    var titleEl2 = $('#diagTitle');
+    if (titleEl2) titleEl2.innerHTML = '数据诊断：<em>只读快照 + 可选 AI 复盘</em>';
+    var subEl2 = $('#diagSub');
+    if (subEl2) subEl2.textContent = '只读的确定性诊断 + 可选 AI 复盘文案 · 不自动执行任何投放动作';
+    var ctxEl2 = $('#diagRoomCtx');
+    if (ctxEl2) { ctxEl2.hidden = true; ctxEl2.textContent = ''; }
+    var goEl2 = $('#diagGo');
+    if (goEl2) goEl2.textContent = '开始诊断';
+    var hintEl2 = $('#diagHint');
+    if (hintEl2) hintEl2.textContent = '加载页面不会触发诊断或调用模型；点击「开始诊断」才会读取一次只读快照（不会触发实时刷新投放数据）。';
   }
 
   // URL: ?module=liuyao|qimen|diag|records|settings 或 ?module=plan&adv=..&ad_id=.. / ?module=account&adv=..
@@ -4503,10 +4577,18 @@
       if (c.name) who.push(c.name); else if (c.ad_id) who.push('计划 ' + c.ad_id);
       if (c.acct) who.push(c.acct); else if (c.adv) who.push('账户 ' + c.adv);
     } else {
-      // R12：直播间入口把直播间标题放在 ctx_name（c.name）；
-      // 没有标题的普通账户入口保持原来的账户名 / 账户 ID 预填。
-      if (c.name) who.push(c.name);
-      if (c.acct) who.push(c.acct); else if (c.adv && !c.name) who.push('账户 ' + c.adv);
+      var isRoomCtx = !!(c.room_id || (S.room && S.room.room_id));
+      if (isRoomCtx) {
+        // R20：直播单场入口预填带「本场直播」，保留直播间标题/账户在主语义。
+        who.push('本场直播');
+        if (c.name) who.push(c.name);
+        if (c.acct) who.push(c.acct); else if (c.adv && !c.name) who.push('账户 ' + c.adv);
+      } else {
+        // R12：直播间入口把直播间标题放在 ctx_name（c.name）；
+        // 没有标题的普通账户入口保持原来的账户名 / 账户 ID 预填。
+        if (c.name) who.push(c.name);
+        if (c.acct) who.push(c.acct); else if (c.adv && !c.name) who.push('账户 ' + c.adv);
+      }
     }
     return (who.length ? who.join(' / ') : '当前账户') + ' 今天投放要注意什么？';
   }
@@ -4522,12 +4604,25 @@
     if (!S.ctx) { bar.hidden = true; return; }
     var c = S.ctx;
     var isPlan = c.module === 'plan';
+    var isRoom = !isPlan && !!(c.room_id || (S.room && S.room.room_id));
     var title, sub;
     if (isPlan) {
       title = (c.name || ('计划 ' + (c.ad_id || '—')));
       if (c.ad_id) title += ' · 计划 ' + c.ad_id;
       var acctText = c.acct ? (c.acct + (c.adv ? ' · 账户 ' + c.adv : '')) : (c.adv ? '账户 ' + c.adv : '');
       sub = acctText ? (acctText + ' · 起卦记录归入该计划上下文（只读）') : '起卦记录归入该计划上下文（只读）';
+    } else if (isRoom) {
+      // R20：直播单场起卦——标题始终以「本场直播」开头，再带直播间名称/账户；
+      // 副文案明确归入本场直播上下文，不再让用户误以为是账户级起卦。
+      if (c.name) {
+        title = '本场直播 · ' + c.name;
+        if (c.acct) title += ' · ' + c.acct;
+      } else {
+        title = '本场直播';
+        if (c.acct) title += ' · ' + c.acct;
+        else if (c.adv) title += ' · 账户 ' + c.adv;
+      }
+      sub = '起卦记录归入本场直播上下文（只读）';
     } else {
       // R12：直播间入口带 ctx_name（直播间标题）时，上下文条显示直播间标题，
       // 否则维持账户名 / 账户 ID 的旧展示。记录仍归入该账户（起卦 context 仅支持 plan/account）。
@@ -4540,7 +4635,7 @@
       }
       sub = '起卦记录归入该账户上下文（只读）';
     }
-    $('#castCtxKind').textContent = isPlan ? '计划起卦' : (c.name ? '直播间起卦' : '账户起卦');
+    $('#castCtxKind').textContent = isPlan ? '计划起卦' : (isRoom ? '本场直播起卦' : (c.name ? '直播间起卦' : '账户起卦'));
     $('#castCtxTitle').textContent = title;
     $('#castCtxSub').textContent = sub;
     bar.hidden = false;
@@ -4595,6 +4690,16 @@
     // R12：直播间上下文进入起卦视图时（URL 带 room_id 但省略 module），用直播间标题预填问事。
     if (!S.ctx && viewCast && S.room && S.room.room_id) {
       S.ctx = { module: 'account', adv: p.get('adv') || '', name: p.get('ctx_name') || '', acct: p.get('ctx_acct') || '' };
+    }
+    // R20：直播间入口的 viewCast 上下文绑定本场直播（字段直接取 S.room，不从 ctx_name 猜）；
+    // 无 room_id 的旧 plan/account 起卦入口不受影响。
+    if (S.ctx && S.ctx.module === 'account' && S.room && S.room.room_id) {
+      // R20：直播单场起卦的 S.ctx 带上 room 字段（ctx_name 用直播间名称）；
+      // plan 起卦不带 room 字段，旧行为不变。
+      S.ctx.room_id = S.room.room_id;
+      S.ctx.day = S.room.day || '';
+      S.ctx.show_id = S.room.show_id || '';
+      S.ctx.name = S.room.name || '';
     }
     // 内嵌页只承载诊断：未带 module 时也默认落在诊断页，避免空白 iframe。
     var mod = p.get('module') || (embed ? 'plan' : 'liuyao');

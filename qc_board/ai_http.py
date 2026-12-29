@@ -636,11 +636,13 @@ def _handle_history_delete(h, me, body):
 # --------------------------------------------------------------------------- #
 # 起卦（六爻 / 奇门）
 # --------------------------------------------------------------------------- #
-# 起卦上下文（context）严格白名单：只接受 module + adv（计划再带 ad_id）。
-# 不存名字等客户端文本；subject 只写整数 adv / ad_id。
+# 起卦上下文（context）严格白名单：plan 只接受 module + adv + ad_id；
+# account 接受 module + adv，并可选绑定直播间（room_id/day/show_id/ctx_name）。
+# 不存账户/计划名字等客户端文本；subject 只写整数 adv / ad_id，以及绑定直播间的
+# 追溯字段（ctx_name 仅用于展示，不进入 artifact / AI prompt）。
 _CONTEXT_FIELDS = {
     "plan": ("module", "adv", "ad_id"),
-    "account": ("module", "adv"),
+    "account": ("module", "adv", "room_id", "day", "show_id", "ctx_name"),
 }
 # 上下文 id 上界：千川 adv/ad_id 远小于 2**63-1；拦住超长数字串/巨大整数（3.9 与
 # 3.11+ 对超长 int 字符串行为不同，这里统一返回 400，不落到 500 或建出异常记录）。
@@ -667,6 +669,8 @@ def _divination_subject(me, body):
     """解析起卦请求的可选 context，返回要写入记录的 subject 或 None。
 
     * 缺省 / None：返回 None（保持旧行为，subject 仍为 None）。
+    * account 可带 room_id 绑定单场直播；day/show_id/ctx_name 仅在带 room_id 时
+      允许（只带这些 room 字段而不带 room_id → 400，不静默丢字段）。
     * 先完成白名单与 id 校验（非法 → 400），再做 scope 校验
       （不可见 → 404 "起卦上下文不可用"）；此函数在 compute 之前调用，
       因此任何失败都不会计算盘面或创建记录。
@@ -683,13 +687,40 @@ def _divination_subject(me, body):
     adv = _context_id(ctx, "adv")
     if module == "plan":
         ad_id = _context_id(ctx, "ad_id")
+        room_id = None
+        day = ""
+        show_id = ""
+        ctx_name = ""
     else:
         ad_id = None
+        room_raw = ctx.get("room_id")
+        if room_raw is None or room_raw == "":
+            # room_id 缺失/空：保持旧行为 subject 只有 {adv}；但给了任何 room 字段
+            # 却不带 room_id 时明确 400，不静默丢弃。
+            if any(k in ctx for k in ("day", "show_id", "ctx_name")):
+                raise _ApiError(400, "bad_request", "起卦上下文参数不正确")
+            room_id = None
+            day = ""
+            show_id = ""
+            ctx_name = ""
+        else:
+            room_id = _context_id(ctx, "room_id")
+            day = _parse_target_day(ctx.get("day"))
+            show_id = _parse_target_show_id(ctx.get("show_id"))
+            ctx_name = _parse_ctx_name(ctx.get("ctx_name"))
     if not _scope_allows(me, adv):
         raise _ApiError(404, "not_found", "起卦上下文不可用")
     subject = {"adv": adv}
     if module == "plan":
         subject["ad_id"] = ad_id
+    elif room_id is not None:
+        # 与 diagnose_room 写入的 subject 类型/字段保持一致：room_id 为整数，
+        # day/show_id 为字符串（可空），ctx_name 仅在非空时写入。
+        subject["room_id"] = room_id
+        subject["day"] = day
+        subject["show_id"] = show_id
+        if ctx_name:
+            subject["ctx_name"] = ctx_name
     return subject
 
 

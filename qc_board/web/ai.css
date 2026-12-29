@@ -218,6 +218,13 @@ input[type="number"].inp{width:100%}
 .seg-btn:hover{color:var(--ink1)}
 .seg-btn.on{background:#fff;color:var(--ink1);font-weight:650;box-shadow:0 1px 5px rgba(18,32,51,.14)}
 
+/* R20：直播单场诊断的只读上下文条（room 模式显示，非 room 默认 hidden） */
+.diag-room-ctx{
+  margin:0 0 13px;padding:9px 12px;border:1px solid #cdddfb;background:var(--blue-bg);
+  border-radius:var(--radius-sm);font-size:12.5px;line-height:1.55;color:var(--ink2);
+  overflow-wrap:anywhere;word-break:break-word;
+}
+
 /* 按钮 */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
