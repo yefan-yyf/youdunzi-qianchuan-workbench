@@ -1,11 +1,11 @@
-# 油墩子千川投放助手
+# 油墩子千川助手玄学版
 
 [![Tests](https://github.com/yefan-yyf/youdunzi-qianchuan-workbench/actions/workflows/tests.yml/badge.svg)](https://github.com/yefan-yyf/youdunzi-qianchuan-workbench/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-油墩子千川投放助手是一套可以自己部署、数据与配置留在自己机器上的抖音千川投放工作台。最前面是两块辅助能力。
+油墩子千川助手玄学版是一套可以自己部署、数据与配置留在自己机器上的抖音千川投放工作台。最前面是两块辅助能力。
 
 **玄学小参考（六爻 / 奇门）**：随仓库附带本地排盘引擎，支持六爻起卦、奇门三法定局、九宫盘与专业层盘面分析。AI 解读是可选的：对应模块打开后，才会按盘面与规则要点做一次直断解读（奇门另支持择时），初读通过校验后可在下方继续追问；起卦结果页和记录页支持导出复盘长图 PNG。
 
